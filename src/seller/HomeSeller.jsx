@@ -31,6 +31,8 @@ import { Timestamp } from "firebase/firestore";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
 import { translateServicio } from "../utils/translate";
+import EditorGaleria from "../components/EditorGaleria";
+import { getGaleria, normalizarGaleria } from "../utils/galeria";
 
 const db = getFirestore(app);
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
@@ -377,6 +379,7 @@ const ModalServicio = ({ servicio, onClose, onSave }) => {
     from: null, until: null, activo: true,
     whatsapp: "", emailContacto: "",
     ...servicio,
+    imagenes: getGaleria(servicio),
   });
   const [guardando, setGuardando] = useState(false);
   const [traduciendo, setTraduciendo] = useState(false);
@@ -396,6 +399,7 @@ const ModalServicio = ({ servicio, onClose, onSave }) => {
       const dataToSave = {
         ...form,
         ...traducciones,
+        ...normalizarGaleria(form.imagenes),
         cupoMaximo: form.cupoMaximo === "" || form.cupoMaximo == null ? null : Number(form.cupoMaximo),
       };
       if (form.id) {
@@ -453,13 +457,8 @@ const ModalServicio = ({ servicio, onClose, onSave }) => {
               placeholder="Describí la experiencia..." className={inputCls} required />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">URL de imagen</label>
-            <input type="text" value={form.image} onChange={(e) => set("image", e.target.value)}
-              placeholder="https://..." className={inputCls} />
-            {form.image && (
-              <img src={form.image} alt="" className="mt-2 w-full h-32 object-cover rounded-xl"
-                onError={(e) => { e.target.style.display = "none"; }} />
-            )}
+            <label className="block text-xs font-semibold text-gray-600 mb-1">Galería de imágenes</label>
+            <EditorGaleria imagenes={form.imagenes} onChange={(imagenes) => set("imagenes", imagenes)} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
