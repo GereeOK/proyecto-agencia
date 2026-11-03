@@ -11,6 +11,8 @@ import { useAuth } from "../context/authContext";
 import { useCarrito } from "../context/carritoContext";
 import { useNavigate, Link } from "react-router-dom";
 import { getLang, useLang } from "../utils/translate";
+import { getGaleria } from "../utils/galeria";
+import GaleriaImagenes from "../components/GaleriaImagenes";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
 
@@ -180,9 +182,8 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
 
         {/* Imagen hero */}
         <div className="relative">
-          <img src={servicio.image} alt={getLang(servicio, "title", lang)}
-            className="w-full h-64 object-cover rounded-t-2xl"
-            onError={(e) => { e.target.src = "https://placehold.co/800x256?text=Sin+imagen"; }} />
+          <GaleriaImagenes imagenes={getGaleria(servicio)} alt={getLang(servicio, "title", lang)}
+            className="w-full h-64 object-cover rounded-t-2xl" />
           <button onClick={onClose}
             className="absolute top-3 right-3 w-9 h-9 bg-white/90 rounded-full flex items-center justify-center shadow hover:bg-white">
             <svg className="w-5 h-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

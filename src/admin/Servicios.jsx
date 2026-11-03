@@ -7,6 +7,8 @@ import {
   fetchEmpresas,
 } from "../firebase/firestore";
 import { Timestamp } from "firebase/firestore";
+import EditorGaleria from "../components/EditorGaleria";
+import { getGaleria, normalizarGaleria } from "../utils/galeria";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
 
@@ -44,7 +46,7 @@ const Servicios = () => {
 
   const abrirAdd = () => {
     setCurrentService({
-      title: "", description: "", image: "", price: "", cupoMaximo: "",
+      title: "", description: "", image: "", imagenes: [], price: "", cupoMaximo: "",
       from: null, until: null, lat: "", lng: "", activo: true,
       categoria: "", duracion: "", idioma: "", ubicacion: "", incluye: "",
     });
@@ -57,6 +59,7 @@ const Servicios = () => {
       title: servicio.title,
       description: servicio.description,
       image: servicio.image,
+      imagenes: getGaleria(servicio),
       price: servicio.price || "",
       cupoMaximo: servicio.cupoMaximo ?? "",
       from: servicio.from || null,
@@ -84,6 +87,7 @@ const Servicios = () => {
     try {
       await createServicio({
         ...currentService,
+        ...normalizarGaleria(currentService.imagenes),
         cupoMaximo: currentService.cupoMaximo === "" ? null : Number(currentService.cupoMaximo),
       });
       recargar();
@@ -99,7 +103,7 @@ const Servicios = () => {
       await updateServicio(currentService.id, {
         title: currentService.title,
         description: currentService.description,
-        image: currentService.image,
+        ...normalizarGaleria(currentService.imagenes),
         price: currentService.price,
         cupoMaximo: currentService.cupoMaximo === "" ? null : Number(currentService.cupoMaximo),
         from: currentService.from,
@@ -372,22 +376,14 @@ const Servicios = () => {
                         />
                       </div>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">URL de imagen</label>
-                      <input
-                        type="text"
-                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
-                        value={currentService.image}
-                        onChange={e => setCurrentService({ ...currentService, image: e.target.value })}
-                        placeholder="https://..."
-                      />
-                    </div>
                   </div>
-                  {currentService.image && (
-                    <div className="rounded-lg overflow-hidden border border-gray-100">
-                      <img src={currentService.image} alt="preview" className="w-full h-32 object-cover" />
-                    </div>
-                  )}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Galería de imágenes</label>
+                    <EditorGaleria
+                      imagenes={currentService.imagenes}
+                      onChange={imagenes => setCurrentService({ ...currentService, imagenes })}
+                    />
+                  </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Cupo máximo (personas)</label>
                     <input
