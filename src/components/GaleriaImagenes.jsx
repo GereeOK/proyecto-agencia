@@ -5,7 +5,7 @@ const PLACEHOLDER = "https://placehold.co/800x256?text=Sin+imagen";
 
 // Carrusel de imágenes con flechas e indicadores. Con una sola imagen se ve como antes.
 // `creditos` va alineado con `imagenes`; si la foto visible tiene crédito, aparece un
-// botón ⓘ que lo muestra (lo exigen las licencias Creative Commons).
+// botón de información que lo muestra (lo exigen las licencias Creative Commons).
 const GaleriaImagenes = ({ imagenes, creditos = [], alt, className = "w-full h-64 object-cover" }) => {
   const [actual, setActual] = useState(0);
   const [verCredito, setVerCredito] = useState(false);
