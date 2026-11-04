@@ -13,6 +13,11 @@ import React, { useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
+import { getCurrentUser } from "../firebase/auth";
+
+// Error con un mensaje apto para mostrar tal cual al usuario.
+class ErrorMostrable extends Error {}
+
 const formatARS = (n) => Number(n || 0).toLocaleString("es-AR");
 
 // ── Calcular total de la reserva
@@ -109,30 +114,33 @@ const PantallaPago = () => {
     setLoading(true);
     setError(null);
     try {
+      const user = getCurrentUser();
+      if (!user) throw new ErrorMostrable("Tu sesión expiró. Volvé a iniciar sesión.");
+      const token = await user.getIdToken();
+
+      // El backend calcula el precio con los datos de Firestore: solo se
+      // manda el id de la reserva.
       const response = await fetch("/api/crearPreferenciaMp", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          reservaId: reserva.id,
-          items: (reserva.servicios || []).map((s) => ({
-            title: s.title || "Experiencia",
-            price: Number(s.price || 0),
-            personas: Number(s.personas || reserva.personas || 1),
-          })),
-          email: reserva.email,
-        }),
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ reservaId: reserva.id }),
       });
 
-      if (!response.ok) throw new Error("Error del servidor al crear el pago.");
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new ErrorMostrable(data.error || "Error del servidor al crear el pago.");
+      }
 
       const url = data.sandbox_init_point || data.init_point;
-      if (!url) throw new Error("No se recibió URL de pago de MercadoPago.");
+      if (!url) throw new ErrorMostrable("No se recibió URL de pago de MercadoPago.");
       window.location.href = url;
     } catch (err) {
       console.error("Error MP:", err);
       setError(
-        err.message.includes("No se recibió") || err.message.includes("Error del servidor")
+        err instanceof ErrorMostrable
           ? err.message
           : "No se pudo iniciar el pago con MercadoPago. Verificá tu conexión e intentá de nuevo."
       );
