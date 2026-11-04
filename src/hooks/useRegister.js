@@ -8,8 +8,6 @@ import {
   getFirestore,
   setDoc,
   doc,
-  collection,
-  addDoc,
 } from "firebase/firestore";
 import { app } from "../firebase/config";
 
@@ -58,25 +56,29 @@ export const useRegister = () => {
 
       await updateProfile(user, { displayName: fullname });
 
-      let companyId = null;
-
-      if (isSeller) {
-        const companyRef = await addDoc(collection(db, "companies"), {
-          name: agencia,
-          logo: logoAgencia || "",
-        });
-        companyId = companyRef.id;
-      }
-
+      // La agencia queda pendiente de aprobación ("sellerAprobado: false") y
+      // su empresa vive en companies/{uid}: las reglas solo le dejan crear esa.
       await setDoc(doc(db, "users", user.uid), {
         email: user.email,
         fullname,
         role: isSeller ? "seller" : "user",
-        companyId: companyId || null,
+        companyId: isSeller ? user.uid : null,
+        ...(isSeller && { sellerAprobado: false }),
         // MEJORA: Se registra el campo "activo" desde el inicio para consistencia
         // con la función desactivarUsuario() que lo usa en Usuarios.jsx.
         activo: true,
       });
+
+      if (isSeller) {
+        await setDoc(doc(db, "companies", user.uid), {
+          name: agencia,
+          logo: logoAgencia || "",
+        });
+        // authContext leyó el perfil antes de este setDoc (con rol "user"):
+        // recargar para que tome el rol seller y muestre el panel.
+        window.location.reload();
+        return;
+      }
 
       setSuccess("Usuario registrado exitosamente. Ya podés iniciar sesión.");
       setFullname("");

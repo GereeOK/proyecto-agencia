@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { fetchUsuarios, updateUsuarioRol, desactivarUsuario } from "../firebase/firestore";
+import { fetchUsuarios, updateUsuarioRol, desactivarUsuario, aprobarSeller } from "../firebase/firestore";
 
 const ROLES = ["user", "seller", "admin"];
 
@@ -70,6 +70,17 @@ const UsuariosTable = () => {
     } catch (err) {
       console.error("Error desactivando usuario:", err);
       alert("No se pudo desactivar el usuario.");
+    }
+  };
+
+  const handleAprobar = async (usuario) => {
+    if (!window.confirm(`¿Aprobar la agencia de ${usuario.email}? Va a poder publicar experiencias y ver sus reservas.`)) return;
+    try {
+      await aprobarSeller(usuario.uid);
+      setUsuarios(prev => prev.map(u => u.uid === usuario.uid ? { ...u, sellerAprobado: true } : u));
+    } catch (err) {
+      console.error("Error aprobando agencia:", err);
+      alert("No se pudo aprobar la agencia.");
     }
   };
 
@@ -156,7 +167,7 @@ const UsuariosTable = () => {
                   </td>
                 </tr>
               )}
-              {usuariosFiltrados.map(({ uid, email, role, activo, fullname }) => (
+              {usuariosFiltrados.map(({ uid, email, role, activo, fullname, sellerAprobado }) => (
                 <tr key={uid} className={`border-t ${activo === false ? "opacity-50" : ""}`}>
                   <td className="px-4 py-2">{fullname || email?.split("@")[0]}</td>
                   <td className="px-4 py-2">{email}</td>
@@ -168,11 +179,21 @@ const UsuariosTable = () => {
                   <td className="px-4 py-2">
                     {activo === false
                       ? <span className="text-xs text-red-500 font-medium">Inactivo</span>
-                      : <span className="text-xs text-green-600 font-medium">Activo</span>
+                      : role === "seller" && sellerAprobado === false
+                        ? <span className="text-xs text-yellow-600 font-medium">Pendiente de aprobación</span>
+                        : <span className="text-xs text-green-600 font-medium">Activo</span>
                     }
                   </td>
                   <td className="px-4 py-2">
                     <div className="flex justify-center space-x-2">
+                      {role === "seller" && sellerAprobado === false && activo !== false && (
+                        <button
+                          className="bg-green-500 hover:bg-green-600 text-white text-sm px-3 py-1 rounded"
+                          onClick={() => handleAprobar({ uid, email })}
+                        >
+                          Aprobar
+                        </button>
+                      )}
                       <button
                         className="bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1 rounded"
                         onClick={() => abrirModalEditar({ uid, email, role, fullname })}

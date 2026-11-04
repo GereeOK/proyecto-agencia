@@ -401,6 +401,8 @@ const ModalServicio = ({ servicio, onClose, onSave }) => {
         ...traducciones,
         ...normalizarGaleria(form.imagenes, getCreditosPorUrl(servicio)),
         cupoMaximo: form.cupoMaximo === "" || form.cupoMaximo == null ? null : Number(form.cupoMaximo),
+        // Agencia sin aprobar: solo borradores (las reglas rechazan activo: true)
+        ...(!user.sellerAprobado && { activo: false }),
       };
       if (form.id) {
         await updateServicio(form.id, dataToSave);
@@ -548,7 +550,7 @@ const ModalServicio = ({ servicio, onClose, onSave }) => {
             </Suspense>
           </div>
 
-          {form.id && (
+          {form.id && user.sellerAprobado && (
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" checked={form.activo !== false}
                 onChange={(e) => set("activo", e.target.checked)}
@@ -598,7 +600,8 @@ const HomeSeller = () => {
   }, [user]);
 
   useEffect(() => {
-    if (!user?.companyId || servicios.length === 0) {
+    // Sin aprobar las reglas no le dejan leer reservas
+    if (!user?.companyId || !user.sellerAprobado || servicios.length === 0) {
       setLoadingReservas(false);
       return;
     }
@@ -749,6 +752,13 @@ const HomeSeller = () => {
       </div>
 
       <main className="flex-grow container mx-auto px-4 py-8 space-y-6">
+        {!user.sellerAprobado && (
+          <div role="status" className="bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-2xl px-5 py-4 text-sm">
+            <p className="font-semibold">Tu cuenta de agencia está en revisión.</p>
+            <p>Podés cargar tus experiencias como borrador. Vas a poder publicarlas y ver tus reservas cuando un administrador apruebe la cuenta.</p>
+          </div>
+        )}
+
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <StatCard icon={<TargetIcon className="w-7 h-7" />} label="Experiencias" value={servicios.length} />
@@ -835,6 +845,7 @@ const HomeSeller = () => {
                           className="flex-1 bg-primary-50 hover:bg-primary-100 text-primary-700 text-xs font-semibold py-2 rounded-xl transition-colors">
                           Editar
                         </button>
+                        {user.sellerAprobado && (
                         <button onClick={() => handleToggle(s)}
                           className={`flex-1 text-xs font-semibold py-2 rounded-xl transition-colors ${
                             s.activo !== false
@@ -843,6 +854,7 @@ const HomeSeller = () => {
                           }`}>
                           {s.activo !== false ? "Desactivar" : "Activar"}
                         </button>
+                        )}
                         <button onClick={() => handleDelete(s.id)}
                           className="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl transition-colors text-xs" title="Eliminar experiencia">
                           <Trash2Icon className="w-4 h-4" />
