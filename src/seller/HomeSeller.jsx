@@ -32,7 +32,7 @@ import Navbar from "../components/navbar";
 import Footer from "../components/footer";
 import { translateServicio } from "../utils/translate";
 import EditorGaleria from "../components/EditorGaleria";
-import { getGaleria, normalizarGaleria } from "../utils/galeria";
+import { getGaleria, getCreditosPorUrl, normalizarGaleria } from "../utils/galeria";
 
 const db = getFirestore(app);
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
@@ -399,7 +399,7 @@ const ModalServicio = ({ servicio, onClose, onSave }) => {
       const dataToSave = {
         ...form,
         ...traducciones,
-        ...normalizarGaleria(form.imagenes),
+        ...normalizarGaleria(form.imagenes, getCreditosPorUrl(servicio)),
         cupoMaximo: form.cupoMaximo === "" || form.cupoMaximo == null ? null : Number(form.cupoMaximo),
       };
       if (form.id) {

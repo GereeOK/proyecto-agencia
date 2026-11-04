@@ -1,13 +1,18 @@
-import { useState } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { useId, useState } from "react";
+import { ChevronLeftIcon, ChevronRightIcon, InfoIcon } from "lucide-react";
 
 const PLACEHOLDER = "https://placehold.co/800x256?text=Sin+imagen";
 
 // Carrusel de imágenes con flechas e indicadores. Con una sola imagen se ve como antes.
-const GaleriaImagenes = ({ imagenes, alt, className = "w-full h-64 object-cover" }) => {
+// `creditos` va alineado con `imagenes`; si la foto visible tiene crédito, aparece un
+// botón ⓘ que lo muestra (lo exigen las licencias Creative Commons).
+const GaleriaImagenes = ({ imagenes, creditos = [], alt, className = "w-full h-64 object-cover" }) => {
   const [actual, setActual] = useState(0);
+  const [verCredito, setVerCredito] = useState(false);
+  const creditoId = useId();
   const total = imagenes.length;
   const indice = total > 0 ? Math.min(actual, total - 1) : 0;
+  const credito = creditos[indice] || "";
 
   const ir = (delta) => setActual((indice + delta + total) % total);
 
@@ -36,6 +41,23 @@ const GaleriaImagenes = ({ imagenes, alt, className = "w-full h-64 object-cover"
             ))}
           </div>
         </>
+      )}
+      {credito && (
+        // El globo va arriba del botón para no tapar los puntos indicadores
+        <div className="absolute bottom-3 right-3 flex flex-col items-end gap-2">
+          {verCredito && (
+            <p id={creditoId} role="note"
+              className="max-w-[16rem] rounded-lg bg-black/75 px-2.5 py-1.5 text-xs text-white shadow">
+              {credito}
+            </p>
+          )}
+          <button type="button" onClick={() => setVerCredito((v) => !v)}
+            aria-label={verCredito ? "Ocultar crédito de la foto" : "Ver crédito de la foto"}
+            aria-expanded={verCredito} aria-controls={verCredito ? creditoId : undefined}
+            className="w-8 h-8 shrink-0 rounded-full bg-white/90 shadow flex items-center justify-center hover:bg-white">
+            <InfoIcon className="w-4 h-4 text-gray-700" />
+          </button>
+        </div>
       )}
     </div>
   );

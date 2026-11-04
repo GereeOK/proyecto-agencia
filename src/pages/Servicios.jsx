@@ -11,7 +11,7 @@ import { useAuth } from "../context/authContext";
 import { useCarrito } from "../context/carritoContext";
 import { useNavigate, Link } from "react-router-dom";
 import { getLang, useLang } from "../utils/translate";
-import { getGaleria } from "../utils/galeria";
+import { getGaleria, getCreditosGaleria } from "../utils/galeria";
 import GaleriaImagenes from "../components/GaleriaImagenes";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
@@ -182,7 +182,8 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
 
         {/* Imagen hero */}
         <div className="relative">
-          <GaleriaImagenes imagenes={getGaleria(servicio)} alt={getLang(servicio, "title", lang)}
+          <GaleriaImagenes imagenes={getGaleria(servicio)} creditos={getCreditosGaleria(servicio)}
+            alt={getLang(servicio, "title", lang)}
             className="w-full h-64 object-cover rounded-t-2xl" />
           <button onClick={onClose}
             className="absolute top-3 right-3 w-9 h-9 bg-white/90 rounded-full flex items-center justify-center shadow hover:bg-white">
