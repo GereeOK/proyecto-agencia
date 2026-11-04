@@ -9,21 +9,27 @@
 //   3. Se redirige a la URL de pago de MP
 //   4. MP redirige de vuelta a /pago-exitoso o /pago-fallido
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
 import { getCurrentUser } from "../firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../firebase/config";
 
 // Error con un mensaje apto para mostrar tal cual al usuario.
 class ErrorMostrable extends Error {}
 
 const formatARS = (n) => Number(n || 0).toLocaleString("es-AR");
 
+// Precio a mostrar: el actual de "servicios" (el que cobra el backend); el
+// guardado en la reserva solo mientras carga o si el servicio no existe.
+const precioDe = (s, precios) => Number(precios[s.id] ?? s.price ?? 0);
+
 // ── Calcular total de la reserva
-const calcularTotal = (reserva) =>
+const calcularTotal = (reserva, precios) =>
   (reserva?.servicios || []).reduce(
-    (acc, s) => acc + Number(s.price || 0) * Number(s.personas || reserva.personas || 1),
+    (acc, s) => acc + precioDe(s, precios) * Number(s.personas || reserva.personas || 1),
     0
   );
 
@@ -87,6 +93,16 @@ const PantallaPago = () => {
   const [metodo, setMetodo] = useState(null); // "mp" | "paypal"
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [precios, setPrecios] = useState({});
+
+  useEffect(() => {
+    const ids = [...new Set((reserva?.servicios || []).map((s) => s?.id).filter(Boolean))];
+    Promise.all(ids.map((id) => getDoc(doc(db, "servicios", id))))
+      .then((snaps) => setPrecios(Object.fromEntries(
+        snaps.filter((d) => d.exists() && d.get("price") != null).map((d) => [d.id, d.get("price")])
+      )))
+      .catch((err) => console.error("Error leyendo precios:", err));
+  }, [reserva]);
 
   // Si no hay reserva en el state, redirigir
   if (!reserva) {
@@ -107,7 +123,7 @@ const PantallaPago = () => {
     );
   }
 
-  const total = calcularTotal(reserva);
+  const total = calcularTotal(reserva, precios);
 
   // ── MercadoPago
   const pagarConMP = async () => {
@@ -258,7 +274,7 @@ const PantallaPago = () => {
               <div className="space-y-2 border-t border-gray-100 pt-3 mb-4">
                 {(reserva.servicios || []).map((s, i) => {
                   const personas = Number(s.personas || reserva.personas || 1);
-                  const subtotal = Number(s.price || 0) * personas;
+                  const subtotal = precioDe(s, precios) * personas;
                   return (
                     <div key={i} className="flex justify-between text-sm">
                       <span className="text-gray-600 flex-1 pr-2 truncate">
