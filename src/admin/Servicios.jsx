@@ -8,7 +8,7 @@ import {
 } from "../firebase/firestore";
 import { Timestamp } from "firebase/firestore";
 import EditorGaleria from "../components/EditorGaleria";
-import { getGaleria, normalizarGaleria } from "../utils/galeria";
+import { getGaleria, getCreditosPorUrl, normalizarGaleria } from "../utils/galeria";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
 
@@ -21,6 +21,8 @@ const Servicios = () => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [currentService, setCurrentService] = useState(null);
+  // Créditos de las fotos del servicio en edición (URL → crédito), para no perderlos al guardar
+  const [creditosEdit, setCreditosEdit] = useState({});
 
   // Filtros
   const [busqueda, setBusqueda] = useState("");
@@ -50,10 +52,12 @@ const Servicios = () => {
       from: null, until: null, lat: "", lng: "", activo: true,
       categoria: "", duracion: "", idioma: "", ubicacion: "", incluye: "",
     });
+    setCreditosEdit({});
     setShowAddModal(true);
   };
 
   const abrirEdit = (servicio) => {
+    setCreditosEdit(getCreditosPorUrl(servicio));
     setCurrentService({
       id: servicio.id,
       title: servicio.title,
@@ -103,7 +107,7 @@ const Servicios = () => {
       await updateServicio(currentService.id, {
         title: currentService.title,
         description: currentService.description,
-        ...normalizarGaleria(currentService.imagenes),
+        ...normalizarGaleria(currentService.imagenes, creditosEdit),
         price: currentService.price,
         cupoMaximo: currentService.cupoMaximo === "" ? null : Number(currentService.cupoMaximo),
         from: currentService.from,
