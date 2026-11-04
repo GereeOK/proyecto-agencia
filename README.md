@@ -114,6 +114,10 @@ npm install
 npm run dev
 ```
 
+### Tests de reglas de Firestore
+
+`npm run test:rules` corre `tests/firestore.rules.test.mjs` contra el emulador de Firestore (necesita Java y `firebase-tools`). Cubre, entre otras cosas, que nadie pueda subirse el rol, que el turista no pueda marcar su reserva como pagada y que el seller no pueda escribir los datos del pago. Correrlo antes de cualquier cambio a `firestore.rules`.
+
 ### Variables de entorno
 
 **Frontend (opcionales en desarrollo).** `src/firebase/config.js` trae como valores por defecto los del proyecto `baires-essence`, así que `npm run dev` funciona sin `.env`. Para apuntar a otro proyecto Firebase, crear `.env` en la raíz:
