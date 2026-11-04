@@ -30,11 +30,6 @@ const ProtectedRoute = ({ children, requiredRole }) => {
     return <Navigate to="/login" replace />;
   }
 
-  // Usuario desactivado por admin → login
-  if (user.activo === false) {
-    return <Navigate to="/login" replace />;
-  }
-
   // Rol incorrecto → inicio (admin puede acceder a cualquier ruta protegida por rol)
   if (requiredRole && user.role !== requiredRole && user.role !== "admin") {
     return <Navigate to="/" replace />;

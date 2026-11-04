@@ -13,7 +13,7 @@ const Login = () => {
   const [pendingRedirect, setPendingRedirect] = useState(false);
 
   const navigate = useNavigate();
-  const { login, loginWithGoogle, user } = useAuth();
+  const { login, loginWithGoogle, user, cuentaDesactivada } = useAuth();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -57,6 +57,14 @@ const Login = () => {
       navigate(user.role === "admin" ? "/admin" : "/servicios");
     }
   }, [pendingRedirect, user, navigate]);
+
+  useEffect(() => {
+    if (pendingRedirect && cuentaDesactivada) {
+      setPendingRedirect(false);
+      setLoading(false);
+      setError("Tu cuenta está desactivada. Escribinos si creés que es un error.");
+    }
+  }, [pendingRedirect, cuentaDesactivada]);
 
   const inputCls =
     "w-full border-2 border-gray-200 focus:border-primary-400 rounded-xl px-3 py-2.5 text-sm outline-none transition-colors bg-white";
