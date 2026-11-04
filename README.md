@@ -158,7 +158,7 @@ Los usuarios con `activo: false` son redirigidos al login automáticamente.
 | Colección | Descripción |
 |---|---|
 | `users` | Perfiles, roles, grupo familiar |
-| `servicios` | Experiencias + traducciones automáticas (`title_en`, `title_fr`…). Galería: `imagenes` (URLs en orden), `image` (portada = `imagenes[0]`) e `imagenesCreditos` (crédito de cada foto, mismo orden; se muestra con el botón ⓘ) |
+| `servicios` | Experiencias + traducciones automáticas (`title_en`, `title_fr`…). Galería: `imagenes` (URLs en orden), `image` (portada = `imagenes[0]`) e `imagenesCreditos` (crédito de cada foto, mismo orden; se muestra con el botón de información) |
 | `reservas` | Estado, pasajeros, fechas y horarios por actividad |
 | `reservas/{id}/mensajes` | Chat en tiempo real |
 | `messages` | Consultas del formulario de contacto |
