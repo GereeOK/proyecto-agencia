@@ -47,6 +47,8 @@ export const AuthProvider = ({ children }) => {
               role: firestoreData.role || "user",
               companyId: firestoreData.companyId || null,
               logo: firestoreData.logo || null,
+              // Sin el campo cuenta como aprobado (sellers anteriores a la revisión)
+              sellerAprobado: firestoreData.sellerAprobado !== false,
             };
           }
 

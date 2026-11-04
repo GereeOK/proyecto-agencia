@@ -56,6 +56,12 @@ export const desactivarUsuario = async (uid) => {
   await updateDoc(ref, { activo: false });
 };
 
+// Aprueba una agencia registrada desde la web: recién ahí puede publicar
+// servicios y ver sus reservas (ver "sellerAprobado" en firestore.rules).
+export const aprobarSeller = async (uid) => {
+  await updateDoc(doc(db, "users", uid), { sellerAprobado: true });
+};
+
 // ==========================================
 // 2. SERVICIOS
 // ==========================================

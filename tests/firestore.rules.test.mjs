@@ -8,7 +8,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from "@firebase/rules-unit-testing";
-import { doc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, updateDoc, deleteDoc, getDoc, serverTimestamp } from "firebase/firestore";
 
 let env;
 
@@ -60,8 +60,26 @@ describe("users: nadie se sube el rol a sí mismo", () => {
   test("registro como turista", async () => {
     await assertSucceeds(setDoc(doc(db("nuevo"), "users/nuevo"), { email: "n@test.com", role: "user", activo: true }));
   });
-  test("registro como seller (la web lo permite)", async () => {
-    await assertSucceeds(setDoc(doc(db("nuevo"), "users/nuevo"), { email: "n@test.com", role: "seller", companyId: "c-9" }));
+  test("registro como agencia pendiente, con su empresa", async () => {
+    await assertSucceeds(setDoc(doc(db("nuevo"), "users/nuevo"),
+      { email: "n@test.com", role: "seller", sellerAprobado: false, companyId: "nuevo" }));
+    await assertSucceeds(setDoc(doc(db("nuevo"), "companies/nuevo"), { name: "Agencia" }));
+  });
+  test("registro como seller ya aprobado o sin el campo: falla", async () => {
+    await assertFails(setDoc(doc(db("nuevo"), "users/nuevo"), { email: "n@test.com", role: "seller", sellerAprobado: true }));
+    await assertFails(setDoc(doc(db("nuevo"), "users/nuevo"), { email: "n@test.com", role: "seller" }));
+  });
+  test("registro con la empresa de otro: falla", async () => {
+    await assertFails(setDoc(doc(db("nuevo"), "users/nuevo"),
+      { email: "n@test.com", role: "seller", sellerAprobado: false, companyId: "c-1" }));
+  });
+  test("aprobarse a sí mismo: falla", async () => {
+    await sembrar("users/pend", { email: "p@test.com", role: "seller", sellerAprobado: false, companyId: "pend" });
+    await assertFails(updateDoc(doc(db("pend"), "users/pend"), { sellerAprobado: true }));
+  });
+  test("el admin aprueba una agencia", async () => {
+    await sembrar("users/pend", { email: "p@test.com", role: "seller", sellerAprobado: false, companyId: "pend" });
+    await assertSucceeds(updateDoc(doc(db(ADMIN), "users/pend"), { sellerAprobado: true }));
   });
   test("registro sin rol", async () => {
     await assertSucceeds(setDoc(doc(db("nuevo"), "users/nuevo"), { email: "n@test.com" }));
@@ -192,6 +210,41 @@ describe("reservas: seller y admin", () => {
     await assertSucceeds(updateDoc(doc(db(ADMIN), "reservas/conf-usuario"), {
       estado: "pagada", metodoPago: "efectivo", montoPagado: 200,
     }));
+  });
+});
+
+describe("agencia sin aprobar: solo borradores propios", () => {
+  const PEND = "pend";
+  const borrador = (extra = {}) => ({ title: "Borrador", companyId: PEND, activo: false, ...extra });
+  beforeEach(async () => {
+    await sembrar(`users/${PEND}`, { email: "p@test.com", role: "seller", sellerAprobado: false, companyId: PEND });
+    await sembrar("servicios/borr", borrador());
+  });
+
+  test("crea, edita y borra un borrador propio", async () => {
+    await assertSucceeds(setDoc(doc(db(PEND), "servicios/nuevo"), borrador()));
+    await assertSucceeds(updateDoc(doc(db(PEND), "servicios/borr"), { title: "Otro" }));
+    await assertSucceeds(deleteDoc(doc(db(PEND), "servicios/borr")));
+  });
+  test("publica un servicio: falla", async () => {
+    await assertFails(setDoc(doc(db(PEND), "servicios/nuevo"), borrador({ activo: true })));
+    await assertFails(updateDoc(doc(db(PEND), "servicios/borr"), { activo: true }));
+  });
+  test("crea un servicio a nombre de otra empresa: falla", async () => {
+    await assertFails(setDoc(doc(db(PEND), "servicios/nuevo"), borrador({ companyId: "c-1" })));
+  });
+  test("edita un servicio ajeno: falla", async () => {
+    await assertFails(updateDoc(doc(db(PEND), "servicios/srv-1"), { title: "Hackeado" }));
+  });
+  test("lee reservas o perfiles ajenos: falla", async () => {
+    await assertFails(getDoc(doc(db(PEND), "reservas/pend")));
+    await assertFails(getDoc(doc(db(PEND), `users/${TURISTA}`)));
+  });
+  test("toca otra empresa: falla", async () => {
+    await assertFails(setDoc(doc(db(PEND), "companies/c-1"), { name: "Mía" }));
+  });
+  test("el seller viejo sin el campo sigue siendo seller", async () => {
+    await assertSucceeds(getDoc(doc(db(SELLER), "reservas/pend")));
   });
 });
 
