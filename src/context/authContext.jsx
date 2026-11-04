@@ -21,6 +21,7 @@ export const useAuth = () => useContext(AuthContext);
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [cuentaDesactivada, setCuentaDesactivada] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -40,6 +41,13 @@ export const AuthProvider = ({ children }) => {
 
           if (userDocSnap.exists()) {
             const firestoreData = userDocSnap.data();
+
+            // Cuenta desactivada por el admin: se cierra la sesión y el login avisa
+            if (firestoreData.activo === false) {
+              setCuentaDesactivada(true);
+              await signOut(auth);
+              return;
+            }
 
             userData = {
               ...userData,
@@ -75,10 +83,12 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = (email, password) => {
+    setCuentaDesactivada(false);
     return signInWithEmailAndPassword(auth, email, password);
   };
 
   const loginWithGoogle = () => {
+    setCuentaDesactivada(false);
     return signInWithPopup(auth, provider);
   };
 
@@ -87,7 +97,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, loginWithGoogle, logout, loading }}>
+    <AuthContext.Provider value={{ user, login, loginWithGoogle, logout, loading, cuentaDesactivada }}>
       {children}
     </AuthContext.Provider>
   );
