@@ -8,7 +8,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from "@firebase/rules-unit-testing";
-import { doc, setDoc, updateDoc, deleteDoc, getDoc, serverTimestamp } from "firebase/firestore";
+import { addDoc, collection, doc, setDoc, updateDoc, deleteDoc, getDoc, serverTimestamp } from "firebase/firestore";
 
 let env;
 
@@ -210,6 +210,49 @@ describe("reservas: seller y admin", () => {
     await assertSucceeds(updateDoc(doc(db(ADMIN), "reservas/conf-usuario"), {
       estado: "pagada", metodoPago: "efectivo", montoPagado: 200,
     }));
+  });
+});
+
+describe("chat de una reserva", () => {
+  const msg = (autorId) => ({ texto: "Hola", autorId, autorRol: "usuario" });
+  test("el turista escribe en su reserva", async () => {
+    await assertSucceeds(addDoc(collection(db(TURISTA, "turista@test.com"), "reservas/pend/mensajes"), msg(TURISTA)));
+  });
+  test("el seller escribe en la reserva", async () => {
+    await assertSucceeds(addDoc(collection(db(SELLER), "reservas/pend/mensajes"), msg(SELLER)));
+  });
+  test("otro usuario escribe en una reserva ajena: falla", async () => {
+    await assertFails(addDoc(collection(db(OTRO), "reservas/pend/mensajes"), msg(OTRO)));
+  });
+  test("escribir a nombre de otro: falla", async () => {
+    await assertFails(addDoc(collection(db(TURISTA, "turista@test.com"), "reservas/pend/mensajes"), msg(SELLER)));
+  });
+});
+
+describe("reseñas", () => {
+  const resena = (extra = {}) => ({
+    tipo: "experiencia", referenciaId: "srv-1", reservaId: "pagada",
+    userId: TURISTA, estrellas: 5, texto: "Muy bueno", ...extra,
+  });
+  test("el turista reseña su reserva pagada o finalizada", async () => {
+    await sembrar("reservas/fin", reservaBase({ estado: "finalizada" }));
+    await assertSucceeds(addDoc(collection(db(TURISTA), "resenas"), resena()));
+    await assertSucceeds(addDoc(collection(db(TURISTA), "resenas"), resena({ reservaId: "fin", tipo: "plataforma" })));
+  });
+  test("reseñar una reserva pendiente: falla", async () => {
+    await assertFails(addDoc(collection(db(TURISTA), "resenas"), resena({ reservaId: "pend" })));
+  });
+  test("reseñar la reserva de otro: falla", async () => {
+    await assertFails(addDoc(collection(db(OTRO), "resenas"), resena({ userId: OTRO })));
+  });
+  test("reseñar a nombre de otro: falla", async () => {
+    await assertFails(addDoc(collection(db(OTRO), "resenas"), resena()));
+  });
+  test("sin reserva o con estrellas fuera de rango: falla", async () => {
+    await assertFails(addDoc(collection(db(TURISTA), "resenas"), resena({ reservaId: "no-existe" })));
+    await assertFails(addDoc(collection(db(TURISTA), "resenas"), resena({ estrellas: 0 })));
+    await assertFails(addDoc(collection(db(TURISTA), "resenas"), resena({ estrellas: 6 })));
+    await assertFails(addDoc(collection(db(TURISTA), "resenas"), resena({ estrellas: 4.5 })));
   });
 });
 
