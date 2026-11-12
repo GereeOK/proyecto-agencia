@@ -601,36 +601,21 @@ const HomeSeller = () => {
 
   useEffect(() => {
     // Sin aprobar las reglas no le dejan leer reservas
-    if (!user?.companyId || !user.sellerAprobado || servicios.length === 0) {
+    if (!user?.companyId || !user.sellerAprobado) {
       setLoadingReservas(false);
       return;
     }
 
-    const svcsIds = servicios.map((s) => s.id);
-    const chunks = [];
-    for (let i = 0; i < svcsIds.length; i += 10) chunks.push(svcsIds.slice(i, i + 10));
-
-    const reservasMap = new Map();
-    const unsubs = chunks.map((chunk) => {
-      const q = query(collection(db, "reservas"), where("servicios", "array-contains-any", chunk));
-      return onSnapshot(q, (snapshot) => {
-        snapshot.docs.forEach((doc) => {
-          const r = { id: doc.id, ...doc.data() };
-          const belongs = (r.servicios || []).some((s) =>
-            typeof s === "string" ? svcsIds.includes(s) : svcsIds.includes(s?.id)
-          );
-          if (belongs) reservasMap.set(doc.id, { ...r, estado: r.estado || "pendiente" });
-        });
-        setReservas([...reservasMap.values()]);
-        setLoadingReservas(false);
-      }, (err) => {
-        console.error("Error en onSnapshot reservas:", err);
-        setLoadingReservas(false);
-      });
+    // Solo las reservas de la empresa: las reglas rechazan cualquier otra consulta.
+    const q = query(collection(db, "reservas"), where("companyIds", "array-contains", user.companyId));
+    return onSnapshot(q, (snapshot) => {
+      setReservas(snapshot.docs.map((d) => ({ id: d.id, ...d.data(), estado: d.data().estado || "pendiente" })));
+      setLoadingReservas(false);
+    }, (err) => {
+      console.error("Error en onSnapshot reservas:", err);
+      setLoadingReservas(false);
     });
-
-    return () => unsubs.forEach((u) => u());
-  }, [servicios, user]);
+  }, [user]);
 
   const openModal = (reserva, tabName = "detalle") => {
     setModalReserva(reserva);

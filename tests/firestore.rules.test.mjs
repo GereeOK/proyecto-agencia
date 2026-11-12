@@ -8,13 +8,14 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from "@firebase/rules-unit-testing";
-import { addDoc, collection, doc, setDoc, updateDoc, deleteDoc, getDoc, serverTimestamp } from "firebase/firestore";
+import { addDoc, collection, doc, setDoc, updateDoc, deleteDoc, getDoc, getDocs, query, where, serverTimestamp } from "firebase/firestore";
 
 let env;
 
 const TURISTA = "turista-1";
 const OTRO = "turista-2";
 const SELLER = "seller-1";
+const SELLER_AJENO = "seller-2";
 const ADMIN = "admin-1";
 
 const reservaBase = (extra = {}) => ({
@@ -22,6 +23,7 @@ const reservaBase = (extra = {}) => ({
   email: "turista@test.com",
   fullname: "Turista Test",
   servicios: [{ id: "srv-1", title: "Tour", personas: 2, price: 100 }],
+  companyIds: ["c-1"],
   pasajeros: [],
   total: 200,
   estado: "pendiente",
@@ -49,6 +51,7 @@ beforeEach(async () => {
   await env.clearFirestore();
   await sembrar(`users/${TURISTA}`, { email: "turista@test.com", role: "user", activo: true, companyId: null });
   await sembrar(`users/${SELLER}`, { email: "seller@test.com", role: "seller", activo: true, companyId: "c-1" });
+  await sembrar(`users/${SELLER_AJENO}`, { email: "seller2@test.com", role: "seller", activo: true, companyId: "c-2" });
   await sembrar(`users/${ADMIN}`, { email: "admin@test.com", role: "admin", activo: true });
   await sembrar("reservas/pend", reservaBase());
   await sembrar("reservas/conf-usuario", reservaBase({ estado: "confirmada_usuario", confirmadoPorUsuario: true }));
@@ -210,6 +213,52 @@ describe("reservas: seller y admin", () => {
     await assertSucceeds(updateDoc(doc(db(ADMIN), "reservas/conf-usuario"), {
       estado: "pagada", metodoPago: "efectivo", montoPagado: 200,
     }));
+  });
+});
+
+describe("reservas: el seller solo llega a las de su empresa", () => {
+  const propias = (uid, companyId) =>
+    getDocs(query(collection(db(uid), "reservas"), where("companyIds", "array-contains", companyId)));
+
+  test("lista las de su empresa", async () => {
+    const snap = await assertSucceeds(propias(SELLER, "c-1"));
+    if (snap.size !== 3) throw new Error(`esperaba 3 reservas, llegaron ${snap.size}`);
+  });
+  test("lista las de otra empresa: falla", async () => {
+    await assertFails(propias(SELLER, "c-2"));
+  });
+  test("lista todas sin filtrar: falla", async () => {
+    await assertFails(getDocs(collection(db(SELLER), "reservas")));
+  });
+  test("lee una reserva de otra empresa: falla", async () => {
+    await assertFails(getDoc(doc(db(SELLER_AJENO), "reservas/pend")));
+  });
+  test("confirma una reserva de otra empresa: falla", async () => {
+    await assertFails(updateDoc(doc(db(SELLER_AJENO), "reservas/conf-usuario"), {
+      confirmadoPorSeller: true, estado: "confirmada",
+    }));
+  });
+  test("escribe en el chat de una reserva de otra empresa: falla", async () => {
+    await assertFails(addDoc(collection(db(SELLER_AJENO), "reservas/pend/mensajes"),
+      { texto: "Hola", autorId: SELLER_AJENO, autorRol: "seller" }));
+  });
+  test("una reserva sin companyIds no la ve ningún seller", async () => {
+    const { companyIds, ...sinEmpresa } = reservaBase();
+    await sembrar("reservas/vieja", sinEmpresa);
+    await assertFails(getDoc(doc(db(SELLER), "reservas/vieja")));
+    await assertSucceeds(getDoc(doc(db(ADMIN), "reservas/vieja")));
+    await assertSucceeds(getDoc(doc(db(TURISTA, "turista@test.com"), "reservas/vieja")));
+  });
+  test("el seller se suma a una reserva cambiando companyIds: falla", async () => {
+    await assertFails(updateDoc(doc(db(SELLER), "reservas/pend"), { companyIds: ["c-1", "c-2"] }));
+  });
+  test("el turista cambia companyIds de su reserva: falla", async () => {
+    await assertFails(updateDoc(doc(db(TURISTA, "turista@test.com"), "reservas/pend"), { companyIds: [] }));
+  });
+  test("reserva con servicios de dos empresas: la ven los dos sellers", async () => {
+    await sembrar("reservas/mixta", reservaBase({ companyIds: ["c-1", "c-2"] }));
+    await assertSucceeds(getDoc(doc(db(SELLER), "reservas/mixta")));
+    await assertSucceeds(getDoc(doc(db(SELLER_AJENO), "reservas/mixta")));
   });
 });
 

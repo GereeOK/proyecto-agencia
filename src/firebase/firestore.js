@@ -147,6 +147,7 @@ export const saveReservaTransaccional = async (reserva) => {
     // Sin servicios identificables: no hay cupos que validar.
     return addDoc(collection(db, "reservas"), {
       ...reserva,
+      companyIds: [],
       estado: "pendiente",
       timestamp: serverTimestamp(),
     });
@@ -183,10 +184,16 @@ export const saveReservaTransaccional = async (reserva) => {
       transaction.update(servicioRefs[i], { cupoActual: cupoActual - personasPedidas });
     });
 
-    // 4. Crear la reserva dentro de la misma transacción.
+    // 4. Crear la reserva dentro de la misma transacción. "companyIds" sale
+    // de los servicios leídos (no del carrito): con eso cada seller ve y
+    // edita solo las reservas de su empresa (RF-09, ver firestore.rules).
+    const companyIds = [...new Set(
+      snaps.filter((snap) => snap.exists()).map((snap) => snap.data().companyId).filter(Boolean)
+    )];
     const reservaRef = doc(collection(db, "reservas"));
     transaction.set(reservaRef, {
       ...reserva,
+      companyIds,
       estado: "pendiente", // RF-03: Estado inicial siempre "pendiente"
       timestamp: serverTimestamp(),
     });
