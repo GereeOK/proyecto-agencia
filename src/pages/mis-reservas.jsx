@@ -18,6 +18,7 @@ import {
   getResenasByReserva,
 } from "../firebase/firestore";
 import { Link, useNavigate } from "react-router-dom";
+import ModalQueja from "../components/ModalQueja";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
 
@@ -839,6 +840,7 @@ const MisReservas = () => {
   const [reservaAbierta, setReservaAbierta] = useState(null);
   const [reservaParaResena, setReservaParaResena] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [quejaAbierta, setQuejaAbierta] = useState(false);
   const navigate = useNavigate();
 
   return (
@@ -848,6 +850,10 @@ const MisReservas = () => {
       <div className="bg-gray-900 text-white py-10 px-4 text-center">
         <h1 className="text-3xl font-bold mb-1">Mis Reservas</h1>
         <p className="text-gray-400 text-sm mt-1">Revisá el estado, cargá pasajeros y coordiná tus actividades</p>
+        <button type="button" onClick={() => setQuejaAbierta(true)}
+          className="mt-3 text-sm text-gray-300 underline hover:text-white">
+          ¿Tuviste un problema? Enviá una queja o reclamo
+        </button>
       </div>
 
       <main className="flex-grow container mx-auto px-4 py-8 max-w-5xl">
@@ -953,6 +959,10 @@ const MisReservas = () => {
           onClose={() => setReservaAbierta(null)}
           onUpdate={r => { setReservaAbierta(null); handleUpdate(r); }}
         />
+      )}
+
+      {quejaAbierta && (
+        <ModalQueja user={user} reservas={reservas} onClose={() => setQuejaAbierta(false)} />
       )}
 
       {reservaParaResena && (

@@ -297,6 +297,39 @@ export const fetchConsultas = async () => {
   return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
 };
 
+// Quejas (RF-10). Las categorías se guardan como clave: las reglas de
+// Firestore y la app móvil usan las mismas.
+export const CATEGORIAS_QUEJA = {
+  experiencia: "Experiencia",
+  pago: "Pago",
+  atencion: "Atención",
+  aplicacion: "Sitio o aplicación",
+  otro: "Otro",
+};
+
+// "servicio" es opcional: sin él la queja es general.
+export const saveQueja = async ({ user, categoria, descripcion, servicio }) => {
+  await addDoc(collection(db, "quejas"), {
+    userId: user.uid,
+    email: user.email || "",
+    fullname: user.displayName || user.email || "",
+    categoria,
+    descripcion,
+    servicioId: servicio?.id || null,
+    servicioTitle: servicio?.title || null,
+    estado: "abierta",
+    timestamp: serverTimestamp(),
+  });
+};
+
+export const fetchQuejas = async () => {
+  const snapshot = await getDocs(query(collection(db, "quejas"), orderBy("timestamp", "desc")));
+  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+};
+
+export const cambiarEstadoQueja = (quejaId, estado) =>
+  updateDoc(doc(db, "quejas", quejaId), { estado });
+
 // ==========================================
 // 5. EMPRESAS
 // ==========================================

@@ -262,6 +262,55 @@ describe("reservas: el seller solo llega a las de su empresa", () => {
   });
 });
 
+describe("quejas", () => {
+  const queja = (extra = {}) => ({
+    userId: TURISTA, email: "turista@test.com", fullname: "Turista Test",
+    categoria: "experiencia", descripcion: "El guía no apareció",
+    servicioId: "srv-1", servicioTitle: "Tour", estado: "abierta", ...extra,
+  });
+  const nueva = (uid, datos) => addDoc(collection(db(uid), "quejas"), datos);
+
+  test("el turista envía una queja sobre una experiencia", async () => {
+    await assertSucceeds(nueva(TURISTA, queja()));
+  });
+  test("el turista envía una queja general", async () => {
+    await assertSucceeds(nueva(TURISTA, queja({ categoria: "otro", servicioId: null, servicioTitle: null })));
+  });
+  test("sin sesión: falla", async () => {
+    await assertFails(nueva(null, queja()));
+  });
+  test("a nombre de otro: falla", async () => {
+    await assertFails(nueva(OTRO, queja()));
+  });
+  test("ya resuelta, con categoría inventada o sin descripción: falla", async () => {
+    await assertFails(nueva(TURISTA, queja({ estado: "resuelta" })));
+    await assertFails(nueva(TURISTA, queja({ categoria: "spam" })));
+    await assertFails(nueva(TURISTA, queja({ descripcion: "" })));
+    await assertFails(nueva(TURISTA, queja({ descripcion: "x".repeat(2001) })));
+  });
+  test("la leen su autor y el admin; otro turista y el seller no", async () => {
+    await sembrar("quejas/q-1", queja());
+    await assertSucceeds(getDoc(doc(db(TURISTA), "quejas/q-1")));
+    await assertSucceeds(getDoc(doc(db(ADMIN), "quejas/q-1")));
+    await assertFails(getDoc(doc(db(OTRO), "quejas/q-1")));
+    await assertFails(getDoc(doc(db(SELLER), "quejas/q-1")));
+  });
+  test("el admin lista todas; el turista no", async () => {
+    await sembrar("quejas/q-1", queja());
+    await assertSucceeds(getDocs(collection(db(ADMIN), "quejas")));
+    await assertFails(getDocs(collection(db(TURISTA), "quejas")));
+  });
+  test("solo el admin la marca resuelta", async () => {
+    await sembrar("quejas/q-1", queja());
+    await assertFails(updateDoc(doc(db(TURISTA), "quejas/q-1"), { estado: "resuelta" }));
+    await assertSucceeds(updateDoc(doc(db(ADMIN), "quejas/q-1"), { estado: "resuelta" }));
+  });
+  test("nadie la borra", async () => {
+    await sembrar("quejas/q-1", queja());
+    await assertFails(deleteDoc(doc(db(ADMIN), "quejas/q-1")));
+  });
+});
+
 describe("chat de una reserva", () => {
   const msg = (autorId) => ({ texto: "Hola", autorId, autorRol: "usuario" });
   test("el turista escribe en su reserva", async () => {

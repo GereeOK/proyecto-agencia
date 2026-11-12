@@ -20,6 +20,7 @@ import ServiciosAdmin from "../admin/Servicios";
 import Usuarios from "../admin/Usuarios";
 import ReservasAdmin from "../admin/Reservas";
 import Consultas from "../admin/Consultas";
+import Quejas from "../admin/Quejas";
 import ResenasAdmin from "../admin/Resenas";
 
 // Seller
@@ -60,6 +61,7 @@ const AppRoutes = () => {
         <Route path="usuarios" element={<Usuarios />} />
         <Route path="reservas" element={<ReservasAdmin />} />
         <Route path="consultas" element={<Consultas />} />
+        <Route path="quejas" element={<Quejas />} />
         <Route path="resenas" element={<ResenasAdmin />} />
       </Route>
 
