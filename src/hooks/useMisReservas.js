@@ -5,7 +5,6 @@ import {
   fetchServicios,
   updateReserva,
   deleteReserva,
-  cambiarEstadoReserva,
 } from "../firebase/firestore";
 
 // Parsea "YYYY-MM-DD" o "DD/MM/YYYY" → Date local medianoche
@@ -53,7 +52,7 @@ export const useMisReservas = () => {
           };
         });
 
-        // Transición lazy a "finalizada": checkout pasado + estado activo completado
+        // "finalizada" solo se muestra: las reglas no dejan al turista escribir ese estado
         let estado = reserva.estado || "pendiente";
         const checkout = parseCheckout(reserva.checkout);
         if (
@@ -65,14 +64,6 @@ export const useMisReservas = () => {
 
         return { ...reserva, estado, servicios: serviciosCompletos };
       });
-
-      // Persistir en Firestore las que cambiaron a "finalizada"
-      const aFinalizar = reservasConServicios.filter(
-        (r, i) => r.estado === "finalizada" && (reservasData[i].estado === "confirmada" || reservasData[i].estado === "pagada")
-      );
-      if (aFinalizar.length > 0) {
-        await Promise.all(aFinalizar.map((r) => cambiarEstadoReserva(r.id, "finalizada")));
-      }
 
       reservasConServicios.sort((a, b) => {
         const fechaA = a.timestamp?.toDate?.() ?? new Date(0);
