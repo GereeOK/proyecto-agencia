@@ -43,9 +43,12 @@ export const fetchUsuarios = async () => {
 // MEJORA (RF-05 – Gestión de Usuarios): Función para actualizar el rol de un
 // usuario desde el panel de administración. Antes, los botones de "Editar"
 // en Usuarios.jsx solo mostraban un alert() sin funcionalidad real.
-export const updateUsuarioRol = async (uid, nuevoRol) => {
+// "companyId" (RF-05, asociar un seller a una empresa) solo se escribe si
+// viene: null lo deja sin empresa, undefined no toca el campo. De él depende
+// qué servicios y reservas ve el seller (ver firestore.rules).
+export const updateUsuarioRol = async (uid, nuevoRol, companyId) => {
   const ref = doc(db, "users", uid);
-  await updateDoc(ref, { role: nuevoRol });
+  await updateDoc(ref, { role: nuevoRol, ...(companyId !== undefined && { companyId }) });
 };
 
 // MEJORA (RF-05 – Gestión de Usuarios): Función para desactivar una cuenta

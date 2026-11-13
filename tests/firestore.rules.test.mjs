@@ -117,6 +117,20 @@ describe("users: nadie se sube el rol a sí mismo", () => {
   });
 });
 
+describe("users: el admin asocia un seller a una empresa", () => {
+  test("el admin le cambia la empresa y el seller pasa a ver las reservas de la nueva", async () => {
+    await sembrar("reservas/de-c2", reservaBase({ companyIds: ["c-2"] }));
+    await assertFails(getDoc(doc(db(SELLER), "reservas/de-c2")));
+    await assertSucceeds(updateDoc(doc(db(ADMIN), `users/${SELLER}`), { role: "seller", companyId: "c-2" }));
+    await assertSucceeds(getDoc(doc(db(SELLER), "reservas/de-c2")));
+    await assertFails(getDoc(doc(db(SELLER), "reservas/pend")));
+  });
+  test("el admin lo deja sin empresa y el seller no ve ninguna reserva", async () => {
+    await assertSucceeds(updateDoc(doc(db(ADMIN), `users/${SELLER}`), { role: "seller", companyId: null }));
+    await assertFails(getDoc(doc(db(SELLER), "reservas/pend")));
+  });
+});
+
 describe("reservas: creación", () => {
   test("el turista crea su reserva pendiente", async () => {
     await assertSucceeds(setDoc(doc(db(TURISTA), "reservas/nueva"), { ...reservaBase(), timestamp: serverTimestamp() }));

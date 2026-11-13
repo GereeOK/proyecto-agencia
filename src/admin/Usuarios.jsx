@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { fetchUsuarios, updateUsuarioRol, desactivarUsuario, aprobarSeller } from "../firebase/firestore";
+import { fetchUsuarios, fetchEmpresas, updateUsuarioRol, desactivarUsuario, aprobarSeller } from "../firebase/firestore";
 
 const ROLES = ["user", "seller", "admin"];
 
@@ -15,6 +15,8 @@ const UsuariosTable = () => {
 
   const [usuarioEditando, setUsuarioEditando] = useState(null);
   const [rolSeleccionado, setRolSeleccionado] = useState("");
+  const [empresas, setEmpresas] = useState([]);
+  const [empresaSeleccionada, setEmpresaSeleccionada] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
@@ -29,8 +31,9 @@ const UsuariosTable = () => {
 
   const cargarUsuarios = async () => {
     try {
-      const data = await fetchUsuarios();
+      const [data, empresasData] = await Promise.all([fetchUsuarios(), fetchEmpresas()]);
       setUsuarios(data);
+      setEmpresas(empresasData);
     } catch (error) {
       console.error("Error cargando usuarios:", error);
     } finally {
@@ -41,6 +44,7 @@ const UsuariosTable = () => {
   const abrirModalEditar = (usuario) => {
     setUsuarioEditando(usuario);
     setRolSeleccionado(usuario.role || "user");
+    setEmpresaSeleccionada(usuario.companyId || "");
     setFeedback(null);
   };
 
@@ -48,15 +52,20 @@ const UsuariosTable = () => {
     if (!usuarioEditando) return;
     setGuardando(true);
     try {
-      await updateUsuarioRol(usuarioEditando.uid, rolSeleccionado);
+      // La empresa solo se toca si queda como seller
+      const cambios = {
+        role: rolSeleccionado,
+        ...(rolSeleccionado === "seller" && { companyId: empresaSeleccionada || null }),
+      };
+      await updateUsuarioRol(usuarioEditando.uid, cambios.role, cambios.companyId);
       setUsuarios(prev =>
-        prev.map(u => u.uid === usuarioEditando.uid ? { ...u, role: rolSeleccionado } : u)
+        prev.map(u => u.uid === usuarioEditando.uid ? { ...u, ...cambios } : u)
       );
-      setFeedback({ tipo: "ok", mensaje: "Rol actualizado correctamente." });
+      setFeedback({ tipo: "ok", mensaje: "Usuario actualizado correctamente." });
       setTimeout(() => setUsuarioEditando(null), 1200);
     } catch (err) {
       console.error("Error actualizando rol:", err);
-      setFeedback({ tipo: "error", mensaje: "No se pudo actualizar el rol." });
+      setFeedback({ tipo: "error", mensaje: "No se pudo actualizar el usuario." });
     } finally {
       setGuardando(false);
     }
@@ -97,6 +106,8 @@ const UsuariosTable = () => {
     return matchBusqueda && matchRol && matchActivo;
   });
 
+  const nombreEmpresa = (id) => empresas.find(e => e.id === id)?.name || id;
+
   if (loading) return <p className="text-center py-10">Cargando usuarios...</p>;
 
   return (
@@ -104,7 +115,7 @@ const UsuariosTable = () => {
       <div className="container px-4 py-8 mx-auto">
         <div className="flex flex-col text-center w-full mb-6">
           <h1 className="text-3xl font-semibold text-gray-900 mb-2">Usuarios</h1>
-          <p className="text-gray-600 text-base">Listado de usuarios. Podés editar roles o desactivar cuentas.</p>
+          <p className="text-gray-600 text-base">Listado de usuarios. Podés editar roles, asociar sellers a una empresa o desactivar cuentas.</p>
         </div>
 
         {/* Barra de filtros */}
@@ -155,6 +166,7 @@ const UsuariosTable = () => {
                 <th className="px-4 py-2 bg-gray-100 text-sm font-medium text-gray-900">Nombre</th>
                 <th className="px-4 py-2 bg-gray-100 text-sm font-medium text-gray-900">Email</th>
                 <th className="px-4 py-2 bg-gray-100 text-sm font-medium text-gray-900">Rol</th>
+                <th className="px-4 py-2 bg-gray-100 text-sm font-medium text-gray-900">Empresa</th>
                 <th className="px-4 py-2 bg-gray-100 text-sm font-medium text-gray-900">Estado</th>
                 <th className="px-4 py-2 bg-gray-100 text-sm font-medium text-gray-900 text-center">Acciones</th>
               </tr>
@@ -162,12 +174,12 @@ const UsuariosTable = () => {
             <tbody>
               {usuariosFiltrados.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="text-center py-8 text-gray-400">
+                  <td colSpan={6} className="text-center py-8 text-gray-400">
                     No hay usuarios que coincidan con los filtros
                   </td>
                 </tr>
               )}
-              {usuariosFiltrados.map(({ uid, email, role, activo, fullname, sellerAprobado }) => (
+              {usuariosFiltrados.map(({ uid, email, role, activo, fullname, sellerAprobado, companyId }) => (
                 <tr key={uid} className={`border-t ${activo === false ? "opacity-50" : ""}`}>
                   <td className="px-4 py-2">{fullname || email?.split("@")[0]}</td>
                   <td className="px-4 py-2">{email}</td>
@@ -175,6 +187,13 @@ const UsuariosTable = () => {
                     <span className={`px-2 py-1 rounded text-xs font-semibold capitalize ${rolColor[role] || "bg-gray-100 text-gray-600"}`}>
                       {role || "user"}
                     </span>
+                  </td>
+                  <td className="px-4 py-2 text-sm">
+                    {companyId
+                      ? nombreEmpresa(companyId)
+                      : role === "seller"
+                        ? <span className="text-xs text-yellow-600 font-medium">Sin empresa</span>
+                        : "—"}
                   </td>
                   <td className="px-4 py-2">
                     {activo === false
@@ -196,10 +215,10 @@ const UsuariosTable = () => {
                       )}
                       <button
                         className="bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1 rounded"
-                        onClick={() => abrirModalEditar({ uid, email, role, fullname })}
+                        onClick={() => abrirModalEditar({ uid, email, role, fullname, companyId })}
                         disabled={activo === false}
                       >
-                        Editar rol
+                        Editar
                       </button>
                       <button
                         className="bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded disabled:opacity-40"
@@ -221,11 +240,12 @@ const UsuariosTable = () => {
       {usuarioEditando && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-sm">
-            <h2 className="text-lg font-semibold mb-1">Editar Rol</h2>
+            <h2 className="text-lg font-semibold mb-1">Editar usuario</h2>
             <p className="text-sm text-gray-500 mb-4">{usuarioEditando.email}</p>
 
-            <label className="block text-sm font-medium mb-2">Nuevo rol:</label>
+            <label htmlFor="usuario-rol" className="block text-sm font-medium mb-2">Rol:</label>
             <select
+              id="usuario-rol"
               className="border w-full rounded px-3 py-2 mb-4"
               value={rolSeleccionado}
               onChange={e => setRolSeleccionado(e.target.value)}
@@ -234,6 +254,26 @@ const UsuariosTable = () => {
                 <option key={r} value={r}>{r.charAt(0).toUpperCase() + r.slice(1)}</option>
               ))}
             </select>
+
+            {rolSeleccionado === "seller" && (
+              <>
+                <label htmlFor="usuario-empresa" className="block text-sm font-medium mb-2">Empresa:</label>
+                <select
+                  id="usuario-empresa"
+                  className="border w-full rounded px-3 py-2 mb-1"
+                  value={empresaSeleccionada}
+                  onChange={e => setEmpresaSeleccionada(e.target.value)}
+                >
+                  <option value="">Sin empresa</option>
+                  {empresas.map(e => (
+                    <option key={e.id} value={e.id}>{e.name || e.id}</option>
+                  ))}
+                </select>
+                <p className="text-xs text-gray-500 mb-4">
+                  El seller gestiona las experiencias y ve las reservas de esta empresa.
+                </p>
+              </>
+            )}
 
             {feedback && (
               <p className={`text-sm mb-3 ${feedback.tipo === "ok" ? "text-green-600" : "text-red-600"}`}>
