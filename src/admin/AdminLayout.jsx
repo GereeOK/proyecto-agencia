@@ -102,6 +102,7 @@ const AdminLayout = () => {
           <nav className="flex flex-col space-y-2">
             <Link to="/admin" className="hover:text-primary-600">Inicio</Link>
             <Link to="/admin/usuarios" className="hover:text-primary-600">Usuarios</Link>
+            <Link to="/admin/empresas" className="hover:text-primary-600">Empresas</Link>
             <Link to="/admin/servicios" className="hover:text-primary-600">Servicios</Link>
             <Link to="/admin/reservas" className="hover:text-primary-600">Reservas</Link>
             <Link to="/admin/consultas" className="hover:text-primary-600">Consultas</Link>

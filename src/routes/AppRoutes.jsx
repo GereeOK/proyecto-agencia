@@ -18,6 +18,7 @@ import AdminLayout from "../admin/AdminLayout";
 import Dashboard from "../admin/Dashboard";
 import ServiciosAdmin from "../admin/Servicios";
 import Usuarios from "../admin/Usuarios";
+import Empresas from "../admin/Empresas";
 import ReservasAdmin from "../admin/Reservas";
 import Consultas from "../admin/Consultas";
 import Quejas from "../admin/Quejas";
@@ -59,6 +60,7 @@ const AppRoutes = () => {
         <Route index element={<Dashboard />} />
         <Route path="servicios" element={<ServiciosAdmin />} />
         <Route path="usuarios" element={<Usuarios />} />
+        <Route path="empresas" element={<Empresas />} />
         <Route path="reservas" element={<ReservasAdmin />} />
         <Route path="consultas" element={<Consultas />} />
         <Route path="quejas" element={<Quejas />} />

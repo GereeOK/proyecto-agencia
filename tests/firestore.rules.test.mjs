@@ -125,6 +125,16 @@ describe("users: el admin asocia un seller a una empresa", () => {
     await assertSucceeds(getDoc(doc(db(SELLER), "reservas/de-c2")));
     await assertFails(getDoc(doc(db(SELLER), "reservas/pend")));
   });
+  test("el admin edita y borra una empresa; un seller de otra empresa no", async () => {
+    await sembrar("companies/c-9", { name: "Agencia" });
+    await sembrar("companies/c-1", { name: "La del seller" });
+    await assertSucceeds(updateDoc(doc(db(ADMIN), "companies/c-9"), { telefono: "11 5555 5555" }));
+    await assertFails(updateDoc(doc(db(SELLER), "companies/c-9"), { name: "Robada" }));
+    await assertFails(deleteDoc(doc(db(SELLER), "companies/c-9")));
+    await assertSucceeds(updateDoc(doc(db(SELLER), "companies/c-1"), { telefono: "11 4444 4444" }));
+    await assertFails(deleteDoc(doc(db(SELLER), "companies/c-1")));
+    await assertSucceeds(deleteDoc(doc(db(ADMIN), "companies/c-9")));
+  });
   test("el admin crea una empresa; un turista no", async () => {
     const empresa = { name: "Agencia Nueva", activo: true };
     await assertSucceeds(addDoc(collection(db(ADMIN), "companies"), empresa));

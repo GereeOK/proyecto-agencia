@@ -361,13 +361,18 @@ export const getCompanyByUser = async (companyId) => {
   }
 };
 
-// Alta de empresa desde el panel de admin (RF-05). El seller que se le
-// asocie completa logo, contacto y descripción desde su perfil.
-export const createCompany = async (name) => {
-  const data = { name, logo: "", email: "", whatsapp: "", descripcion: "", activo: true };
+// Alta de empresa desde el panel de admin (RF-05). Mismos campos que edita
+// el seller desde su perfil: name, logo, telefono, social.
+export const createCompany = async ({ name, logo = "", telefono = "", social = "" }) => {
+  const data = { name, logo, telefono, social };
   const ref = await addDoc(collection(db, "companies"), { ...data, timestamp: serverTimestamp() });
   return { id: ref.id, ...data };
 };
+
+// Solo desde el admin, y solo si no le quedan sellers ni servicios (lo
+// controla la pantalla Empresas): si no, quedarían apuntando a una empresa
+// que no existe.
+export const deleteCompany = (companyId) => deleteDoc(doc(db, "companies", companyId));
 
 // Crear empresa de testing para admin (genera companyId y actualiza el user)
 export const createTestCompany = async (userId, userEmail) => {

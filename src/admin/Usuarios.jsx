@@ -63,7 +63,7 @@ const UsuariosTable = () => {
     try {
       let companyId = empresaSeleccionada || null;
       if (creaEmpresa) {
-        const nueva = await createCompany(nombreEmpresaNueva.trim());
+        const nueva = await createCompany({ name: nombreEmpresaNueva.trim() });
         setEmpresas(prev => [...prev, nueva]);
         // Si falla el paso siguiente, la empresa ya creada queda elegida y no se duplica al reintentar
         setEmpresaSeleccionada(nueva.id);
