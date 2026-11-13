@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { toast } from "sonner";
 import { useAuth } from "../context/authContext";
 import {
   fetchReservasByUser,
@@ -101,8 +102,10 @@ export const useMisReservas = () => {
     try {
       await deleteReserva(reservaId);
       setReservas((prev) => prev.filter((r) => r.id !== reservaId));
+      toast.success("Reserva eliminada");
     } catch (err) {
       console.error("Error eliminando reserva:", err);
+      toast.error("No se pudo eliminar la reserva");
     }
   };
 

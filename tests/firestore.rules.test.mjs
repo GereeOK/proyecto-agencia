@@ -238,6 +238,15 @@ describe("reservas: seller y admin", () => {
   test("el seller edita una reserva ya pagada sin tocar el pago", async () => {
     await assertSucceeds(updateDoc(doc(db(SELLER), "reservas/pagada"), { notaInterna: "ok" }));
   });
+  test("el turista borra su reserva cancelada; otro turista y el seller no", async () => {
+    await sembrar("reservas/cancelada", reservaBase({ estado: "cancelada" }));
+    await assertFails(deleteDoc(doc(db(OTRO), "reservas/cancelada")));
+    await assertFails(deleteDoc(doc(db(SELLER), "reservas/cancelada")));
+    await assertSucceeds(deleteDoc(doc(db(TURISTA, "turista@test.com"), "reservas/cancelada")));
+  });
+  test("el turista no borra una reserva pagada", async () => {
+    await assertFails(deleteDoc(doc(db(TURISTA, "turista@test.com"), "reservas/pagada")));
+  });
   test("solo el admin borra una reserva", async () => {
     await assertFails(deleteDoc(doc(db(TURISTA, "turista@test.com"), "reservas/pend")));
     await assertFails(deleteDoc(doc(db(SELLER), "reservas/pend")));
