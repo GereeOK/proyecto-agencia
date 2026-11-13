@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { fetchUsuarios, fetchEmpresas, updateUsuarioRol, desactivarUsuario, aprobarSeller } from "../firebase/firestore";
+import { fetchUsuarios, fetchEmpresas, createCompany, updateUsuarioRol, desactivarUsuario, aprobarSeller } from "../firebase/firestore";
 
 const ROLES = ["user", "seller", "admin"];
+const EMPRESA_NUEVA = "__nueva__";
 
 const rolColor = {
   admin: "bg-red-100 text-red-700",
@@ -17,6 +18,7 @@ const UsuariosTable = () => {
   const [rolSeleccionado, setRolSeleccionado] = useState("");
   const [empresas, setEmpresas] = useState([]);
   const [empresaSeleccionada, setEmpresaSeleccionada] = useState("");
+  const [nombreEmpresaNueva, setNombreEmpresaNueva] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
@@ -45,18 +47,30 @@ const UsuariosTable = () => {
     setUsuarioEditando(usuario);
     setRolSeleccionado(usuario.role || "user");
     setEmpresaSeleccionada(usuario.companyId || "");
+    setNombreEmpresaNueva("");
     setFeedback(null);
   };
 
   const guardarRol = async () => {
     if (!usuarioEditando) return;
+    const esSeller = rolSeleccionado === "seller";
+    const creaEmpresa = esSeller && empresaSeleccionada === EMPRESA_NUEVA;
+    if (creaEmpresa && !nombreEmpresaNueva.trim()) {
+      setFeedback({ tipo: "error", mensaje: "Poné el nombre de la empresa." });
+      return;
+    }
     setGuardando(true);
     try {
+      let companyId = empresaSeleccionada || null;
+      if (creaEmpresa) {
+        const nueva = await createCompany(nombreEmpresaNueva.trim());
+        setEmpresas(prev => [...prev, nueva]);
+        // Si falla el paso siguiente, la empresa ya creada queda elegida y no se duplica al reintentar
+        setEmpresaSeleccionada(nueva.id);
+        companyId = nueva.id;
+      }
       // La empresa solo se toca si queda como seller
-      const cambios = {
-        role: rolSeleccionado,
-        ...(rolSeleccionado === "seller" && { companyId: empresaSeleccionada || null }),
-      };
+      const cambios = { role: rolSeleccionado, ...(esSeller && { companyId }) };
       await updateUsuarioRol(usuarioEditando.uid, cambios.role, cambios.companyId);
       setUsuarios(prev =>
         prev.map(u => u.uid === usuarioEditando.uid ? { ...u, ...cambios } : u)
@@ -268,7 +282,18 @@ const UsuariosTable = () => {
                   {empresas.map(e => (
                     <option key={e.id} value={e.id}>{e.name || e.id}</option>
                   ))}
+                  <option value={EMPRESA_NUEVA}>+ Crear empresa nueva</option>
                 </select>
+                {empresaSeleccionada === EMPRESA_NUEVA && (
+                  <input
+                    type="text"
+                    aria-label="Nombre de la empresa nueva"
+                    placeholder="Nombre de la empresa"
+                    className="border w-full rounded px-3 py-2 mt-2 mb-1"
+                    value={nombreEmpresaNueva}
+                    onChange={e => setNombreEmpresaNueva(e.target.value)}
+                  />
+                )}
                 <p className="text-xs text-gray-500 mb-4">
                   El seller gestiona las experiencias y ve las reservas de esta empresa.
                 </p>

@@ -125,6 +125,11 @@ describe("users: el admin asocia un seller a una empresa", () => {
     await assertSucceeds(getDoc(doc(db(SELLER), "reservas/de-c2")));
     await assertFails(getDoc(doc(db(SELLER), "reservas/pend")));
   });
+  test("el admin crea una empresa; un turista no", async () => {
+    const empresa = { name: "Agencia Nueva", activo: true };
+    await assertSucceeds(addDoc(collection(db(ADMIN), "companies"), empresa));
+    await assertFails(addDoc(collection(db(TURISTA), "companies"), empresa));
+  });
   test("el admin lo deja sin empresa y el seller no ve ninguna reserva", async () => {
     await assertSucceeds(updateDoc(doc(db(ADMIN), `users/${SELLER}`), { role: "seller", companyId: null }));
     await assertFails(getDoc(doc(db(SELLER), "reservas/pend")));

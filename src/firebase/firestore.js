@@ -361,6 +361,14 @@ export const getCompanyByUser = async (companyId) => {
   }
 };
 
+// Alta de empresa desde el panel de admin (RF-05). El seller que se le
+// asocie completa logo, contacto y descripción desde su perfil.
+export const createCompany = async (name) => {
+  const data = { name, logo: "", email: "", whatsapp: "", descripcion: "", activo: true };
+  const ref = await addDoc(collection(db, "companies"), { ...data, timestamp: serverTimestamp() });
+  return { id: ref.id, ...data };
+};
+
 // Crear empresa de testing para admin (genera companyId y actualiza el user)
 export const createTestCompany = async (userId, userEmail) => {
   const companyRef = doc(collection(db, "companies"));
