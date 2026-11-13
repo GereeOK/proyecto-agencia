@@ -238,6 +238,11 @@ describe("reservas: seller y admin", () => {
   test("el seller edita una reserva ya pagada sin tocar el pago", async () => {
     await assertSucceeds(updateDoc(doc(db(SELLER), "reservas/pagada"), { notaInterna: "ok" }));
   });
+  test("solo el admin borra una reserva", async () => {
+    await assertFails(deleteDoc(doc(db(TURISTA, "turista@test.com"), "reservas/pend")));
+    await assertFails(deleteDoc(doc(db(SELLER), "reservas/pend")));
+    await assertSucceeds(deleteDoc(doc(db(ADMIN), "reservas/pend")));
+  });
   test("el admin la marca pagada a mano", async () => {
     await assertSucceeds(updateDoc(doc(db(ADMIN), "reservas/conf-usuario"), {
       estado: "pagada", metodoPago: "efectivo", montoPagado: 200,
