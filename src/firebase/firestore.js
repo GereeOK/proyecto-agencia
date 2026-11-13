@@ -260,6 +260,11 @@ export const updateReserva = async (reserva) => {
   });
 };
 
+// Nota interna del seller o el admin (RF-09). Va aparte de updateReserva
+// para no mover el "timestamp" de la reserva.
+export const guardarNotaInterna = (reservaId, notaInterna) =>
+  updateDoc(doc(db, "reservas", reservaId), { notaInterna });
+
 // MEJORA (RF-09 – Gestión de Reservas): Función dedicada para que el
 // admin/seller cambie el estado de una reserva (Confirmar/Cancelar),
 // separada del update general para mayor claridad semántica.

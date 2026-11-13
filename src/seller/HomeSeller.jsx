@@ -13,6 +13,7 @@ import {
   deleteServicio,
   cambiarEstadoReserva,
   updateReserva,
+  guardarNotaInterna,
   sendMensaje,
   subscribeToMensajes,
   confirmarReservaPorSeller,
@@ -158,6 +159,22 @@ const ModalGestionReserva = ({ reserva, onClose, initialTab = "detalle" }) => {
   const [showCancelForm, setShowCancelForm] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [loading, setLoading] = useState(false);
+  const [nota, setNota] = useState(reserva.notaInterna || "");
+  const [notaGuardada, setNotaGuardada] = useState(reserva.notaInterna || "");
+  const [guardandoNota, setGuardandoNota] = useState(false);
+
+  const handleGuardarNota = async () => {
+    setGuardandoNota(true);
+    try {
+      await guardarNotaInterna(reserva.id, nota.trim());
+      setNotaGuardada(nota.trim());
+      toast.success("Nota guardada");
+    } catch {
+      toast.error("No se pudo guardar la nota");
+    } finally {
+      setGuardandoNota(false);
+    }
+  };
 
   const canConfirm = reserva.estado === "confirmada_usuario";
   const canCancel = !["cancelada", "pagada"].includes(reserva.estado);
@@ -263,6 +280,24 @@ const ModalGestionReserva = ({ reserva, onClose, initialTab = "detalle" }) => {
                     </span>
                   </div>
                 ))}
+              </div>
+
+              {/* Nota interna (RF-09) */}
+              <div>
+                <label htmlFor="nota-interna" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Nota interna
+                </label>
+                <textarea id="nota-interna" rows={2} value={nota} onChange={(e) => setNota(e.target.value)}
+                  placeholder="Ej: pidió punto de encuentro en el hotel"
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary-400" />
+                <div className="flex items-center justify-between gap-2 mt-1">
+                  <p className="text-xs text-gray-400">No se le muestra al turista. La ve también el administrador.</p>
+                  <button type="button" onClick={handleGuardarNota}
+                    disabled={guardandoNota || nota.trim() === notaGuardada}
+                    className="text-xs border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold px-3 py-1.5 rounded-xl disabled:opacity-40 flex-shrink-0">
+                    {guardandoNota ? "Guardando..." : "Guardar nota"}
+                  </button>
+                </div>
               </div>
 
               {/* Confirmation / status section */}
@@ -617,6 +652,23 @@ const HomeSeller = () => {
     });
   }, [user]);
 
+  // Filtros de la pestaña Reservas (RF-09): experiencia, fecha y estado
+  const [filtroServicio, setFiltroServicio] = useState("");
+  const [filtroEstado, setFiltroEstado] = useState("");
+  const [filtroFecha, setFiltroFecha] = useState("");
+  const hayFiltros = filtroServicio || filtroEstado || filtroFecha;
+
+  // En una reserva con servicios de varias empresas, solo los de esta
+  const idDe = (s) => (typeof s === "string" ? s : s?.id);
+  const idsPropios = new Set(servicios.map((s) => s.id));
+  const serviciosPropios = (r) => (r.servicios || []).filter((s) => idsPropios.has(idDe(s)));
+
+  const reservasVisibles = reservas.filter((r) =>
+    (!filtroEstado || r.estado === filtroEstado) &&
+    (!filtroServicio || (r.servicios || []).some((s) => idDe(s) === filtroServicio)) &&
+    (!filtroFecha || r.checkin === filtroFecha || (r.servicios || []).some((s) => s?.fecha === filtroFecha))
+  );
+
   const openModal = (reserva, tabName = "detalle") => {
     setModalReserva(reserva);
     setModalTab(tabName);
@@ -634,15 +686,16 @@ const HomeSeller = () => {
   };
 
   const exportCSV = () => {
-    if (reservas.length === 0) { toast.error("No hay reservas para exportar"); return; }
-    const rows = reservas.map((r) => ({
+    if (reservasVisibles.length === 0) { toast.error("No hay reservas para exportar"); return; }
+    const rows = reservasVisibles.map((r) => ({
       Nombre: r.fullname || "",
       Email: r.email || "",
       Estado: r.estado || "",
-      Actividades: (r.servicios || []).map((s) => s.title || s).join(" | "),
-      Personas: (r.servicios || []).reduce((a, s) => a + (s.personas || 1), 0),
-      "Ingreso estimado": (r.servicios || []).reduce((a, s) => a + parseFloat(s.price || 0) * (s.personas || 1), 0),
+      Actividades: serviciosPropios(r).map((s) => s.title || s).join(" | "),
+      Personas: serviciosPropios(r).reduce((a, s) => a + (s.personas || 1), 0),
+      "Ingreso estimado": serviciosPropios(r).reduce((a, s) => a + parseFloat(s.price || 0) * (s.personas || 1), 0),
       "Fecha checkin": r.checkin || "",
+      "Nota interna": r.notaInterna || "",
     }));
     const headers = Object.keys(rows[0]);
     const csv = [
@@ -858,7 +911,8 @@ const HomeSeller = () => {
           <section>
             <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
               <p className="text-sm text-gray-500">
-                {reservas.length} reserva{reservas.length !== 1 ? "s" : ""}
+                {reservasVisibles.length} reserva{reservasVisibles.length !== 1 ? "s" : ""}
+                {hayFiltros && ` de ${reservas.length}`}
                 {loadingReservas && " · actualizando..."}
               </p>
               <div className="flex items-center gap-3">
@@ -875,9 +929,40 @@ const HomeSeller = () => {
               </div>
             </div>
 
+            <div className="flex flex-wrap gap-2 mb-4 items-center">
+              <select aria-label="Filtrar por experiencia" value={filtroServicio} onChange={(e) => setFiltroServicio(e.target.value)}
+                className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="">Todas las experiencias</option>
+                {servicios.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+              </select>
+              <select aria-label="Filtrar por estado" value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)}
+                className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="">Todos los estados</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="confirmada_usuario">Esperan tu confirmación</option>
+                <option value="confirmada">Confirmada</option>
+                <option value="pagada">Pagada</option>
+                <option value="finalizada">Finalizada</option>
+                <option value="cancelada">Cancelada</option>
+              </select>
+              <input type="date" aria-label="Filtrar por fecha de la actividad o del check-in" value={filtroFecha}
+                onChange={(e) => setFiltroFecha(e.target.value)}
+                className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white" />
+              {hayFiltros && (
+                <button type="button" className="text-sm text-primary-600 hover:underline"
+                  onClick={() => { setFiltroServicio(""); setFiltroEstado(""); setFiltroFecha(""); }}>
+                  Limpiar filtros
+                </button>
+              )}
+            </div>
+
             {loadingReservas ? (
               <div className="space-y-3">
                 {[1, 2, 3].map((i) => <div key={i} className="bg-white rounded-2xl h-24 animate-pulse border border-gray-100" />)}
+              </div>
+            ) : reservas.length > 0 && reservasVisibles.length === 0 ? (
+              <div className="text-center py-16 bg-white rounded-2xl border border-gray-100">
+                <p className="text-gray-600 font-medium">Ninguna reserva coincide con los filtros</p>
               </div>
             ) : reservas.length === 0 ? (
               <div className="text-center py-16 bg-white rounded-2xl border border-gray-100">
@@ -889,7 +974,7 @@ const HomeSeller = () => {
               </div>
             ) : (
               <div className="space-y-3">
-                {reservas
+                {reservasVisibles
                   .slice()
                   .sort((a, b) => {
                     const order = { confirmada_usuario: 0, pendiente: 1, confirmada: 2, pagada: 3, cancelada: 4 };
@@ -909,6 +994,11 @@ const HomeSeller = () => {
                               </span>
                             ))}
                           </div>
+                          {r.notaInterna && (
+                            <p className="text-xs text-gray-600 mt-2 bg-yellow-50 rounded-lg px-2 py-1">
+                              Nota: {r.notaInterna}
+                            </p>
+                          )}
                           {r.estado === "cancelada" && r.motivoCancelacion && (
                             <p className="text-xs text-red-500 mt-2 bg-red-50 rounded-lg px-2 py-1">
                               {r.motivoCancelacion}
