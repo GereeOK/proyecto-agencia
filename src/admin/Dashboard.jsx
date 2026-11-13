@@ -4,9 +4,8 @@ import {
   BarChart, Bar, PieChart, Pie, Cell, AreaChart, Area,
   XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, CartesianGrid,
 } from "recharts";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "../firebase/config";
-import { fetchUsuarios, fetchResenasAdmin, fetchConsultas } from "../firebase/firestore";
 
 const COLORS = ["#6366f1", "#22c55e", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"];
 const MESES_ES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
@@ -40,47 +39,40 @@ const StatCard = ({ label, value, sub, borderColor }) => (
 const Dashboard = () => {
   const [reservas, setReservas] = useState([]);
   const [servicios, setServicios] = useState([]);
-  const [totalUsuarios, setTotalUsuarios] = useState(0);
+  const [usuarios, setUsuarios] = useState([]);
+  const [empresas, setEmpresas] = useState([]);
   const [resenas, setResenas] = useState([]);
-  const [totalConsultas, setTotalConsultas] = useState(0);
-  const [aniosDisponibles, setAniosDisponibles] = useState([]);
-  const [anioSeleccionado, setAnioSeleccionado] = useState("");
+  const [consultas, setConsultas] = useState([]);
+  const [anioElegido, setAnioElegido] = useState(null); // null: todavía no eligió, va el más reciente
   const [loading, setLoading] = useState(true);
 
+  // RF-06: los datos llegan en tiempo real (onSnapshot), sin recargar la página.
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [reservasSnap, serviciosSnap, usuarios, resenasData, consultasData] = await Promise.all([
-          getDocs(collection(db, "reservas")),
-          getDocs(collection(db, "servicios")),
-          fetchUsuarios(),
-          fetchResenasAdmin(),
-          fetchConsultas(),
-        ]);
-        const r = reservasSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        const s = serviciosSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setReservas(r);
-        setServicios(s);
-        setTotalUsuarios(usuarios.length);
-        setResenas(resenasData);
-        setTotalConsultas(consultasData.length);
-
-        const anios = new Set();
-        r.forEach(res => {
-          const fecha = res.timestamp?.toDate?.() ?? (res.timestamp ? new Date(res.timestamp) : null);
-          if (fecha && !isNaN(fecha)) anios.add(fecha.getFullYear());
-        });
-        const sorted = [...anios].sort((a, b) => b - a);
-        setAniosDisponibles(sorted);
-        if (sorted.length) setAnioSeleccionado(String(sorted[0]));
-      } catch (err) {
-        console.error("Error cargando dashboard:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
+    const escuchar = (nombre, setter) =>
+      onSnapshot(
+        collection(db, nombre),
+        (snap) => { setter(snap.docs.map(d => ({ id: d.id, ...d.data() }))); if (nombre === "reservas") setLoading(false); },
+        (err) => { console.error(`Error cargando ${nombre}:`, err); setLoading(false); }
+      );
+    const bajas = [
+      escuchar("reservas", setReservas),
+      escuchar("servicios", setServicios),
+      escuchar("users", setUsuarios),
+      escuchar("companies", setEmpresas),
+      escuchar("resenas", setResenas),
+      escuchar("messages", setConsultas),
+    ];
+    return () => bajas.forEach(baja => baja());
   }, []);
+
+  const fechaDe = (r) => r.timestamp?.toDate?.() ?? (r.timestamp ? new Date(r.timestamp) : null);
+  const aniosDisponibles = [...new Set(
+    reservas.map(fechaDe).filter(f => f && !isNaN(f)).map(f => f.getFullYear())
+  )].sort((x, y) => y - x);
+  const anioSeleccionado = anioElegido ?? (aniosDisponibles.length ? String(aniosDisponibles[0]) : "");
+  const totalUsuarios = usuarios.length;
+  const totalConsultas = consultas.length;
+  const porRol = (rol) => usuarios.filter(u => (u.role || "user") === rol).length;
 
   // KPIs (always from all reservas)
   const totalReservas = reservas.length;
@@ -170,6 +162,22 @@ const Dashboard = () => {
     { name: "Plataforma",   value: resenas.filter(r => r.tipo === "plataforma").length,  fill: "#f59e0b" },
   ].filter(d => d.value > 0);
 
+  // Actividad de sellers (RF-06): por empresa, según los servicios de cada reserva
+  const empresaDeServicio = Object.fromEntries(servicios.map(s => [s.id, s.companyId]));
+  const actividadSellers = empresas.map(e => {
+    const propias = reservasFiltradas.filter(r =>
+      (r.servicios || []).some(sv => empresaDeServicio[typeof sv === "string" ? sv : sv?.id] === e.id));
+    return {
+      id: e.id,
+      nombre: e.name || e.id,
+      sellers: usuarios.filter(u => u.role === "seller" && u.companyId === e.id).length,
+      experiencias: servicios.filter(s => s.companyId === e.id && s.activo !== false).length,
+      reservas: propias.length,
+      porConfirmar: propias.filter(r => r.estado === "confirmada_usuario").length,
+      confirmadas: propias.filter(r => ["confirmada", "pagada", "finalizada"].includes(r.estado)).length,
+    };
+  }).sort((x, y) => y.reservas - x.reservas);
+
   const handleExport = () => {
     const rows = reservas.map(r => ({
       Nombre: r.fullname || "",
@@ -201,7 +209,7 @@ const Dashboard = () => {
               <select
                 className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                 value={anioSeleccionado}
-                onChange={e => setAnioSeleccionado(e.target.value)}
+                onChange={e => setAnioElegido(e.target.value)}
               >
                 <option value="">Todos</option>
                 {aniosDisponibles.map(a => (
@@ -236,7 +244,9 @@ const Dashboard = () => {
 
         {/* Extra KPI row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-          <StatCard label="Usuarios registrados" value={totalUsuarios} borderColor="border-blue-400" />
+          <StatCard label="Usuarios registrados" value={totalUsuarios}
+            sub={`${porRol("user")} turistas · ${porRol("seller")} sellers · ${porRol("admin")} admins`}
+            borderColor="border-blue-400" />
           <StatCard label="Confirmadas" value={reservas.filter(r => r.estado === "confirmada").length} borderColor="border-green-400" />
           <StatCard label="Canceladas" value={reservas.filter(r => r.estado === "cancelada").length} borderColor="border-red-400" />
           <StatCard label="Pagadas" value={reservas.filter(r => r.estado === "pagada").length} borderColor="border-violet-500" />
@@ -343,6 +353,41 @@ const Dashboard = () => {
               </AreaChart>
             </ResponsiveContainer>
           </div>
+        </div>
+
+        {/* Actividad de sellers */}
+        <div className="bg-white p-6 rounded-xl shadow mb-6 overflow-x-auto">
+          <h2 className="text-sm font-semibold text-gray-700 mb-4 uppercase tracking-wide">
+            Actividad de sellers {anioSeleccionado && `· ${anioSeleccionado}`}
+          </h2>
+          {actividadSellers.length === 0 ? (
+            <p className="text-sm text-gray-400">No hay empresas registradas</p>
+          ) : (
+            <table className="table-auto w-full text-left text-sm">
+              <thead>
+                <tr className="text-gray-500 border-b">
+                  <th className="py-2 pr-4 font-medium">Empresa</th>
+                  <th className="py-2 pr-4 font-medium text-right">Sellers</th>
+                  <th className="py-2 pr-4 font-medium text-right">Experiencias activas</th>
+                  <th className="py-2 pr-4 font-medium text-right">Reservas recibidas</th>
+                  <th className="py-2 pr-4 font-medium text-right">Esperan su confirmación</th>
+                  <th className="py-2 font-medium text-right">Confirmadas o pagadas</th>
+                </tr>
+              </thead>
+              <tbody>
+                {actividadSellers.map(e => (
+                  <tr key={e.id} className="border-b last:border-0">
+                    <td className="py-2 pr-4 text-gray-900">{e.nombre}</td>
+                    <td className="py-2 pr-4 text-right">{e.sellers}</td>
+                    <td className="py-2 pr-4 text-right">{e.experiencias}</td>
+                    <td className="py-2 pr-4 text-right font-semibold text-gray-900">{e.reservas}</td>
+                    <td className="py-2 pr-4 text-right">{e.porConfirmar}</td>
+                    <td className="py-2 text-right">{e.confirmadas}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
 
         {/* Charts row 3 — Reseñas */}
