@@ -26,9 +26,15 @@ const exportCSV = (rows, filename) => {
   URL.revokeObjectURL(url);
 };
 
+// Mismo criterio que "Mis reservas": sin lista cargada, el único pasajero es el titular.
+const pasajerosDe = (reserva) =>
+  reserva.pasajeros?.length
+    ? reserva.pasajeros
+    : [{ nombre: reserva.fullname || "", dni: "", fechaNacimiento: "" }];
+
 const Modal = ({ children, onClose }) => (
-  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-    <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-lg relative">
+  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-lg relative max-h-[90vh] overflow-y-auto">
       <button className="absolute top-2 right-3" onClick={onClose} aria-label="Cerrar"><XIcon className="w-5 h-5" /></button>
       {children}
     </div>
@@ -123,16 +129,23 @@ const ReservasAdmin = () => {
       "Check-out": r.checkout || "",
       Estado: r.estado || "pendiente",
       Servicios: (r.servicios || []).map(s => s.title).join(" | "),
+      Pasajeros: pasajerosDe(r).map(p => [p.nombre, p.dni].filter(Boolean).join(" ")).join(" | "),
       "Monto estimado ($)": (r.servicios || []).reduce((s, sv) => s + (parseFloat(sv.price) || 0), 0),
       "Nota interna": r.notaInterna || "",
     }));
     exportCSV(rows, `reservas_${new Date().toISOString().split("T")[0]}.csv`);
   };
 
+  const setPasajeros = (pasajeros) => setReservaEditando(prev => ({ ...prev, pasajeros }));
+
   const guardarEdicion = async () => {
+    // Las filas que quedaron vacías no se guardan
+    const pasajeros = reservaEditando.pasajeros.filter(p => (p.nombre || "").trim() || (p.dni || "").trim());
+    if (pasajeros.length === 0) { alert("La reserva necesita al menos un pasajero."); return; }
+    const reserva = { ...reservaEditando, pasajeros };
     try {
-      await updateReserva(reservaEditando);
-      setReservas(prev => prev.map(r => r.id === reservaEditando.id ? reservaEditando : r));
+      await updateReserva(reserva);
+      setReservas(prev => prev.map(r => r.id === reserva.id ? reserva : r));
       setReservaEditando(null);
     } catch (error) {
       console.error("Error actualizando reserva:", error);
@@ -241,6 +254,7 @@ const ReservasAdmin = () => {
                 <th className="px-4 py-2 bg-gray-100">Check-in</th>
                 <th className="px-4 py-2 bg-gray-100">Check-out</th>
                 <th className="px-4 py-2 bg-gray-100">Servicios</th>
+                <th className="px-4 py-2 bg-gray-100">Pasajeros</th>
                 <th className="px-4 py-2 bg-gray-100">Estado</th>
                 <th className="px-4 py-2 bg-gray-100 text-center">Acciones</th>
               </tr>
@@ -248,7 +262,7 @@ const ReservasAdmin = () => {
             <tbody>
               {reservasFiltradas.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="text-center py-8 text-gray-400">
+                  <td colSpan={8} className="text-center py-8 text-gray-400">
                     No hay reservas que coincidan con los filtros
                   </td>
                 </tr>
@@ -260,6 +274,12 @@ const ReservasAdmin = () => {
                   <td className="px-4 py-2">{res.checkin}</td>
                   <td className="px-4 py-2">{res.checkout}</td>
                   <td className="px-4 py-2">{getServiciosNombres(res.servicios)}</td>
+                  <td className="px-4 py-2 text-sm">
+                    <span className="font-semibold">{pasajerosDe(res).length}</span>
+                    {pasajerosDe(res).map((p, i) => (
+                      <span key={i} className="block text-xs text-gray-500">{p.nombre || "Sin nombre"}</span>
+                    ))}
+                  </td>
                   <td className="px-4 py-2"><EstadoBadge estado={res.estado} /></td>
                   <td className="px-4 py-2">
                     <div className="flex justify-center flex-wrap gap-1">
@@ -276,7 +296,7 @@ const ReservasAdmin = () => {
                         <option value="cancelada">Cancelada</option>
                       </select>
                       <button className="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs"
-                        onClick={() => setReservaEditando(res)}>
+                        onClick={() => setReservaEditando({ ...res, pasajeros: pasajerosDe(res) })}>
                         Editar
                       </button>
                       <button className="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs"
@@ -306,6 +326,35 @@ const ReservasAdmin = () => {
             placeholder="Ej: El cliente solicitó horario especial..."
             value={reservaEditando.notaInterna || ""}
             onChange={e => setReservaEditando({ ...reservaEditando, notaInterna: e.target.value })} />
+
+          <p className="mb-2">Pasajeros ({reservaEditando.pasajeros.length})</p>
+          {reservaEditando.pasajeros.map((p, i) => (
+            <div key={i} className="flex flex-wrap gap-2 items-center bg-gray-100 p-2 mb-2 rounded">
+              {[
+                { campo: "nombre", label: "Nombre", type: "text", cls: "flex-1 min-w-[140px]" },
+                { campo: "dni", label: "DNI o pasaporte", type: "text", cls: "w-32" },
+                { campo: "fechaNacimiento", label: "Fecha de nacimiento", type: "text", cls: "w-36" },
+              ].map(({ campo, label, type, cls }) => (
+                <input key={campo} type={type} placeholder={label}
+                  aria-label={`${label} del pasajero ${i + 1}`}
+                  className={`border rounded px-2 py-1 text-sm ${cls}`}
+                  value={p[campo] || ""}
+                  onChange={e => setPasajeros(reservaEditando.pasajeros.map((x, j) => j === i ? { ...x, [campo]: e.target.value } : x))} />
+              ))}
+              <button type="button" className="text-red-600 hover:text-red-800 text-sm disabled:opacity-40"
+                disabled={reservaEditando.pasajeros.length <= 1}
+                onClick={() => setPasajeros(reservaEditando.pasajeros.filter((_, j) => j !== i))}>
+                Quitar
+              </button>
+            </div>
+          ))}
+          <button type="button" className="text-primary-600 hover:underline text-sm mb-1"
+            onClick={() => setPasajeros([...reservaEditando.pasajeros, { nombre: "", dni: "", fechaNacimiento: "" }])}>
+            + Agregar pasajero
+          </button>
+          <p className="text-xs text-gray-500 mb-4">
+            La lista de pasajeros no cambia el precio: el cobro sale de la cantidad de personas de cada servicio.
+          </p>
 
           <label className="block mb-2">Servicios actuales</label>
           {(!reservaEditando.servicios || reservaEditando.servicios.length === 0) && (
