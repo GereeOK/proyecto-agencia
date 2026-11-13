@@ -63,7 +63,10 @@ export const useMisReservas = () => {
           estado = "finalizada";
         }
 
-        return { ...reserva, estado, servicios: serviciosCompletos };
+        // Las reglas solo aceptan reseñas de reservas guardadas como pagada o finalizada
+        const puedeResenar = ["pagada", "finalizada"].includes(reserva.estado);
+
+        return { ...reserva, estado, puedeResenar, servicios: serviciosCompletos };
       });
 
       reservasConServicios.sort((a, b) => {

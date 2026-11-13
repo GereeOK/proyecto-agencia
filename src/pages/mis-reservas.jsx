@@ -925,7 +925,7 @@ const MisReservas = () => {
                           Pagar
                         </button>
                       )}
-                      {reserva.estado === "finalizada" && (
+                      {reserva.estado === "finalizada" && reserva.puedeResenar && (
                         <button
                           onClick={() => setReservaParaResena(reserva)}
                           className="px-4 py-2 bg-yellow-50 hover:bg-yellow-100 text-yellow-700 rounded-xl text-sm font-semibold transition-colors"
