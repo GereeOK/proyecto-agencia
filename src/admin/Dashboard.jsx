@@ -110,6 +110,26 @@ const Dashboard = () => {
     return MESES_ES.map((name, i) => ({ name, Reservas: conteo[i] }));
   })();
 
+  // Chart: reservas por día, últimos 30 días (no depende del año elegido)
+  const dataDia = (() => {
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const dias = Array.from({ length: 30 }, (_, i) => {
+      const d = new Date(hoy);
+      d.setDate(hoy.getDate() - (29 - i));
+      return d;
+    });
+    const conteo = {};
+    reservas.forEach(r => {
+      const fecha = fechaDe(r);
+      if (fecha && !isNaN(fecha)) conteo[fecha.toDateString()] = (conteo[fecha.toDateString()] || 0) + 1;
+    });
+    return dias.map(d => ({
+      name: `${d.getDate()}/${d.getMonth() + 1}`,
+      Reservas: conteo[d.toDateString()] || 0,
+    }));
+  })();
+
   // Chart: servicios más vendidos
   const dataPie = (() => {
     const conteo = {};
@@ -306,6 +326,28 @@ const Dashboard = () => {
               </ResponsiveContainer>
             )}
           </div>
+        </div>
+
+        {/* Reservas por día */}
+        <div className="bg-white p-6 rounded-xl shadow mb-6">
+          <h2 className="text-sm font-semibold text-gray-700 mb-4 uppercase tracking-wide">
+            Reservas por día · últimos 30 días
+          </h2>
+          {dataDia.every(d => d.Reservas === 0) ? (
+            <div className="h-[220px] flex items-center justify-center text-sm text-gray-400">
+              Sin reservas en los últimos 30 días
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={dataDia} margin={{ top: 4, right: 8, bottom: 4, left: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 11 }} minTickGap={16} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Bar dataKey="Reservas" fill="#6366f1" radius={[4, 4, 0, 0]} maxBarSize={18} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
         </div>
 
         {/* Charts row 2 */}
