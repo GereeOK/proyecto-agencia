@@ -142,7 +142,17 @@ const ReservasAdmin = () => {
     // Las filas que quedaron vacías no se guardan
     const pasajeros = reservaEditando.pasajeros.filter(p => (p.nombre || "").trim() || (p.dni || "").trim());
     if (pasajeros.length === 0) { alert("La reserva necesita al menos un pasajero."); return; }
-    const reserva = { ...reservaEditando, pasajeros };
+    // "total" y "companyIds" salen de los servicios que quedaron: si no, el
+    // seller de un servicio agregado no vería la reserva (ver firestore.rules).
+    const items = reservaEditando.servicios || [];
+    const reserva = {
+      ...reservaEditando,
+      pasajeros,
+      total: items.reduce((t, s) => t + (parseFloat(s.price) || 0) * (s.personas || reservaEditando.personas || 1), 0),
+      companyIds: [...new Set(
+        items.map(s => servicios.find(x => x.id === s.id)?.companyId).filter(Boolean)
+      )],
+    };
     try {
       await updateReserva(reserva);
       setReservas(prev => prev.map(r => r.id === reserva.id ? reserva : r));
@@ -360,15 +370,42 @@ const ReservasAdmin = () => {
           {(!reservaEditando.servicios || reservaEditando.servicios.length === 0) && (
             <p className="text-gray-500 mb-3 text-sm">No hay servicios asociados.</p>
           )}
-          {reservaEditando.servicios?.map(serv => (
-            <div key={serv.id} className="flex justify-between items-center bg-gray-100 p-2 mb-2 rounded">
-              <span>{serv.title}</span>
-              <button className="text-red-600 hover:text-red-800 text-sm"
-                onClick={() => setReservaEditando({ ...reservaEditando, servicios: reservaEditando.servicios.filter(s => s.id !== serv.id) })}>
-                Eliminar
-              </button>
-            </div>
-          ))}
+          {reservaEditando.servicios?.map(serv => {
+            const personas = serv.personas || reservaEditando.personas || 1;
+            const setPersonas = (n) => setReservaEditando({
+              ...reservaEditando,
+              servicios: reservaEditando.servicios.map(s => s.id === serv.id ? { ...s, personas: Math.max(1, n) } : s),
+            });
+            return (
+              <div key={serv.id} className="flex flex-wrap justify-between items-center gap-2 bg-gray-100 p-2 mb-2 rounded">
+                <span className="flex-1 min-w-[140px]">{serv.title}</span>
+                <div className="flex items-center gap-1 text-sm">
+                  <button type="button" className="w-7 h-7 border rounded bg-white disabled:opacity-40"
+                    aria-label={`Quitar una persona de ${serv.title}`}
+                    disabled={personas <= 1} onClick={() => setPersonas(personas - 1)}>−</button>
+                  <span className="w-16 text-center">{personas} pers.</span>
+                  <button type="button" className="w-7 h-7 border rounded bg-white"
+                    aria-label={`Sumar una persona a ${serv.title}`}
+                    onClick={() => setPersonas(personas + 1)}>+</button>
+                </div>
+                <span className="text-sm text-gray-600 w-24 text-right">
+                  ${((parseFloat(serv.price) || 0) * personas).toLocaleString("es-AR")}
+                </span>
+                <button className="text-red-600 hover:text-red-800 text-sm"
+                  onClick={() => setReservaEditando({ ...reservaEditando, servicios: reservaEditando.servicios.filter(s => s.id !== serv.id) })}>
+                  Eliminar
+                </button>
+              </div>
+            );
+          })}
+          <p className="text-xs text-gray-500 mb-1">
+            Cambiar personas o servicios recalcula el total de la reserva, pero no ajusta el cupo de la experiencia.
+          </p>
+          {["pagada", "finalizada"].includes(reservaEditando.estado) && (
+            <p className="text-xs text-red-600 font-medium mb-1">
+              Esta reserva ya está pagada: el cambio no modifica lo que se cobró.
+            </p>
+          )}
 
           <label className="block mt-4 mb-2">Agregar servicios</label>
           <select className="border w-full p-2 mb-4 rounded"
@@ -377,7 +414,7 @@ const ReservasAdmin = () => {
               if (!id) return;
               const serv = servicios.find(s => s.id === id);
               if (!serv || reservaEditando.servicios?.some(ex => ex.id === id)) return;
-              setReservaEditando({ ...reservaEditando, servicios: [...(reservaEditando.servicios || []), serv] });
+              setReservaEditando({ ...reservaEditando, servicios: [...(reservaEditando.servicios || []), { ...serv, personas: 1 }] });
             }}>
             <option value="">Seleccionar servicio…</option>
             {servicios.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
