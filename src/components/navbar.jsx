@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, logout, actualizarPerfil } = useAuth();
   const { t, i18n } = useTranslation();
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -20,6 +20,12 @@ const Header = () => {
     { code: "pt", label: "PT" },
     { code: "it", label: "IT" },
   ];
+
+  // Con sesión iniciada, el idioma elegido queda guardado en el perfil
+  const cambiarIdioma = (code) => {
+    i18n.changeLanguage(code);
+    if (user) actualizarPerfil({ idioma: code }).catch((err) => console.error("No se pudo guardar el idioma:", err));
+  };
 
   const [showLangMenu, setShowLangMenu] = useState(false);
   const langRef = useRef(null);
@@ -145,7 +151,7 @@ const Header = () => {
                 {LANGS.map((lang) => (
                   <button
                     key={lang.code}
-                    onClick={() => { i18n.changeLanguage(lang.code); setShowLangMenu(false); }}
+                    onClick={() => { cambiarIdioma(lang.code); setShowLangMenu(false); }}
                     className={`w-full text-left flex items-center gap-2 px-3 py-2 hover:bg-primary-50 hover:text-primary-600 transition-colors ${currentLang.code === lang.code ? "font-bold text-primary-600 bg-primary-50" : ""}`}
                   >
                     <span>{lang.label}</span>
@@ -288,7 +294,7 @@ const Header = () => {
               {LANGS.map((lang) => (
                 <button
                   key={lang.code}
-                  onClick={() => { i18n.changeLanguage(lang.code); setMobileOpen(false); }}
+                  onClick={() => { cambiarIdioma(lang.code); setMobileOpen(false); }}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${currentLang.code === lang.code ? "bg-primary-500 text-white" : "bg-gray-700 text-gray-300 hover:bg-gray-600"}`}
                 >
                   <span>{lang.label}</span>

@@ -3,6 +3,7 @@ import { Building2Icon, CircleCheckIcon, HourglassIcon, LinkIcon, LuggageIcon, P
 import { toast } from "sonner";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/authContext";
 import usePerfil from "../hooks/usePerfil";
 import { useMisReservas } from "../hooks/useMisReservas";
@@ -238,6 +239,63 @@ const GrupoFamiliar = ({ userId }) => {
 };
 
 // ── Componente principal
+const IDIOMAS = [
+  { code: "es", label: "Español" },
+  { code: "en", label: "English" },
+  { code: "fr", label: "Français" },
+  { code: "pt", label: "Português" },
+  { code: "it", label: "Italiano" },
+];
+
+// RF-02: edición básica del perfil (nombre e idioma preferido)
+const MisDatos = () => {
+  const { user, actualizarPerfil } = useAuth();
+  const { i18n } = useTranslation();
+  const [fullname, setFullname] = useState(user?.displayName || "");
+  const [idioma, setIdioma] = useState(user?.idioma || i18n.language?.slice(0, 2) || "es");
+  const [guardando, setGuardando] = useState(false);
+
+  const guardar = async (e) => {
+    e.preventDefault();
+    if (!fullname.trim()) { toast.error("Poné tu nombre"); return; }
+    setGuardando(true);
+    try {
+      await actualizarPerfil({ fullname: fullname.trim(), idioma });
+      toast.success("Datos guardados");
+    } catch (err) {
+      console.error("Error guardando el perfil:", err);
+      toast.error("No se pudieron guardar los datos");
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const campoCls = "w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300";
+
+  return (
+    <section className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+      <h2 className="text-lg font-bold text-gray-900 mb-4">Mis datos</h2>
+      <form onSubmit={guardar} className="grid gap-4 md:grid-cols-[1fr_200px_auto] md:items-end">
+        <div>
+          <label htmlFor="perfil-nombre" className="block text-xs font-medium text-gray-600 mb-1">Nombre</label>
+          <input id="perfil-nombre" type="text" required value={fullname}
+            onChange={(e) => setFullname(e.target.value)} className={campoCls} />
+        </div>
+        <div>
+          <label htmlFor="perfil-idioma" className="block text-xs font-medium text-gray-600 mb-1">Idioma preferido</label>
+          <select id="perfil-idioma" value={idioma} onChange={(e) => setIdioma(e.target.value)} className={campoCls}>
+            {IDIOMAS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+          </select>
+        </div>
+        <button type="submit" disabled={guardando}
+          className="bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white font-semibold px-5 py-2 rounded-xl text-sm transition-colors">
+          {guardando ? "Guardando..." : "Guardar"}
+        </button>
+      </form>
+    </section>
+  );
+};
+
 const Perfil = () => {
   const { user } = useAuth();
   const {
@@ -290,6 +348,8 @@ const Perfil = () => {
       </div>
 
       <main className="flex-grow container mx-auto max-w-4xl px-4 py-8 space-y-8">
+
+        {user && <MisDatos />}
 
         {/* ── TURISTA */}
         {isTurista && (

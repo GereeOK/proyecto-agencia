@@ -7,8 +7,9 @@ import {
   signOut,
   onAuthStateChanged,
 } from "firebase/auth";
-import { getFirestore, doc, getDoc } from "firebase/firestore";
+import { getFirestore, doc, getDoc, setDoc } from "firebase/firestore";
 import { app } from "../firebase/config";
+import i18n from "../i18n";
 
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
@@ -55,10 +56,14 @@ export const AuthProvider = ({ children }) => {
               role: firestoreData.role || "user",
               companyId: firestoreData.companyId || null,
               logo: firestoreData.logo || null,
+              idioma: firestoreData.idioma || null,
               // Sin el campo cuenta como aprobado (sellers anteriores a la revisión)
               sellerAprobado: firestoreData.sellerAprobado !== false,
             };
           }
+
+          // RF-02: el idioma preferido del perfil manda sobre el del navegador
+          if (userData.idioma) i18n.changeLanguage(userData.idioma);
 
           setUser(userData);
         } catch (error) {
@@ -96,8 +101,24 @@ export const AuthProvider = ({ children }) => {
     return signOut(auth);
   };
 
+  // RF-02: edición básica del perfil (nombre e idioma preferido). Solo
+  // escribe los campos que vienen.
+  const actualizarPerfil = async ({ fullname, idioma }) => {
+    const cambios = {
+      ...(fullname !== undefined && { fullname }),
+      ...(idioma !== undefined && { idioma }),
+    };
+    await setDoc(doc(db, "users", user.uid), cambios, { merge: true });
+    if (idioma) i18n.changeLanguage(idioma);
+    setUser((prev) => ({
+      ...prev,
+      ...(fullname !== undefined && { displayName: fullname }),
+      ...(idioma !== undefined && { idioma }),
+    }));
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, loginWithGoogle, logout, loading, cuentaDesactivada }}>
+    <AuthContext.Provider value={{ user, login, loginWithGoogle, logout, actualizarPerfil, loading, cuentaDesactivada }}>
       {children}
     </AuthContext.Provider>
   );

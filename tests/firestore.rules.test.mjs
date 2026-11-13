@@ -102,6 +102,9 @@ describe("users: nadie se sube el rol a sí mismo", () => {
   test("cambiarse el rol a admin: falla", async () => {
     await assertFails(updateDoc(doc(db(TURISTA), `users/${TURISTA}`), { role: "admin" }));
   });
+  test("edita su nombre y su idioma preferido", async () => {
+    await assertSucceeds(setDoc(doc(db(TURISTA), `users/${TURISTA}`), { fullname: "Nuevo Nombre", idioma: "en" }, { merge: true }));
+  });
   test("cambiarse el rol a seller: falla", async () => {
     await assertFails(updateDoc(doc(db(TURISTA), `users/${TURISTA}`), { role: "seller" }));
   });
