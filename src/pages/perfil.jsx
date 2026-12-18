@@ -8,6 +8,7 @@ import usePerfil from "../hooks/usePerfil";
 import { useMisReservas } from "../hooks/useMisReservas";
 import { getGrupoFamiliar, saveGrupoFamiliar } from "../firebase/firestore";
 import { ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, Tooltip } from "recharts";
+import { formatRango } from "../utils/fechas";
 
 const COLORS = ["#6366f1","#10b981","#f59e0b","#ef4444","#8b5cf6","#06b6d4"];
 const formatARS = (n) => Number(n || 0).toLocaleString("es-AR");
@@ -326,7 +327,7 @@ const Perfil = () => {
                         <p className="font-semibold text-gray-900 truncate">
                           {(r.servicios || []).map(s => s.title).join(", ") || "Reserva"}
                         </p>
-                        <p className="text-xs text-gray-400 mt-0.5">{r.checkin} → {r.checkout}</p>
+                        <p className="text-xs text-gray-400 mt-0.5">{formatRango(r.checkin, r.checkout)}</p>
                       </div>
                       <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
                         r.estado === "confirmada"         ? "bg-green-100 text-green-700"  :

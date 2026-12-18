@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "../context/authContext";
 import { useNavigate } from "react-router-dom";
 import { fetchServiciosActivos } from "../firebase/firestore";
 import { useTranslation } from "react-i18next";
@@ -7,7 +6,6 @@ import { getLang, useLang } from "../utils/translate";
 
 const Cards = () => {
   const [cards, setCards] = useState([]);
-  const { user } = useAuth();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const lang = useLang();
@@ -15,14 +13,14 @@ const Cards = () => {
   useEffect(() => {
     const cargarServicios = async () => {
       const data = await fetchServiciosActivos();
-      const shuffled = data.sort(() => Math.random() - 0.5);
-      setCards(shuffled.slice(0, 9));
+      setCards(data.slice(0, 9));
     };
     cargarServicios();
   }, []);
 
-  const handleReservarClick = () => {
-    navigate(user ? "/reservas" : "/login");
+  // Abre el catálogo con esta experiencia ya seleccionada
+  const handleReservarClick = (id) => {
+    navigate(`/servicios?id=${encodeURIComponent(id)}`);
   };
 
   return (
@@ -43,7 +41,7 @@ const Cards = () => {
               <p className="leading-relaxed text-base mb-4">{getLang(card, "description", lang)}</p>
               <div className="flex justify-end">
                 <button
-                  onClick={handleReservarClick}
+                  onClick={() => handleReservarClick(card.id)}
                   className="text-white bg-primary-500 hover:bg-primary-600 py-2 px-4 rounded text-sm"
                 >
                   {t("cards.reservar")}
