@@ -1,4 +1,4 @@
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail } from "firebase/auth";
 import { app } from "./config";
 
 const auth = getAuth(app);
@@ -12,5 +12,8 @@ export const registerWithEmail = (email, password) =>
 
 export const loginWithGoogle = () =>
   signInWithPopup(auth, provider);
+
+export const resetPassword = (email) =>
+  sendPasswordResetEmail(auth, email);
 
 export const getCurrentUser = () => auth.currentUser;

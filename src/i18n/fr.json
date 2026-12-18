@@ -52,7 +52,10 @@
     "error": "Erreur lors de l'envoi"
   },
   "footer": {
-    "copy": "© 2025 Baires Essence"
+    "copy": "© 2025 Baires Essence",
+    "whatsapp": "Écrivez-nous sur WhatsApp",
+    "instagram": "Instagram",
+    "facebook": "Facebook"
   },
   "login": {
     "titulo": "Connexion",
@@ -67,7 +70,20 @@
     "errIntentos": "Trop de tentatives échouées, réessayez plus tard.",
     "errGeneral": "Erreur de connexion, veuillez réessayer.",
     "errCampos": "Veuillez remplir tous les champs.",
-    "errGoogle": "Impossible de se connecter avec Google."
+    "errGoogle": "Impossible de se connecter avec Google.",
+    "bienvenida": "Bon retour",
+    "subtitulo": "Connectez-vous à votre compte",
+    "entrando": "Connexion...",
+    "o": "ou",
+    "sinCuentaCorto": "Pas encore de compte ?",
+    "registrate": "Inscrivez-vous",
+    "olvidaste": "Mot de passe oublié ?",
+    "mostrar": "Afficher",
+    "ocultar": "Masquer",
+    "resetPideEmail": "Saisissez votre e-mail ci-dessus et touchez à nouveau « Mot de passe oublié ? ».",
+    "resetEnviado": "Nous vous avons envoyé un e-mail pour créer un nouveau mot de passe. Vérifiez aussi vos spams.",
+    "errReset": "Impossible d'envoyer l'e-mail. Vérifiez votre adresse.",
+    "errDesactivada": "Votre compte est désactivé. Écrivez-nous si vous pensez que c'est une erreur."
   },
   "register": {
     "titulo": "Créer un compte",

@@ -52,7 +52,10 @@
     "error": "Error al enviar la consulta"
   },
   "footer": {
-    "copy": "© 2025 Baires Essence"
+    "copy": "© 2025 Baires Essence",
+    "whatsapp": "Escribinos por WhatsApp",
+    "instagram": "Instagram",
+    "facebook": "Facebook"
   },
   "login": {
     "titulo": "Iniciar Sesión",
@@ -67,7 +70,20 @@
     "errIntentos": "Demasiados intentos fallidos, probá más tarde.",
     "errGeneral": "Error al iniciar sesión, intentá nuevamente.",
     "errCampos": "Por favor completá todos los campos.",
-    "errGoogle": "No se pudo iniciar sesión con Google."
+    "errGoogle": "No se pudo iniciar sesión con Google.",
+    "bienvenida": "Bienvenido de vuelta",
+    "subtitulo": "Iniciá sesión en tu cuenta",
+    "entrando": "Entrando...",
+    "o": "o",
+    "sinCuentaCorto": "¿No tenés cuenta?",
+    "registrate": "Registrate",
+    "olvidaste": "¿Olvidaste tu contraseña?",
+    "mostrar": "Mostrar",
+    "ocultar": "Ocultar",
+    "resetPideEmail": "Escribí tu email arriba y volvé a tocar \"¿Olvidaste tu contraseña?\".",
+    "resetEnviado": "Te mandamos un mail para crear una contraseña nueva. Revisá también el spam.",
+    "errReset": "No pudimos enviar el mail. Revisá que el email esté bien escrito.",
+    "errDesactivada": "Tu cuenta está desactivada. Escribinos si creés que es un error."
   },
   "register": {
     "titulo": "Crear una cuenta",

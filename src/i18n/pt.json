@@ -52,7 +52,10 @@
     "error": "Erro ao enviar a consulta"
   },
   "footer": {
-    "copy": "© 2025 Baires Essence"
+    "copy": "© 2025 Baires Essence",
+    "whatsapp": "Fale conosco no WhatsApp",
+    "instagram": "Instagram",
+    "facebook": "Facebook"
   },
   "login": {
     "titulo": "Entrar",
@@ -67,7 +70,20 @@
     "errIntentos": "Muitas tentativas falhas, tente novamente mais tarde.",
     "errGeneral": "Erro ao entrar, tente novamente.",
     "errCampos": "Por favor preencha todos os campos.",
-    "errGoogle": "Não foi possível entrar com Google."
+    "errGoogle": "Não foi possível entrar com Google.",
+    "bienvenida": "Bem-vindo de volta",
+    "subtitulo": "Entre na sua conta",
+    "entrando": "Entrando...",
+    "o": "ou",
+    "sinCuentaCorto": "Não tem conta?",
+    "registrate": "Cadastre-se",
+    "olvidaste": "Esqueceu sua senha?",
+    "mostrar": "Mostrar",
+    "ocultar": "Ocultar",
+    "resetPideEmail": "Digite seu e-mail acima e toque de novo em \"Esqueceu sua senha?\".",
+    "resetEnviado": "Enviamos um e-mail para criar uma nova senha. Confira também o spam.",
+    "errReset": "Não foi possível enviar o e-mail. Verifique se o endereço está correto.",
+    "errDesactivada": "Sua conta está desativada. Fale conosco se achar que é um erro."
   },
   "register": {
     "titulo": "Criar uma conta",

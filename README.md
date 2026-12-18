@@ -131,6 +131,14 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=
 VITE_FIREBASE_APP_ID=
 ```
 
+**Contacto del footer (opcionales).** Cada red aparece en el footer solo si su variable tiene valor; si no hay ninguna, el footer no muestra íconos. En Vercel se cargan en *Settings › Environment Variables* y hace falta volver a desplegar.
+
+```env
+VITE_CONTACTO_WHATSAPP=5491100000000   # número con código de país, sin + ni espacios
+VITE_CONTACTO_INSTAGRAM=bairesessence  # usuario, con o sin @
+VITE_CONTACTO_FACEBOOK=https://facebook.com/...
+```
+
 **Serverless de pagos (`api/`, se configuran en Vercel):**
 
 | Variable | Uso |
