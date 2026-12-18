@@ -1,6 +1,7 @@
 // Servicios.jsx — Flujo TripAdvisor completo con carrito
-// Paso 1: elegir fechas → Paso 2: ver servicios → Paso 3: modal detalle + mapa
-// → Agregar al carrito → Paso 4: revisar carrito y confirmar
+// El catálogo se ve de entrada; las fechas del viaje son un filtro opcional
+// arriba y se piden recién al agregar al carrito. Modal de detalle + mapa →
+// carrito → confirmar. /servicios?id=<id> abre directo esa experiencia.
 
 import React, { useEffect, useState, lazy, Suspense } from "react";
 import { ClockIcon, LuggageIcon, MapPinIcon, PencilIcon, SearchIcon, ShoppingCartIcon, StarIcon } from "lucide-react";
@@ -9,7 +10,8 @@ import Navbar from "../components/navbar";
 import Footer from "../components/footer";
 import { useAuth } from "../context/authContext";
 import { useCarrito } from "../context/carritoContext";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { formatRango } from "../utils/fechas";
 import { getLang, useLang } from "../utils/translate";
 import { getGaleria, getCreditosGaleria } from "../utils/galeria";
 import GaleriaImagenes from "../components/GaleriaImagenes";
@@ -97,58 +99,41 @@ const formatARS = (n) => Number(n).toLocaleString("es-AR");
 // ─────────────────────────────────────────
 // PASO 1 — SELECTOR DE FECHAS
 // ─────────────────────────────────────────
-const SelectorFechas = ({ onConfirmar }) => {
+// Fechas del viaje como filtro en línea (antes era una pantalla completa
+// obligatoria). Se puede ver el catálogo sin elegir fechas; se piden recién
+// al agregar algo al carrito.
+const FechasViaje = ({ variante = "claro" }) => {
   const { carrito, setFechas } = useCarrito();
-  const [checkin, setCheckin] = useState(carrito.checkin || "");
-  const [checkout, setCheckout] = useState(carrito.checkout || "");
-  const [error, setError] = useState("");
   const hoy = new Date().toISOString().split("T")[0];
+  const oscuro = variante === "oscuro";
 
-  const confirmar = () => {
-    if (!checkin) return setError("Seleccioná una fecha de inicio.");
-    if (!checkout) return setError("Seleccioná una fecha de fin.");
-    if (checkout <= checkin) return setError("La fecha de fin debe ser posterior al inicio.");
-    setFechas(checkin, checkout);
-    onConfirmar();
+  const cambiarCheckin = (v) => {
+    // Si la salida queda antes de la llegada, se limpia
+    const checkout = carrito.checkout && carrito.checkout <= v ? "" : carrito.checkout;
+    setFechas(v, checkout);
   };
 
+  const labelCls = `block text-xs font-semibold uppercase tracking-wide mb-1 ${oscuro ? "text-gray-300" : "text-gray-600"}`;
+  const inputCls = `w-full rounded-xl px-3 py-2 text-sm outline-none border-2 transition-colors ${
+    oscuro ? "bg-white text-gray-900 border-transparent focus:border-primary-400" : "bg-white text-gray-900 border-gray-200 focus:border-primary-500"}`;
+
   return (
-    <div className="min-h-screen bg-gray-900 flex flex-col items-center justify-center px-4">
-      {/* Logo / branding */}
-      <div className="mb-8 text-center">
-        <h1 className="text-4xl font-bold text-white tracking-tight">Baires Essence</h1>
-        <p className="text-gray-400 mt-2 text-lg">Experiencias únicas en Buenos Aires</p>
+    <div className="grid grid-cols-2 gap-3">
+      <div>
+        <label htmlFor={`checkin-${variante}`} className={labelCls}>Llegada</label>
+        <input id={`checkin-${variante}`} type="date" min={hoy} value={carrito.checkin}
+          onChange={(e) => cambiarCheckin(e.target.value)} className={inputCls} />
       </div>
-
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl p-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-1">¿Cuándo viajás?</h2>
-        <p className="text-gray-500 text-sm mb-6">Elegí tus fechas para ver los servicios disponibles</p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-          <div>
-            <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Llegada</label>
-            <input type="date" min={hoy} value={checkin}
-              onChange={(e) => { setCheckin(e.target.value); setError(""); }}
-              className="w-full border-2 border-gray-200 focus:border-primary-500 rounded-xl px-4 py-3 text-gray-900 text-sm outline-none transition-colors" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Salida</label>
-            <input type="date" min={checkin || hoy} value={checkout}
-              onChange={(e) => { setCheckout(e.target.value); setError(""); }}
-              className="w-full border-2 border-gray-200 focus:border-primary-500 rounded-xl px-4 py-3 text-gray-900 text-sm outline-none transition-colors" />
-          </div>
-        </div>
-
-        {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
-
-        <button onClick={confirmar}
-          className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-4 rounded-xl text-base transition-colors shadow-lg">
-          Ver experiencias disponibles
-        </button>
+      <div>
+        <label htmlFor={`checkout-${variante}`} className={labelCls}>Salida</label>
+        <input id={`checkout-${variante}`} type="date" min={carrito.checkin || hoy} value={carrito.checkout}
+          onChange={(e) => setFechas(carrito.checkin, e.target.value)} className={inputCls} />
       </div>
     </div>
   );
 };
+
+const fechasValidas = (c) => Boolean(c.checkin && c.checkout && c.checkout > c.checkin);
 
 // ─────────────────────────────────────────
 // MODAL DE DETALLE DEL SERVICIO
@@ -165,6 +150,7 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
 
   const handleAgregar = () => {
     if (!user) { navigate("/login"); return; }
+    if (!fechasValidas(carrito)) return;
     agregarItem({ ...servicio, personasSeleccionadas: personasModal });
     onClose();
   };
@@ -173,6 +159,12 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
     quitarItem(servicio.id);
     onClose();
   };
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70"
@@ -185,7 +177,7 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
           <GaleriaImagenes imagenes={getGaleria(servicio)} creditos={getCreditosGaleria(servicio)}
             alt={getLang(servicio, "title", lang)}
             className="w-full h-64 object-cover rounded-t-2xl" />
-          <button onClick={onClose}
+          <button onClick={onClose} aria-label="Cerrar"
             className="absolute top-3 right-3 w-9 h-9 bg-white/90 rounded-full flex items-center justify-center shadow hover:bg-white">
             <svg className="w-5 h-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -291,8 +283,13 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
 
             {/* Fechas del carrito */}
             <div className="bg-white border border-gray-200 rounded-xl p-3 text-sm text-gray-600">
-              <p className="font-semibold text-gray-800 mb-1">Tu viaje</p>
-              <p>{carrito.checkin} → {carrito.checkout}</p>
+              <p className="font-semibold text-gray-800 mb-2">Tu viaje</p>
+              {fechasValidas(carrito)
+                ? <p>{formatRango(carrito.checkin, carrito.checkout)}</p>
+                : <>
+                    <p className="text-xs text-gray-500 mb-2">Elegí las fechas para poder reservar.</p>
+                    <FechasViaje />
+                  </>}
             </div>
 
             {/* Subtotal */}
@@ -326,9 +323,9 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
                 </button>
               </div>
             ) : (
-              <button onClick={handleAgregar}
-                className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-xl text-sm transition-colors shadow-md">
-                + Agregar al carrito
+              <button onClick={handleAgregar} disabled={!fechasValidas(carrito)}
+                className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-xl text-sm transition-colors shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
+                {fechasValidas(carrito) ? "+ Agregar al carrito" : "Elegí las fechas primero"}
               </button>
             )}
 
@@ -387,6 +384,7 @@ const PanelCarrito = ({ open, onClose }) => {
   const confirmar = async () => {
     if (!user) { navigate("/login"); return; }
     if (carrito.items.length === 0) return;
+    if (!fechasValidas(carrito)) { setError("Elegí las fechas de llegada y salida antes de confirmar."); return; }
     setLoading(true);
     setError(null);
     try {
@@ -451,7 +449,7 @@ const PanelCarrito = ({ open, onClose }) => {
 
         {/* Fechas */}
         <div className="px-5 py-3 bg-primary-50 border-b border-primary-100 text-sm text-primary-800">
-          {carrito.checkin || "—"} → {carrito.checkout || "—"}
+          {fechasValidas(carrito) ? formatRango(carrito.checkin, carrito.checkout) : "Sin fechas"}
         </div>
 
         {/* Items */}
@@ -522,7 +520,7 @@ const PanelCarrito = ({ open, onClose }) => {
 // ─────────────────────────────────────────
 const CATEGORIAS = ["Todas", "Tours", "Gastronomia", "Traslados", "Experiencias"];
 
-const Catalogo = ({ onCambiarFechas }) => {
+const Catalogo = () => {
   const { user } = useAuth();
   const lang = useLang();
   const { carrito, estaEnCarrito } = useCarrito();
@@ -535,6 +533,20 @@ const Catalogo = ({ onCambiarFechas }) => {
   const [favs, setFavs] = useState(new Set());
   const [resenasMap, setResenasMap] = useState({});
   const [verResenas, setVerResenas] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const idElegido = searchParams.get("id");
+
+  // Si se llegó desde "Reservar" en la home, abrir esa experiencia
+  useEffect(() => {
+    if (!idElegido || servicios.length === 0) return;
+    const s = servicios.find((x) => x.id === idElegido);
+    if (s) setSeleccionado(s);
+  }, [idElegido, servicios]);
+
+  const cerrarDetalle = () => {
+    setSeleccionado(null);
+    if (idElegido) setSearchParams({}, { replace: true });
+  };
 
   useEffect(() => {
     fetchServiciosActivos()
@@ -592,27 +604,19 @@ const Catalogo = ({ onCambiarFechas }) => {
       {/* Hero con fechas seleccionadas + búsqueda */}
       <div className="bg-gray-900 text-white py-8 px-4">
         <div className="container mx-auto">
-          {/* Fechas seleccionadas — clickeables para cambiar */}
-          <div className="flex items-center justify-center gap-3 mb-5">
-            <button onClick={onCambiarFechas}
-              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl px-4 py-2 text-sm transition-colors">
-              <svg className="w-4 h-4 text-primary-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-              <span className="text-white font-medium">{carrito.checkin}</span>
-              <span className="text-gray-400">→</span>
-              <span className="text-white font-medium">{carrito.checkout}</span>
-              <span className="text-gray-400 text-xs ml-1 inline-flex items-center gap-1"><PencilIcon className="w-3 h-3" />Cambiar</span>
-            </button>
-          </div>
-
           <h1 className="text-2xl font-bold text-center mb-1">Experiencias disponibles</h1>
           <p className="text-gray-400 text-center text-sm mb-5">Elegí las que te interesan y armalas en tu carrito</p>
 
-          {/* Búsqueda */}
-          <div className="max-w-lg mx-auto relative">
+          {/* Búsqueda + fechas del viaje (opcionales) */}
+          <div className="max-w-2xl mx-auto flex flex-col md:flex-row md:items-end gap-4">
+          <div className="relative flex-1">
             <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             <input type="text" placeholder="Buscar experiencias..."
               value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
+              aria-label="Buscar experiencias"
               className="w-full pl-11 pr-4 py-2.5 rounded-xl text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 shadow-lg"/>
+          </div>
+          <div className="md:w-80"><FechasViaje variante="oscuro" /></div>
           </div>
         </div>
       </div>
@@ -748,7 +752,7 @@ const Catalogo = ({ onCambiarFechas }) => {
       {seleccionado && (
         <ModalDetalle
           servicio={seleccionado}
-          onClose={() => setSeleccionado(null)}
+          onClose={cerrarDetalle}
           resenas={resenasMap[seleccionado.id]}
           onVerResenas={() => setVerResenas({ servicio: seleccionado, data: resenasMap[seleccionado.id] })}
         />
@@ -772,16 +776,6 @@ const Catalogo = ({ onCambiarFechas }) => {
 // ─────────────────────────────────────────
 // PÁGINA PRINCIPAL — orquesta los pasos
 // ─────────────────────────────────────────
-const Servicios = () => {
-  const { carrito } = useCarrito();
-  // Si ya hay fechas cargadas, ir directo al catálogo
-  const [paso, setPaso] = useState(
-    carrito.checkin && carrito.checkout ? "catalogo" : "fechas"
-  );
-
-  return paso === "fechas"
-    ? <SelectorFechas onConfirmar={() => setPaso("catalogo")}/>
-    : <Catalogo onCambiarFechas={() => setPaso("fechas")}/>;
-};
+const Servicios = () => <Catalogo />;
 
 export default Servicios;

@@ -18,6 +18,7 @@ import {
   getResenasByReserva,
 } from "../firebase/firestore";
 import { Link, useNavigate } from "react-router-dom";
+import { formatRango } from "../utils/fechas";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
 
@@ -437,7 +438,7 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
         <div className="bg-gray-900 text-white px-6 py-4 rounded-t-2xl flex items-center justify-between flex-shrink-0">
           <div>
             <h2 className="text-base font-bold">Detalle de Reserva</h2>
-            <p className="text-xs text-gray-400 mt-0.5">{inicial.checkin} → {inicial.checkout}</p>
+            <p className="text-xs text-gray-400 mt-0.5">{formatRango(inicial.checkin, inicial.checkout)}</p>
           </div>
           <div className="flex items-center gap-3">
             <EstadoBadge estado={inicial.estado} />
@@ -880,7 +881,7 @@ const MisReservas = () => {
                   <div className="p-5">
                     <div className="flex items-start justify-between mb-3">
                       <div>
-                        <p className="font-bold text-gray-900">{reserva.checkin} → {reserva.checkout}</p>
+                        <p className="font-bold text-gray-900">{formatRango(reserva.checkin, reserva.checkout)}</p>
                         <p className="text-xs text-gray-400 mt-0.5">{reserva.email}</p>
                       </div>
                       <EstadoBadge estado={reserva.estado} />

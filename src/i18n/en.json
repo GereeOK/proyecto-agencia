@@ -52,7 +52,10 @@
     "error": "Error sending inquiry"
   },
   "footer": {
-    "copy": "© 2025 Baires Essence"
+    "copy": "© 2025 Baires Essence",
+    "whatsapp": "Message us on WhatsApp",
+    "instagram": "Instagram",
+    "facebook": "Facebook"
   },
   "login": {
     "titulo": "Sign In",
@@ -67,7 +70,20 @@
     "errIntentos": "Too many failed attempts, please try again later.",
     "errGeneral": "Error signing in, please try again.",
     "errCampos": "Please fill in all fields.",
-    "errGoogle": "Could not sign in with Google."
+    "errGoogle": "Could not sign in with Google.",
+    "bienvenida": "Welcome back",
+    "subtitulo": "Sign in to your account",
+    "entrando": "Signing in...",
+    "o": "or",
+    "sinCuentaCorto": "Don't have an account?",
+    "registrate": "Sign up",
+    "olvidaste": "Forgot your password?",
+    "mostrar": "Show",
+    "ocultar": "Hide",
+    "resetPideEmail": "Type your email above and tap \"Forgot your password?\" again.",
+    "resetEnviado": "We sent you an email to set a new password. Check your spam folder too.",
+    "errReset": "We couldn't send the email. Check that your address is correct.",
+    "errDesactivada": "Your account is deactivated. Contact us if you think this is a mistake."
   },
   "register": {
     "titulo": "Create an account",
