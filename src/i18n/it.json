@@ -52,7 +52,10 @@
     "error": "Errore nell'invio della richiesta"
   },
   "footer": {
-    "copy": "© 2025 Baires Essence"
+    "copy": "© 2025 Baires Essence",
+    "whatsapp": "Scrivici su WhatsApp",
+    "instagram": "Instagram",
+    "facebook": "Facebook"
   },
   "login": {
     "titulo": "Accedi",
@@ -67,7 +70,20 @@
     "errIntentos": "Troppi tentativi falliti, riprova più tardi.",
     "errGeneral": "Errore di accesso, riprova.",
     "errCampos": "Per favore compila tutti i campi.",
-    "errGoogle": "Impossibile accedere con Google."
+    "errGoogle": "Impossibile accedere con Google.",
+    "bienvenida": "Bentornato",
+    "subtitulo": "Accedi al tuo account",
+    "entrando": "Accesso in corso...",
+    "o": "o",
+    "sinCuentaCorto": "Non hai un account?",
+    "registrate": "Registrati",
+    "olvidaste": "Password dimenticata?",
+    "mostrar": "Mostra",
+    "ocultar": "Nascondi",
+    "resetPideEmail": "Scrivi la tua email qui sopra e tocca di nuovo \"Password dimenticata?\".",
+    "resetEnviado": "Ti abbiamo inviato un'email per creare una nuova password. Controlla anche lo spam.",
+    "errReset": "Non siamo riusciti a inviare l'email. Controlla che l'indirizzo sia corretto.",
+    "errDesactivada": "Il tuo account è disattivato. Scrivici se pensi che sia un errore."
   },
   "register": {
     "titulo": "Crea un account",
