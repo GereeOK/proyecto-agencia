@@ -28,6 +28,14 @@ const exportCSV = (rows, filename) => {
   URL.revokeObjectURL(url);
 };
 
+// Precio por persona × personas de cada servicio (lo mismo que se cobra)
+const montoReserva = (r) => (r.servicios || []).reduce(
+  (acc, sv) => acc + (parseFloat(sv.price) || 0) * (Number(sv.personas ?? r.personas) || 1), 0
+);
+
+// Reservas que cuentan como ingreso
+const generaIngreso = (r) => ["confirmada", "pagada", "finalizada"].includes(r.estado);
+
 const StatCard = ({ label, value, sub, borderColor }) => (
   <div className={`bg-white rounded-xl shadow p-5 border-l-4 ${borderColor}`}>
     <p className="text-sm text-gray-500 font-medium">{label}</p>
@@ -79,8 +87,8 @@ const Dashboard = () => {
   const pendientes = reservas.filter(r => (r.estado || "pendiente") === "pendiente").length;
   const activos = servicios.filter(s => s.activo !== false).length;
   const ingresoTotal = reservas
-    .filter(r => r.estado === "confirmada" || r.estado === "pagada")
-    .reduce((sum, r) => sum + (r.servicios || []).reduce((s, sv) => s + (parseFloat(sv.price) || 0), 0), 0);
+    .filter(generaIngreso)
+    .reduce((sum, r) => sum + montoReserva(r), 0);
 
   // KPIs — reseñas
   const totalResenas = resenas.length;
@@ -159,11 +167,11 @@ const Dashboard = () => {
   const dataIngresos = (() => {
     const meses = Array(12).fill(0);
     reservasFiltradas
-      .filter(r => r.estado === "confirmada" || r.estado === "pagada")
+      .filter(generaIngreso)
       .forEach(r => {
         const fecha = r.timestamp?.toDate?.() ?? (r.timestamp ? new Date(r.timestamp) : null);
         if (!fecha || isNaN(fecha)) return;
-        const monto = (r.servicios || []).reduce((s, sv) => s + (parseFloat(sv.price) || 0), 0);
+        const monto = montoReserva(r);
         meses[fecha.getMonth()] += monto;
       });
     return MESES_ES.map((name, i) => ({ name, Ingresos: meses[i] }));
@@ -206,7 +214,7 @@ const Dashboard = () => {
       "Check-out": r.checkout || "",
       Estado: r.estado || "pendiente",
       Servicios: (r.servicios || []).map(s => s.title).join(" | "),
-      "Monto estimado ($)": (r.servicios || []).reduce((s, sv) => s + (parseFloat(sv.price) || 0), 0),
+      "Monto estimado ($)": montoReserva(r),
     }));
     exportCSV(rows, `reservas_${new Date().toISOString().split("T")[0]}.csv`);
   };

@@ -130,7 +130,7 @@ const ReservasAdmin = () => {
       Estado: r.estado || "pendiente",
       Servicios: (r.servicios || []).map(s => s.title).join(" | "),
       Pasajeros: pasajerosDe(r).map(p => [p.nombre, p.dni].filter(Boolean).join(" ")).join(" | "),
-      "Monto estimado ($)": (r.servicios || []).reduce((s, sv) => s + (parseFloat(sv.price) || 0), 0),
+      "Monto estimado ($)": (r.servicios || []).reduce((t, sv) => t + (parseFloat(sv.price) || 0) * (Number(sv.personas ?? r.personas) || 1), 0),
       "Nota interna": r.notaInterna || "",
     }));
     exportCSV(rows, `reservas_${new Date().toISOString().split("T")[0]}.csv`);
@@ -331,7 +331,13 @@ const ReservasAdmin = () => {
           <input type="text" className="border w-full p-2 mb-3 rounded" value={reservaEditando.fullname}
             onChange={e => setReservaEditando({ ...reservaEditando, fullname: e.target.value })} />
 
-          <label className="block mb-2">Nota interna (solo visible para admins)</label>
+          {reservaEditando.comentario && (
+            <p className="text-sm text-gray-700 bg-gray-50 rounded p-2 mb-3 whitespace-pre-line">
+              <span className="font-semibold">Comentario del turista:</span> {reservaEditando.comentario}
+            </p>
+          )}
+
+          <label className="block mb-2">Nota interna (la ven los admins y el seller)</label>
           <textarea className="border w-full p-2 mb-3 rounded text-sm" rows={2}
             placeholder="Ej: El cliente solicitó horario especial..."
             value={reservaEditando.notaInterna || ""}
