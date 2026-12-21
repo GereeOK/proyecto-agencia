@@ -374,6 +374,7 @@ const PanelCarrito = ({ open, onClose }) => {
   const { carrito, quitarItem, limpiarCarrito } = useCarrito();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [comentario, setComentario] = useState("");
 
   const total = carrito.items.reduce((acc, s) => {
     const p = Number(s.price || 0);
@@ -412,9 +413,21 @@ const PanelCarrito = ({ open, onClose }) => {
           personas: s.personasSeleccionadas || carrito.personas,
         })),
         total,
+        ...(comentario.trim() && { comentario: comentario.trim() }),
       });
+      // Lo que necesita la pantalla de éxito para armar el mensaje de WhatsApp
+      const resumen = {
+        checkin: carrito.checkin,
+        checkout: carrito.checkout,
+        servicios: carrito.items.map((s) => ({
+          id: s.id,
+          title: s.title,
+          whatsapp: s.whatsapp || "",
+          personas: s.personasSeleccionadas || carrito.personas,
+        })),
+      };
       limpiarCarrito();
-      navigate("/reserva-exitosa");
+      navigate("/reserva-exitosa", { state: { resumen } });
     } catch (err) {
       console.error(err);
       setError(err.message?.startsWith("No hay suficiente cupo") ? err.message : "No se pudo confirmar la reserva. Intentá de nuevo.");
@@ -499,6 +512,13 @@ const PanelCarrito = ({ open, onClose }) => {
                 <span>${formatARS(total)}</span>
               </div>
             )}
+            <div>
+              <label htmlFor="carrito-comentario" className="block text-xs font-semibold text-gray-600 mb-1">Comentario (opcional)</label>
+              <textarea id="carrito-comentario" rows={2} maxLength={500} value={comentario}
+                onChange={(e) => setComentario(e.target.value)}
+                placeholder="Ej: viajamos con un bebé, somos vegetarianos..."
+                className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary-400 resize-none" />
+            </div>
             {error && <p className="text-red-500 text-xs">{error}</p>}
             <button onClick={confirmar} disabled={loading}
               className="w-full bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white font-bold py-4 rounded-xl text-sm transition-colors shadow-md">
