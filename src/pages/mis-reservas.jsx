@@ -6,8 +6,7 @@ import Footer from "../components/footer";
 import { useAuth } from "../context/authContext";
 import { useMisReservas } from "../hooks/useMisReservas";
 import {
-  updateServiciosReserva,
-  updatePasajeros,
+  guardarDatosReserva,
   confirmarReservaPorUsuario,
   cancelarReserva,
   sendMensaje,
@@ -373,7 +372,37 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
   const [guardando, setGuardando] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
 
+  const [cancelando, setCancelando] = useState(false);
+  const [pideCancelar, setPideCancelar] = useState(false);
+
   const bloqueado = inicial.estado !== "pendiente";
+
+  // Para mostrar, cada servicio viene completado con su ficha del catálogo; en
+  // la reserva se guardan solo estos campos.
+  const datosAGuardar = () => ({
+    servicios: servicios.map((s) => Object.fromEntries(
+      ["id", "title", "image", "price", "lat", "lng", "personas", "fecha", "horario"]
+        .filter((k) => s[k] !== undefined)
+        .map((k) => [k, s[k]])
+    )),
+    pasajeros,
+    total: servicios.reduce(
+      (acc, s) => acc + Number(s.price || 0) * Number(s.personas || inicial.personas || 1), 0
+    ),
+  });
+
+  const handleCancelar = async () => {
+    setCancelando(true);
+    try {
+      const motivo = "Cancelada por el usuario";
+      await cancelarReserva(inicial.id, motivo);
+      toast.success("Reserva cancelada");
+      onUpdate?.({ ...inicial, estado: "cancelada", motivoCancelacion: motivo });
+    } catch {
+      toast.error("No se pudo cancelar la reserva");
+      setCancelando(false);
+    }
+  };
 
   const setServicioField = (idx, campo, valor) =>
     setServicios(prev => prev.map((s, i) => i === idx ? { ...s, [campo]: valor } : s));
@@ -381,9 +410,9 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
   const handleGuardar = async () => {
     setGuardando(true);
     try {
-      await updateServiciosReserva(inicial.id, servicios);
-      await updatePasajeros(inicial.id, pasajeros);
-      const actualizada = { ...inicial, servicios, pasajeros };
+      const datos = datosAGuardar();
+      await guardarDatosReserva(inicial.id, datos);
+      const actualizada = { ...inicial, servicios, pasajeros, total: datos.total };
       onUpdate?.(actualizada);
       toast.success("Cambios guardados");
     } catch {
@@ -407,10 +436,10 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
     }
     setConfirmando(true);
     try {
-      await updateServiciosReserva(inicial.id, servicios);
-      await updatePasajeros(inicial.id, pasajeros);
+      const datos = datosAGuardar();
+      await guardarDatosReserva(inicial.id, datos);
       await confirmarReservaPorUsuario(inicial.id);
-      const actualizada = { ...inicial, servicios, pasajeros, estado: "confirmada_usuario", confirmadoPorUsuario: true };
+      const actualizada = { ...inicial, servicios, pasajeros, total: datos.total, estado: "confirmada_usuario", confirmadoPorUsuario: true };
       onUpdate?.(actualizada);
       toast.success("Reserva confirmada. El seller verificará y habilitará el pago.");
       setTimeout(onClose, 2000);
@@ -578,6 +607,13 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
                 </div>
               ))}
 
+              {inicial.comentario && (
+                <div className="bg-gray-50 border border-gray-100 rounded-xl p-4">
+                  <p className="text-xs font-semibold text-gray-500 mb-1">Tu comentario</p>
+                  <p className="text-sm text-gray-700 whitespace-pre-line">{inicial.comentario}</p>
+                </div>
+              )}
+
               {inicial.estado === "cancelada" && inicial.motivoCancelacion && (
                 <div className="bg-red-50 border border-red-100 rounded-xl p-4">
                   <p className="text-xs font-semibold text-red-600 mb-1">Motivo de cancelación</p>
@@ -619,8 +655,29 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
         </div>
 
         {/* Footer */}
+        {!bloqueado && pideCancelar && (
+          <div className="px-6 pt-4 bg-gray-50 border-t border-gray-100 flex-shrink-0">
+            <p className="text-sm text-gray-700 mb-3">¿Cancelar esta reserva? No se puede deshacer.</p>
+            <div className="flex gap-3">
+              <button onClick={() => setPideCancelar(false)}
+                className="flex-1 py-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 font-semibold text-sm">
+                No, volver
+              </button>
+              <button onClick={handleCancelar} disabled={cancelando}
+                className="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm disabled:opacity-50">
+                {cancelando ? "Cancelando..." : "Sí, cancelar"}
+              </button>
+            </div>
+          </div>
+        )}
         {!bloqueado && (
-          <div className="px-6 py-4 bg-gray-50 rounded-b-2xl border-t border-gray-100 flex gap-3 flex-shrink-0">
+          <div className="px-6 py-4 bg-gray-50 rounded-b-2xl border-t border-gray-100 flex flex-wrap gap-3 flex-shrink-0">
+            {!pideCancelar && (
+              <button onClick={() => setPideCancelar(true)}
+                className="w-full text-red-600 hover:text-red-700 text-sm font-semibold order-last">
+                Cancelar reserva
+              </button>
+            )}
             <button
               onClick={handleGuardar}
               disabled={guardando}

@@ -22,6 +22,7 @@ import {
   runTransaction,
 } from "firebase/firestore";
 import { app } from "./config";
+import { yaTermino } from "../utils/fechas";
 
 const db = getFirestore(app);
 
@@ -57,6 +58,10 @@ export const updateUsuarioRol = async (uid, nuevoRol, companyId) => {
 export const desactivarUsuario = async (uid) => {
   const ref = doc(db, "users", uid);
   await updateDoc(ref, { activo: false });
+};
+
+export const reactivarUsuario = async (uid) => {
+  await updateDoc(doc(db, "users", uid), { activo: true });
 };
 
 // Aprueba una agencia registrada desde la web: recién ahí puede publicar
@@ -206,7 +211,7 @@ export const saveReservaTransaccional = async (reserva) => {
 };
 
 // Devuelve, de los servicioIds pasados, cuáles ya están en una reserva
-// activa (no cancelada) del usuario. Reemplaza a la vieja
+// activa (ni cancelada ni terminada) del usuario. Reemplaza a la vieja
 // checkReservaDuplicada, que comparaba contra un campo "servicioId" que
 // ya no existe desde que las reservas son multi-servicio (array
 // "servicios"); acá se filtra client-side contra ese array.
@@ -216,7 +221,7 @@ export const checkServiciosYaReservados = async (userId, servicioIds) => {
   const reservados = new Set();
   snap.docs.forEach((d) => {
     const r = d.data();
-    if (r.estado === "cancelada") return;
+    if (["cancelada", "finalizada"].includes(r.estado) || yaTermino(r)) return;
     (r.servicios || []).forEach((s) => { if (s.id) reservados.add(s.id); });
   });
   return servicioIds.filter((id) => reservados.has(id));
@@ -493,13 +498,11 @@ export const saveGrupoFamiliar = async (userId, miembros) => {
 // 9. PASAJEROS + FECHAS POR ACTIVIDAD + CONFIRMACIÓN
 // ==========================================
 
-export const updatePasajeros = async (reservaId, pasajeros) => {
-  return updateDoc(doc(db, "reservas", reservaId), { pasajeros });
-};
-
-// Actualiza el array servicios completo (incluye fecha + horario por ítem)
-export const updateServiciosReserva = async (reservaId, servicios) => {
-  return updateDoc(doc(db, "reservas", reservaId), { servicios });
+// Lo que edita el turista mientras la reserva está pendiente: servicios
+// (personas, fecha y horario por ítem), pasajeros y el total que sale de
+// ellos. Va en una sola escritura para que no quede a medio guardar.
+export const guardarDatosReserva = async (reservaId, { servicios, pasajeros, total }) => {
+  return updateDoc(doc(db, "reservas", reservaId), { servicios, pasajeros, total });
 };
 
 // El usuario confirma su parte → bloquea edición, seller puede confirmar
@@ -520,9 +523,12 @@ export const confirmarReservaPorSeller = async (reservaId) => {
   });
 };
 
-export const cancelarReserva = async (reservaId) => {
+// Estado y motivo van en una sola escritura: antes el motivo se guardaba
+// después con la reserva entera, que traía el estado viejo y la "descancelaba".
+export const cancelarReserva = async (reservaId, motivoCancelacion) => {
   return updateDoc(doc(db, "reservas", reservaId), {
     estado: "cancelada",
+    motivoCancelacion,
     timestamp: serverTimestamp(),
   });
 };

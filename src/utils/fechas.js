@@ -22,3 +22,22 @@ export const formatRango = (desde, hasta) => {
   if (!hasta) return formatFecha(desde);
   return `${formatFecha(desde)} – ${formatFecha(hasta)}`;
 };
+
+// Checkout de una reserva ("AAAA-MM-DD" o el viejo "DD/MM/AAAA") -> Date local
+const parseCheckout = (str) => {
+  if (!str) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return new Date(`${str}T00:00:00`);
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) {
+    const [d, m, y] = str.split("/");
+    return new Date(`${y}-${m}-${d}T00:00:00`);
+  }
+  return null;
+};
+
+// true si el viaje de la reserva terminó antes de hoy
+export const yaTermino = (reserva) => {
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  const checkout = parseCheckout(reserva.checkout);
+  return Boolean(checkout && checkout < hoy);
+};

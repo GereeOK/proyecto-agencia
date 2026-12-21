@@ -4,20 +4,9 @@ import { useAuth } from "../context/authContext";
 import {
   fetchReservasByUser,
   fetchServicios,
-  updateReserva,
   deleteReserva,
 } from "../firebase/firestore";
-
-// Parsea "YYYY-MM-DD" o "DD/MM/YYYY" → Date local medianoche
-const parseCheckout = (str) => {
-  if (!str) return null;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return new Date(str + "T00:00:00");
-  if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) {
-    const [d, m, y] = str.split("/");
-    return new Date(`${y}-${m}-${d}T00:00:00`);
-  }
-  return null;
-};
+import { yaTermino } from "../utils/fechas";
 
 export const useMisReservas = () => {
   const { user, loading: authLoading } = useAuth();
@@ -39,9 +28,6 @@ export const useMisReservas = () => {
       const serviciosMap = {};
       serviciosData.forEach((s) => { serviciosMap[s.id] = s; });
 
-      const hoy = new Date();
-      hoy.setHours(0, 0, 0, 0);
-
       const reservasConServicios = reservasData.map((reserva) => {
         const serviciosCompletos = (reserva.servicios || []).map((srv) => {
           if (typeof srv === "string") return serviciosMap[srv] || { id: srv };
@@ -55,11 +41,7 @@ export const useMisReservas = () => {
 
         // "finalizada" solo se muestra: las reglas no dejan al turista escribir ese estado
         let estado = reserva.estado || "pendiente";
-        const checkout = parseCheckout(reserva.checkout);
-        if (
-          checkout && checkout < hoy &&
-          (estado === "confirmada" || estado === "pagada")
-        ) {
+        if (yaTermino(reserva) && (estado === "confirmada" || estado === "pagada")) {
           estado = "finalizada";
         }
 
@@ -90,16 +72,13 @@ export const useMisReservas = () => {
     else if (!user && !authLoading) { setReservas([]); setLoading(false); }
   }, [authLoading, user, loadData]);
 
-  const handleUpdate = async (reservaActualizada) => {
-    try {
-      await updateReserva(reservaActualizada);
-      setReservas((prev) =>
-        prev.map((r) => r.id === reservaActualizada.id ? { ...r, ...reservaActualizada } : r)
-      );
-    } catch (err) {
-      console.error("Error actualizando reserva:", err);
-    }
-  };
+  // Solo refresca la lista: quien llama ya guardó en Firestore. Reescribir acá
+  // la reserva entera choca con las reglas (el turista no puede tocar todos los
+  // campos, ni nada si ya la confirmó) y la lista quedaba con los datos viejos.
+  const handleUpdate = (reservaActualizada) =>
+    setReservas((prev) =>
+      prev.map((r) => r.id === reservaActualizada.id ? { ...r, ...reservaActualizada } : r)
+    );
 
   const handleDelete = async (reservaId) => {
     try {

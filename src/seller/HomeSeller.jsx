@@ -12,7 +12,6 @@ import {
   updateServicio,
   deleteServicio,
   cambiarEstadoReserva,
-  updateReserva,
   guardarNotaInterna,
   sendMensaje,
   subscribeToMensajes,
@@ -196,10 +195,7 @@ const ModalGestionReserva = ({ reserva, onClose, initialTab = "detalle" }) => {
     if (!motivo.trim()) return;
     setLoading(true);
     try {
-      await cancelarReserva(reserva.id);
-      if (motivo.trim()) {
-        await updateReserva({ ...reserva, motivoCancelacion: motivo });
-      }
+      await cancelarReserva(reserva.id, motivo.trim());
       toast.success("Reserva cancelada");
       onClose();
     } catch {
@@ -299,6 +295,13 @@ const ModalGestionReserva = ({ reserva, onClose, initialTab = "detalle" }) => {
                   </button>
                 </div>
               </div>
+
+              {reserva.comentario && (
+                <div className="bg-gray-50 rounded-xl p-3">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Comentario del turista</p>
+                  <p className="text-sm text-gray-700 whitespace-pre-line">{reserva.comentario}</p>
+                </div>
+              )}
 
               {/* Confirmation / status section */}
               {canConfirm && (
