@@ -7,6 +7,7 @@ import {
   deleteReserva,
 } from "../firebase/firestore";
 import { yaTermino } from "../utils/fechas";
+import { tr } from "../utils/tr";
 
 export const useMisReservas = () => {
   const { user, loading: authLoading } = useAuth();
@@ -61,7 +62,7 @@ export const useMisReservas = () => {
       setServiciosDisponibles(serviciosData);
     } catch (err) {
       console.error("Error al traer reservas:", err);
-      setError("Error al cargar tus reservas.");
+      setError(tr("app.errorAlCargarTusReservas"));
     } finally {
       setLoading(false);
     }
@@ -84,10 +85,10 @@ export const useMisReservas = () => {
     try {
       await deleteReserva(reservaId);
       setReservas((prev) => prev.filter((r) => r.id !== reservaId));
-      toast.success("Reserva eliminada");
+      toast.success(tr("app.reservaEliminada"));
     } catch (err) {
       console.error("Error eliminando reserva:", err);
-      toast.error("No se pudo eliminar la reserva");
+      toast.error(tr("app.noSePudoEliminarLaReserva"));
     }
   };
 

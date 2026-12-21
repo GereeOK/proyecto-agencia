@@ -5,10 +5,13 @@ import Navbar from "../components/navbar";
 import Footer from "../components/footer";
 import { useAuth } from "../context/authContext";
 import { getFavoritos, toggleFavorito } from "../firebase/firestore";
+import { useTranslation } from "react-i18next";
+import { tr } from "../utils/tr";
 
 const formatARS = (n) => Number(n || 0).toLocaleString("es-AR");
 
 const Favoritos = () => {
+  useTranslation(); // vuelve a renderizar al cambiar el idioma
   const { user } = useAuth();
   const navigate = useNavigate();
   const [items, setItems] = useState([]);
@@ -32,8 +35,8 @@ const Favoritos = () => {
       <Navbar />
 
       <div className="bg-gray-900 text-white py-10 px-4 text-center">
-        <h1 className="text-3xl font-bold mb-1">Mis Favoritos</h1>
-        <p className="text-gray-400 text-sm mt-1">Las experiencias que guardaste para después</p>
+        <h1 className="text-3xl font-bold mb-1">{tr("app.misFavoritos")}</h1>
+        <p className="text-gray-400 text-sm mt-1">{tr("app.lasExperienciasQueGuardasteParaDespues")}</p>
       </div>
 
       <main className="flex-grow container mx-auto px-4 py-8 max-w-5xl">
@@ -52,13 +55,13 @@ const Favoritos = () => {
         ) : items.length === 0 ? (
           <div className="text-center py-20">
             <HeartIcon className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-            <p className="text-gray-600 text-lg font-medium mb-2">Todavía no guardaste nada</p>
-            <p className="text-gray-400 text-sm mb-6">Tocá el corazón en cualquier experiencia para guardarla aquí</p>
+            <p className="text-gray-600 text-lg font-medium mb-2">{tr("app.todaviaNoGuardasteNada")}</p>
+            <p className="text-gray-400 text-sm mb-6">{tr("app.tocaElCorazonEnCualquierExperiencia")}</p>
             <Link
               to="/servicios"
               className="bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-3 rounded-xl transition-colors"
             >
-              Explorar experiencias
+              {tr("app.explorarExperiencias")}
             </Link>
           </div>
         ) : (
@@ -75,7 +78,7 @@ const Favoritos = () => {
                   <button
                     onClick={() => handleQuitar(s)}
                     className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 shadow hover:bg-white"
-                    title="Quitar de favoritos"
+                    title={tr("app.quitarDeFavoritos")}
                   >
                     <svg className="w-4 h-4 text-red-500 fill-red-500" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
@@ -90,14 +93,14 @@ const Favoritos = () => {
                   </div>
                   {s.price && (
                     <p className="text-sm font-bold text-primary-600 mb-3">
-                      Desde ${formatARS(s.price)} <span className="font-normal text-gray-400">/ persona</span>
+                      {tr("app.desde")}{formatARS(s.price)} <span className="font-normal text-gray-400">{tr("app.persona")}</span>
                     </p>
                   )}
                   <button
                     onClick={() => navigate("/servicios")}
                     className="w-full bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold py-2 rounded-xl transition-colors"
                   >
-                    Reservar
+                    {tr("app.reservar")}
                   </button>
                 </div>
               </div>

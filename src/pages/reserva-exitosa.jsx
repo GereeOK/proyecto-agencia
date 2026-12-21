@@ -2,15 +2,18 @@ import Navbar from "../components/navbar";
 import Footer from "../components/footer";
 import { Link, useLocation } from "react-router-dom";
 import { formatRango } from "../utils/fechas";
+import { useTranslation } from "react-i18next";
+import { tr } from "../utils/tr";
 
 // CP9: WhatsApp con el mensaje armado con los datos de la reserva
 const linkWhatsapp = (s, resumen) => {
   const fechas = formatRango(resumen.checkin, resumen.checkout);
-  const texto = `Hola, acabo de reservar "${s.title}" en Baires Essence para ${s.personas} persona${s.personas > 1 ? "s" : ""} (${fechas}).`;
+  const texto = tr("app.waReserva", { titulo: s.title, personas: tr("app.nPersonas", { count: s.personas }), fechas });
   return `https://wa.me/${s.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(texto)}`;
 };
 
 const ReservaExitosa = () => {
+  useTranslation(); // vuelve a renderizar al cambiar el idioma
   const resumen = useLocation().state?.resumen;
   const conWhatsapp = (resumen?.servicios || []).filter((s) => s.whatsapp);
 
@@ -27,19 +30,18 @@ const ReservaExitosa = () => {
         </div>
 
         <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4">
-          ¡Recibimos tu reserva!
+          {tr("app.recibimosTuReserva")}
         </h1>
         <p className="text-gray-400 text-lg max-w-xl mb-3">
-          Gracias por elegir <span className="text-primary-400 font-semibold">Baires Essence</span>.
-          Tu reserva quedó pendiente de confirmación.
+          {tr("app.graciasPorElegir")} <span className="text-primary-400 font-semibold">Baires Essence</span>{tr("app.tuReservaQuedoPendienteDeConfirmacion")}
         </p>
         <p className="text-gray-500 text-sm mb-10">
-          Entrá a Mis Reservas, completá las fechas y los pasajeros y confirmá tu parte para que el guía la apruebe.
+          {tr("app.entraAMisReservasCompletaLas")}
         </p>
 
         {conWhatsapp.length > 0 && (
           <div className="mb-10 flex flex-col items-center gap-3">
-            <p className="text-gray-400 text-sm">¿Querés coordinar ahora? Escribile al guía:</p>
+            <p className="text-gray-400 text-sm">{tr("app.queresCoordinarAhoraEscribileAlGuia")}</p>
             {conWhatsapp.map((s) => (
               <a key={s.id} href={linkWhatsapp(s, resumen)} target="_blank" rel="noopener noreferrer"
                 className="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3 rounded-xl transition-colors text-sm">
@@ -55,19 +57,19 @@ const ReservaExitosa = () => {
             to="/mis-reservas"
             className="bg-primary-600 hover:bg-primary-700 text-white font-bold px-8 py-4 rounded-xl transition-colors shadow-lg text-base"
           >
-            Ver mis reservas
+            {tr("app.verMisReservas")}
           </Link>
           <Link
             to="/servicios"
             className="bg-white/10 hover:bg-white/20 text-white font-semibold px-8 py-4 rounded-xl transition-colors border border-white/20 text-base"
           >
-            Agregar más experiencias
+            {tr("app.agregarMasExperiencias")}
           </Link>
           <Link
             to="/"
             className="text-gray-500 hover:text-gray-300 font-medium px-8 py-4 rounded-xl transition-colors text-base"
           >
-            Volver al inicio
+            {tr("app.volverAlInicio")}
           </Link>
         </div>
       </main>

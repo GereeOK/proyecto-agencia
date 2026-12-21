@@ -19,25 +19,28 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { formatRango } from "../utils/fechas";
 import ModalQueja from "../components/ModalQueja";
+import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
+import { tr, trDato } from "../utils/tr";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
 
 const formatARS = (n) => Number(n || 0).toLocaleString("es-AR");
 
 const ESTADO_CFG = {
-  pendiente:          { cls: "bg-yellow-100 text-yellow-800 border-yellow-200", icon: HourglassIcon, bar: "bg-yellow-400", label: "Pendiente" },
-  confirmada_usuario: { cls: "bg-blue-100 text-blue-700 border-blue-200",       icon: ClockIcon, bar: "bg-blue-400",   label: "Esperando seller" },
-  confirmada:         { cls: "bg-green-100 text-green-700 border-green-200",    icon: CircleCheckIcon, bar: "bg-green-400",  label: "Confirmada" },
-  cancelada:          { cls: "bg-red-100 text-red-700 border-red-200",          icon: CircleXIcon, bar: "bg-red-400",    label: "Cancelada" },
-  pagada:             { cls: "bg-purple-100 text-purple-700 border-purple-200", icon: CreditCardIcon, bar: "bg-purple-400", label: "Pagada" },
-  finalizada:         { cls: "bg-gray-100 text-gray-600 border-gray-200",       icon: FlagIcon, bar: "bg-gray-400",   label: "Finalizada" },
+  pendiente:          { cls: "bg-yellow-100 text-yellow-800 border-yellow-200", icon: HourglassIcon, bar: "bg-yellow-400", label: "app.pendiente" },
+  confirmada_usuario: { cls: "bg-blue-100 text-blue-700 border-blue-200",       icon: ClockIcon, bar: "bg-blue-400",   label: "app.esperandoSeller" },
+  confirmada:         { cls: "bg-green-100 text-green-700 border-green-200",    icon: CircleCheckIcon, bar: "bg-green-400",  label: "app.confirmada" },
+  cancelada:          { cls: "bg-red-100 text-red-700 border-red-200",          icon: CircleXIcon, bar: "bg-red-400",    label: "app.cancelada" },
+  pagada:             { cls: "bg-purple-100 text-purple-700 border-purple-200", icon: CreditCardIcon, bar: "bg-purple-400", label: "app.pagada" },
+  finalizada:         { cls: "bg-gray-100 text-gray-600 border-gray-200",       icon: FlagIcon, bar: "bg-gray-400",   label: "app.finalizada" },
 };
 
 const EstadoBadge = ({ estado }) => {
   const cfg = ESTADO_CFG[estado] || { cls: "bg-gray-100 text-gray-600 border-gray-200", icon: null, label: estado || "pendiente" };
   return (
     <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${cfg.cls}`}>
-      {cfg.icon && <cfg.icon className="w-3.5 h-3.5" />}{cfg.label}
+      {cfg.icon && <cfg.icon className="w-3.5 h-3.5" />}{ESTADO_CFG[estado] ? tr(cfg.label) : cfg.label}
     </span>
   );
 };
@@ -63,8 +66,8 @@ const CalendarioEventos = ({ servicios, checkin, checkout }) => {
     const d = new Date(f + "T12:00:00");
     return {
       dia:  d.getDate(),
-      mes:  d.toLocaleString("es", { month: "short" }).toUpperCase(),
-      dow:  d.toLocaleString("es", { weekday: "short" }),
+      mes:  d.toLocaleString(i18n.language, { month: "short" }).toUpperCase(),
+      dow:  d.toLocaleString(i18n.language, { weekday: "short" }),
     };
   };
 
@@ -72,8 +75,8 @@ const CalendarioEventos = ({ servicios, checkin, checkout }) => {
     return (
       <div className="text-center py-12">
         <CalendarIcon className="w-9 h-9 mx-auto mb-3 text-gray-300" />
-        <p className="text-sm font-medium text-gray-600">Sin fechas asignadas</p>
-        <p className="text-xs text-gray-400 mt-1">Asigná una fecha a cada actividad en la pestaña Detalle.</p>
+        <p className="text-sm font-medium text-gray-600">{tr("app.sinFechasAsignadas")}</p>
+        <p className="text-xs text-gray-400 mt-1">{tr("app.asignaUnaFechaACadaActividad")}</p>
       </div>
     );
   }
@@ -81,7 +84,7 @@ const CalendarioEventos = ({ servicios, checkin, checkout }) => {
   return (
     <div className="space-y-2">
       <p className="text-xs text-gray-400 uppercase tracking-wider font-semibold mb-4">
-        {eventos.length} actividad/es programada/s
+        {tr("app.nActividades", { count: eventos.length })}
       </p>
       {eventos.map((s, i) => {
         const { dia, mes, dow } = fmtFecha(s.fecha);
@@ -130,12 +133,12 @@ const TabConsultas = ({ reservaId, user }) => {
       await sendMensaje(reservaId, {
         texto: texto.trim(),
         autorId: user.uid,
-        autorNombre: user.displayName || user.email?.split("@")[0] || "Tú",
+        autorNombre: user.displayName || user.email?.split("@")[0] || tr("app.tu"),
         autorRol: "usuario",
       });
       setTexto("");
     } catch {
-      toast.error("No se pudo enviar el mensaje");
+      toast.error(tr("app.noSePudoEnviarElMensaje"));
     } finally {
       setEnviando(false);
     }
@@ -146,8 +149,8 @@ const TabConsultas = ({ reservaId, user }) => {
       {mensajes.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center text-center py-10">
           <MessageCircleIcon className="w-9 h-9 mx-auto mb-3 text-gray-300" />
-          <p className="text-sm font-medium text-gray-600">Sin mensajes todavía</p>
-          <p className="text-xs text-gray-400 mt-1">Hacé preguntas al seller sobre tus actividades.</p>
+          <p className="text-sm font-medium text-gray-600">{tr("app.sinMensajesTodavia")}</p>
+          <p className="text-xs text-gray-400 mt-1">{tr("app.hacePreguntasAlSellerSobreTus")}</p>
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto space-y-3 pb-3 pr-1" style={{ maxHeight: 280 }}>
@@ -167,7 +170,7 @@ const TabConsultas = ({ reservaId, user }) => {
                   <p className="leading-snug">{m.texto}</p>
                   {fecha && (
                     <p className={`text-xs mt-1 ${esPropio ? "text-primary-200" : "text-gray-400"}`}>
-                      {fecha.toLocaleString("es", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}
+                      {fecha.toLocaleString(i18n.language, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}
                     </p>
                   )}
                 </div>
@@ -182,7 +185,7 @@ const TabConsultas = ({ reservaId, user }) => {
         <input
           value={texto}
           onChange={e => setTexto(e.target.value)}
-          placeholder="Escribí tu consulta..."
+          placeholder={tr("app.escribiTuConsulta")}
           className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
         />
         <button
@@ -190,7 +193,7 @@ const TabConsultas = ({ reservaId, user }) => {
           disabled={enviando || !texto.trim()}
           className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-xl text-sm font-semibold disabled:opacity-40 transition-colors"
         >
-          {enviando ? "..." : "Enviar"}
+          {enviando ? "..." : tr("app.enviar")}
         </button>
       </form>
     </div>
@@ -222,21 +225,21 @@ const TabPasajeros = ({ pasajeros, onChange, bloqueado, userId }) => {
 
   const cargarDesdeFamiliar = (miembro) => {
     const yaEsta = pasajeros.some(p => p.dni && p.dni === miembro.dni);
-    if (yaEsta) { toast.info(`${miembro.nombre} ya está en la lista`); return; }
+    if (yaEsta) { toast.info(tr("app.yaEnLista", { nombre: miembro.nombre })); return; }
     onChange([...pasajeros, { nombre: miembro.nombre, dni: miembro.dni || "", fechaNacimiento: miembro.fechaNacimiento || "" }]);
-    toast.success("Pasajero agregado", { description: miembro.nombre });
+    toast.success(tr("app.pasajeroAgregado"), { description: miembro.nombre });
     setMostrarGrupo(false);
   };
 
   const guardarEnFamiliar = async (pasajero) => {
     if (!userId || !pasajero.nombre) return;
     const yaEsta = grupoFamiliar.some(m => m.dni && m.dni === pasajero.dni);
-    if (yaEsta) { toast.info(`${pasajero.nombre} ya está en el grupo familiar`); return; }
+    if (yaEsta) { toast.info(tr("app.yaEnGrupo", { nombre: pasajero.nombre })); return; }
     const nuevo = { ...pasajero, id: `${Date.now()}`, relacion: "" };
     const nuevos = [...grupoFamiliar, nuevo];
     await saveGrupoFamiliar(userId, nuevos);
     setGrupoFamiliar(nuevos);
-    toast.success("Guardado en grupo familiar", { description: pasajero.nombre });
+    toast.success(tr("app.guardadoEnGrupoFamiliar"), { description: pasajero.nombre });
   };
 
   const disponiblesEnFamiliar = grupoFamiliar.filter(
@@ -255,12 +258,12 @@ const TabPasajeros = ({ pasajeros, onChange, bloqueado, userId }) => {
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0" />
             </svg>
-            Cargar del grupo familiar
+            {tr("app.cargarDelGrupoFamiliar")}
           </button>
           {mostrarGrupo && (
             <div className="mt-2 bg-primary-50 rounded-xl p-3 space-y-1.5">
               {disponiblesEnFamiliar.length === 0 ? (
-                <p className="text-xs text-gray-400">Todos los integrantes ya están en la lista.</p>
+                <p className="text-xs text-gray-400">{tr("app.todosLosIntegrantesYaEstanEn")}</p>
               ) : (
                 disponiblesEnFamiliar.map(m => (
                   <button
@@ -269,7 +272,7 @@ const TabPasajeros = ({ pasajeros, onChange, bloqueado, userId }) => {
                     className="w-full flex items-center justify-between bg-white rounded-lg px-3 py-2 text-sm hover:bg-primary-100 transition-colors"
                   >
                     <span className="font-medium text-gray-800">{m.nombre}</span>
-                    <span className="text-xs text-gray-400">{m.relacion || (m.dni ? `DNI ${m.dni}` : "")}</span>
+                    <span className="text-xs text-gray-400">{trDato(m.relacion) || (m.dni ? `DNI ${m.dni}` : "")}</span>
                   </button>
                 ))
               )}
@@ -284,14 +287,14 @@ const TabPasajeros = ({ pasajeros, onChange, bloqueado, userId }) => {
           <div key={i} className={`rounded-xl border p-3 ${i === 0 ? "border-primary-200 bg-primary-50/40" : "border-gray-200 bg-gray-50"}`}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-gray-500">Pasajero {i + 1}</span>
-                {i === 0 && <span className="text-xs bg-primary-100 text-primary-700 px-2 py-0.5 rounded-full">Titular</span>}
+                <span className="text-xs font-bold text-gray-500">{tr("app.pasajero")} {i + 1}</span>
+                {i === 0 && <span className="text-xs bg-primary-100 text-primary-700 px-2 py-0.5 rounded-full">{tr("app.titular")}</span>}
               </div>
               <div className="flex gap-1">
                 {!bloqueado && p.nombre && (
                   <button
                     onClick={() => guardarEnFamiliar(p)}
-                    title="Guardar en grupo familiar"
+                    title={tr("app.guardarEnGrupoFamiliar")}
                     className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-primary-100 text-gray-400 hover:text-primary-600 transition-colors"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -313,7 +316,7 @@ const TabPasajeros = ({ pasajeros, onChange, bloqueado, userId }) => {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs text-gray-400 mb-0.5">Nombre y apellido *</label>
+                <label className="block text-xs text-gray-400 mb-0.5">{tr("app.nombreYApellido")}</label>
                 <input
                   value={p.nombre || ""}
                   onChange={e => setPasajero(i, "nombre", e.target.value)}
@@ -323,7 +326,7 @@ const TabPasajeros = ({ pasajeros, onChange, bloqueado, userId }) => {
                 />
               </div>
               <div>
-                <label className="block text-xs text-gray-400 mb-0.5">DNI / Pasaporte *</label>
+                <label className="block text-xs text-gray-400 mb-0.5">{tr("app.dniPasaporte")}</label>
                 <input
                   value={p.dni || ""}
                   onChange={e => setPasajero(i, "dni", e.target.value)}
@@ -333,7 +336,7 @@ const TabPasajeros = ({ pasajeros, onChange, bloqueado, userId }) => {
                 />
               </div>
               <div className="col-span-2">
-                <label className="block text-xs text-gray-400 mb-0.5">Fecha de nacimiento</label>
+                <label className="block text-xs text-gray-400 mb-0.5">{tr("app.fechaDeNacimiento")}</label>
                 <input
                   type="date"
                   value={p.fechaNacimiento || ""}
@@ -352,7 +355,7 @@ const TabPasajeros = ({ pasajeros, onChange, bloqueado, userId }) => {
           onClick={agregarPasajero}
           className="w-full border-2 border-dashed border-gray-200 hover:border-primary-300 text-gray-400 hover:text-primary-500 rounded-xl py-2.5 text-sm font-medium transition-colors"
         >
-          + Agregar pasajero
+          {tr("app.agregarPasajero")}
         </button>
       )}
     </div>
@@ -396,10 +399,10 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
     try {
       const motivo = "Cancelada por el usuario";
       await cancelarReserva(inicial.id, motivo);
-      toast.success("Reserva cancelada");
+      toast.success(tr("app.reservaCancelada"));
       onUpdate?.({ ...inicial, estado: "cancelada", motivoCancelacion: motivo });
     } catch {
-      toast.error("No se pudo cancelar la reserva");
+      toast.error(tr("app.noSePudoCancelarLaReserva"));
       setCancelando(false);
     }
   };
@@ -414,9 +417,9 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
       await guardarDatosReserva(inicial.id, datos);
       const actualizada = { ...inicial, servicios, pasajeros, total: datos.total };
       onUpdate?.(actualizada);
-      toast.success("Cambios guardados");
+      toast.success(tr("app.cambiosGuardados"));
     } catch {
-      toast.error("No se pudieron guardar los cambios");
+      toast.error(tr("app.noSePudieronGuardarLosCambios"));
     } finally {
       setGuardando(false);
     }
@@ -425,12 +428,12 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
   const handleConfirmar = async () => {
     const sinFecha = servicios.filter(s => !s.fecha);
     if (sinFecha.length > 0) {
-      toast.error(`Falta fecha en: ${sinFecha.map(s => s.title).join(", ")}`);
+      toast.error(tr("app.faltaFecha", { titulos: sinFecha.map(s => s.title).join(", ") }));
       setTab("detalle");
       return;
     }
     if (!pasajeros[0]?.nombre || !pasajeros[0]?.dni) {
-      toast.error("Completá nombre y DNI del titular");
+      toast.error(tr("app.completaNombreYDniDelTitular"));
       setTab("pasajeros");
       return;
     }
@@ -441,20 +444,20 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
       await confirmarReservaPorUsuario(inicial.id);
       const actualizada = { ...inicial, servicios, pasajeros, total: datos.total, estado: "confirmada_usuario", confirmadoPorUsuario: true };
       onUpdate?.(actualizada);
-      toast.success("Reserva confirmada. El seller verificará y habilitará el pago.");
+      toast.success(tr("app.reservaConfirmadaElSellerVerificaraY"));
       setTimeout(onClose, 2000);
     } catch {
-      toast.error("Error al confirmar la reserva");
+      toast.error(tr("app.errorAlConfirmarLaReserva"));
     } finally {
       setConfirmando(false);
     }
   };
 
   const TABS = [
-    { id: "detalle",    label: "Detalle" },
-    { id: "pasajeros",  label: "Pasajeros" },
-    { id: "consultas",  label: "Consultas" },
-    { id: "calendario", label: "Calendario" },
+    { id: "detalle",    label: tr("app.detalle") },
+    { id: "pasajeros",  label: tr("app.pasajeros") },
+    { id: "consultas",  label: tr("app.consultas") },
+    { id: "calendario", label: tr("app.calendario") },
   ];
 
   return (
@@ -467,7 +470,7 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
         {/* Header */}
         <div className="bg-gray-900 text-white px-6 py-4 rounded-t-2xl flex items-center justify-between flex-shrink-0">
           <div>
-            <h2 className="text-base font-bold">Detalle de Reserva</h2>
+            <h2 className="text-base font-bold">{tr("app.detalleDeReserva")}</h2>
             <p className="text-xs text-gray-400 mt-0.5">{formatRango(inicial.checkin, inicial.checkout)}</p>
           </div>
           <div className="flex items-center gap-3">
@@ -545,7 +548,7 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
                   {/* Fecha + horario */}
                   <div className="px-4 py-3 grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-gray-500 mb-1">Fecha de la actividad *</label>
+                      <label className="block text-xs font-semibold text-gray-500 mb-1">{tr("app.fechaDeLaActividad")}</label>
                       <input
                         type="date"
                         value={s.fecha || ""}
@@ -555,7 +558,7 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-gray-500 mb-1">Horario preferido</label>
+                      <label className="block text-xs font-semibold text-gray-500 mb-1">{tr("app.horarioPreferido")}</label>
                       <input
                         type="time"
                         value={s.horario || ""}
@@ -596,7 +599,7 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
                   {/* Mapa */}
                   {s.lat && s.lng && (
                     <div className="px-4 pb-4">
-                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Punto de encuentro</p>
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{tr("servicios.puntoEncuentro")}</p>
                       <div style={{ isolation: "isolate" }}>
                         <Suspense fallback={<div className="w-full h-36 bg-gray-100 rounded-xl animate-pulse" />}>
                           <MapaServicio lat={s.lat} lng={s.lng} titulo={s.title} height="144px" />
@@ -609,21 +612,21 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
 
               {inicial.comentario && (
                 <div className="bg-gray-50 border border-gray-100 rounded-xl p-4">
-                  <p className="text-xs font-semibold text-gray-500 mb-1">Tu comentario</p>
+                  <p className="text-xs font-semibold text-gray-500 mb-1">{tr("app.tuComentario")}</p>
                   <p className="text-sm text-gray-700 whitespace-pre-line">{inicial.comentario}</p>
                 </div>
               )}
 
               {inicial.estado === "cancelada" && inicial.motivoCancelacion && (
                 <div className="bg-red-50 border border-red-100 rounded-xl p-4">
-                  <p className="text-xs font-semibold text-red-600 mb-1">Motivo de cancelación</p>
+                  <p className="text-xs font-semibold text-red-600 mb-1">{tr("app.motivoDeCancelacion")}</p>
                   <p className="text-sm text-red-700">{inicial.motivoCancelacion}</p>
                 </div>
               )}
 
               {inicial.estado === "confirmada_usuario" && (
                 <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-blue-700">
-                  Confirmaste tu parte. Estamos esperando que el seller confirme para habilitar el pago.
+                  {tr("app.confirmasteTuParteEstamosEsperandoQue")}
                 </div>
               )}
             </div>
@@ -657,15 +660,15 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
         {/* Footer */}
         {!bloqueado && pideCancelar && (
           <div className="px-6 pt-4 bg-gray-50 border-t border-gray-100 flex-shrink-0">
-            <p className="text-sm text-gray-700 mb-3">¿Cancelar esta reserva? No se puede deshacer.</p>
+            <p className="text-sm text-gray-700 mb-3">{tr("app.cancelarEstaReservaNoSePuede")}</p>
             <div className="flex gap-3">
               <button onClick={() => setPideCancelar(false)}
                 className="flex-1 py-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 font-semibold text-sm">
-                No, volver
+                {tr("app.noVolver")}
               </button>
               <button onClick={handleCancelar} disabled={cancelando}
                 className="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm disabled:opacity-50">
-                {cancelando ? "Cancelando..." : "Sí, cancelar"}
+                {cancelando ? tr("app.cancelando") : tr("app.siCancelar")}
               </button>
             </div>
           </div>
@@ -675,7 +678,7 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
             {!pideCancelar && (
               <button onClick={() => setPideCancelar(true)}
                 className="w-full text-red-600 hover:text-red-700 text-sm font-semibold order-last">
-                Cancelar reserva
+                {tr("app.cancelarReserva")}
               </button>
             )}
             <button
@@ -683,14 +686,14 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
               disabled={guardando}
               className="flex-1 py-2.5 rounded-xl bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 font-semibold text-sm transition-colors disabled:opacity-50"
             >
-              {guardando ? "Guardando..." : "Guardar cambios"}
+              {guardando ? tr("app.guardando") : tr("app.guardarCambios")}
             </button>
             <button
               onClick={handleConfirmar}
               disabled={confirmando}
               className="flex-1 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm transition-colors disabled:opacity-50"
             >
-              {confirmando ? "Confirmando..." : "Confirmar mi parte"}
+              {confirmando ? tr("app.confirmando") : tr("app.confirmarMiParte")}
             </button>
           </div>
         )}
@@ -708,7 +711,7 @@ const StarPicker = ({ value, onChange }) => (
         type="button"
         onClick={() => onChange(n)}
         className={`transition-colors ${n <= value ? "text-yellow-400" : "text-gray-200 hover:text-yellow-300"}`}
-        aria-label={`${n} estrellas`}
+        aria-label={tr("app.nEstrellas", { count: n })}
       >
         <StarIcon className="w-6 h-6" fill="currentColor" />
       </button>
@@ -731,19 +734,19 @@ const ModalResena = ({ reserva, user, onClose }) => {
       key:    `exp-${s.id || s.title}`,
       tipo:   "experiencia",
       refId:  s.id || s.title,
-      nombre: s.title || "Experiencia",
+      nombre: s.title || tr("app.experiencia"),
     })),
     ...(companyId ? [{
       key:    `emp-${companyId}`,
       tipo:   "empresa",
       refId:  companyId,
-      nombre: "Empresa organizadora",
+      nombre: tr("app.empresaOrganizadora"),
     }] : []),
     {
       key:    "plataforma",
       tipo:   "plataforma",
       refId:  "baires-essence",
-      nombre: "Baires Essence (plataforma)",
+      nombre: tr("app.bairesEssencePlataforma"),
     },
   ];
 
@@ -762,7 +765,7 @@ const ModalResena = ({ reserva, user, onClose }) => {
       (sec) => !yaReseno(sec) && (ratings[sec.key]?.estrellas || 0) > 0
     );
     if (pendientes.length === 0) {
-      toast.error("Asigná al menos una estrella en alguna sección");
+      toast.error(tr("app.asignaAlMenosUnaEstrellaEn"));
       return;
     }
     setEnviando(true);
@@ -783,11 +786,11 @@ const ModalResena = ({ reserva, user, onClose }) => {
         )
       );
       setEnviado(true);
-      toast.success("¡Gracias por tu reseña!");
+      toast.success(tr("app.graciasPorTuResena"));
       setTimeout(onClose, 1800);
     } catch (err) {
       console.error("Error guardando reseña:", err);
-      toast.error("No se pudieron guardar las reseñas");
+      toast.error(tr("app.noSePudieronGuardarLasResenas"));
     } finally {
       setEnviando(false);
     }
@@ -802,10 +805,9 @@ const ModalResena = ({ reserva, user, onClose }) => {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Calificá tu experiencia</h2>
+            <h2 className="text-lg font-bold text-gray-900">{tr("app.calificaTuExperiencia")}</h2>
             <p className="text-sm text-gray-400">
-              Reserva del {reserva.checkin}
-              {reserva.checkout && reserva.checkout !== reserva.checkin ? ` al ${reserva.checkout}` : ""}
+              {tr("app.reservaDe", { fechas: formatRango(reserva.checkin, reserva.checkout) })}
             </p>
           </div>
           <button type="button" onClick={onClose}
@@ -821,8 +823,8 @@ const ModalResena = ({ reserva, user, onClose }) => {
           {enviado ? (
             <div className="text-center py-10">
               <SparklesIcon className="w-12 h-12 mx-auto mb-3 text-yellow-400" />
-              <p className="font-bold text-gray-900 text-lg">¡Gracias por tu opinión!</p>
-              <p className="text-gray-400 text-sm mt-1">Tu reseña ayuda a otros viajeros</p>
+              <p className="font-bold text-gray-900 text-lg">{tr("app.graciasPorTuOpinion")}</p>
+              <p className="text-gray-400 text-sm mt-1">{tr("app.tuResenaAyudaAOtrosViajeros")}</p>
             </div>
           ) : (
             secciones.map((sec) => {
@@ -844,7 +846,7 @@ const ModalResena = ({ reserva, user, onClose }) => {
                       {existing.texto && (
                         <p className="text-xs text-gray-500 italic">"{existing.texto}"</p>
                       )}
-                      <p className="text-xs text-green-600 font-medium">Ya calificaste esto</p>
+                      <p className="text-xs text-green-600 font-medium">{tr("app.yaCalificasteEsto")}</p>
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -856,7 +858,7 @@ const ModalResena = ({ reserva, user, onClose }) => {
                         <textarea
                           rows={2}
                           maxLength={140}
-                          placeholder="Contá tu experiencia (opcional)..."
+                          placeholder={tr("app.contaTuExperienciaOpcional")}
                           value={r.texto || ""}
                           onChange={(e) => setRating(sec.key, "texto", e.target.value)}
                           className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary-400 transition-colors resize-none"
@@ -882,7 +884,7 @@ const ModalResena = ({ reserva, user, onClose }) => {
               disabled={enviando}
               className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-xl text-sm disabled:opacity-50 transition-colors"
             >
-              {enviando ? "Enviando..." : "Enviar reseñas"}
+              {enviando ? tr("app.enviando") : tr("app.enviarResenas")}
             </button>
           </div>
         )}
@@ -893,6 +895,7 @@ const ModalResena = ({ reserva, user, onClose }) => {
 
 // ─── PÁGINA PRINCIPAL ─────────────────────────────────────────────────────────
 const MisReservas = () => {
+  useTranslation(); // vuelve a renderizar al cambiar el idioma
   const { user } = useAuth();
   const { reservas, loading, error, handleUpdate, handleDelete } = useMisReservas();
   const [reservaAbierta, setReservaAbierta] = useState(null);
@@ -906,11 +909,11 @@ const MisReservas = () => {
       <Navbar />
 
       <div className="bg-gray-900 text-white py-10 px-4 text-center">
-        <h1 className="text-3xl font-bold mb-1">Mis Reservas</h1>
-        <p className="text-gray-400 text-sm mt-1">Revisá el estado, cargá pasajeros y coordiná tus actividades</p>
+        <h1 className="text-3xl font-bold mb-1">{tr("app.misReservas")}</h1>
+        <p className="text-gray-400 text-sm mt-1">{tr("app.revisaElEstadoCargaPasajerosY")}</p>
         <button type="button" onClick={() => setQuejaAbierta(true)}
           className="mt-3 text-sm text-gray-300 underline hover:text-white">
-          ¿Tuviste un problema? Enviá una queja o reclamo
+          {tr("app.tuvisteUnProblemaEnviaUnaQueja")}
         </button>
       </div>
 
@@ -924,10 +927,10 @@ const MisReservas = () => {
         ) : reservas.length === 0 ? (
           <div className="text-center py-20">
             <LuggageIcon className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-            <p className="text-gray-600 text-lg font-medium mb-2">No hay reservas todavía</p>
-            <p className="text-gray-400 text-sm mb-6">Explorá nuestras experiencias y armá tu viaje</p>
+            <p className="text-gray-600 text-lg font-medium mb-2">{tr("app.noHayReservasTodavia")}</p>
+            <p className="text-gray-400 text-sm mb-6">{tr("app.exploraNuestrasExperienciasYArmaTu")}</p>
             <Link to="/servicios" className="bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-3 rounded-xl transition-colors">
-              Ver experiencias
+              {tr("app.verExperiencias")}
             </Link>
           </div>
         ) : (
@@ -957,7 +960,7 @@ const MisReservas = () => {
                             <img src={s.image} alt="" className="w-6 h-6 rounded object-cover"
                               onError={e => { e.target.style.display = "none"; }} />
                           )}
-                          <span className="text-xs text-gray-700 font-medium">{s.title || "Experiencia"}</span>
+                          <span className="text-xs text-gray-700 font-medium">{s.title || tr("app.experiencia")}</span>
                           <span className="text-xs text-gray-400">× {s.personas || reserva.personas || 1}</span>
                           {s.fecha && <span className="text-xs text-primary-500 font-medium">{s.fecha}</span>}
                         </div>
@@ -965,7 +968,7 @@ const MisReservas = () => {
                     </div>
 
                     {total > 0 && (
-                      <p className="text-sm font-bold text-primary-600 mb-4">Total: ${formatARS(total)}</p>
+                      <p className="text-sm font-bold text-primary-600 mb-4">{tr("app.totalMonto", { monto: formatARS(total) })}</p>
                     )}
 
                     <div className="flex gap-2">
@@ -973,21 +976,21 @@ const MisReservas = () => {
                         onClick={() => setReservaAbierta(reserva)}
                         className="flex-1 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold py-2 rounded-xl transition-colors"
                       >
-                        Ver detalle
+                        {tr("app.verDetalle")}
                       </button>
                       {reserva.estado === "confirmada" && (
                         <button
                           onClick={() => navigate("/pagar", { state: { reserva } })}
                           className="flex-1 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold py-2 rounded-xl transition-colors"
                         >
-                          Pagar
+                          {tr("app.pagar")}
                         </button>
                       )}
                       {reserva.estado === "finalizada" && reserva.puedeResenar && (
                         <button
                           onClick={() => setReservaParaResena(reserva)}
                           className="px-4 py-2 bg-yellow-50 hover:bg-yellow-100 text-yellow-700 rounded-xl text-sm font-semibold transition-colors"
-                          title="Dejar reseña"
+                          title={tr("app.dejarResena")}
                         >
                           <StarIcon className="w-4 h-4" />
                         </button>
@@ -1034,16 +1037,16 @@ const MisReservas = () => {
       {confirmDelete && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center">
-            <p className="text-lg font-bold text-gray-900 mb-2">¿Eliminar esta reserva?</p>
-            <p className="text-gray-500 text-sm mb-6">Esta acción no se puede deshacer.</p>
+            <p className="text-lg font-bold text-gray-900 mb-2">{tr("app.eliminarEstaReserva")}</p>
+            <p className="text-gray-500 text-sm mb-6">{tr("app.estaAccionNoSePuedeDeshacer")}</p>
             <div className="flex gap-3">
               <button onClick={() => setConfirmDelete(null)}
                 className="flex-1 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm">
-                Cancelar
+                {tr("app.cancelar")}
               </button>
               <button onClick={() => { handleDelete(confirmDelete); setConfirmDelete(null); }}
                 className="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm">
-                Eliminar
+                {tr("app.eliminar")}
               </button>
             </div>
           </div>

@@ -17,6 +17,8 @@ import { formatRango } from "../utils/fechas";
 import { getCurrentUser } from "../firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase/config";
+import { useTranslation } from "react-i18next";
+import { tr } from "../utils/tr";
 
 // Error con un mensaje apto para mostrar tal cual al usuario.
 class ErrorMostrable extends Error {}
@@ -84,6 +86,7 @@ const LogoPayPal = () => (
 // COMPONENTE PRINCIPAL
 // ────────────────────────────────────────────────────────────
 const PantallaPago = () => {
+  useTranslation(); // vuelve a renderizar al cambiar el idioma
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -112,10 +115,10 @@ const PantallaPago = () => {
         <Navbar />
         <main className="flex-grow flex items-center justify-center text-center px-4">
           <div>
-            <p className="text-gray-500 text-lg mb-4">No se encontró la reserva.</p>
+            <p className="text-gray-500 text-lg mb-4">{tr("app.noSeEncontroLaReserva")}</p>
             <Link to="/mis-reservas"
               className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-xl font-semibold">
-              Volver a Mis Reservas
+              {tr("app.volverAMisReservas")}
             </Link>
           </div>
         </main>
@@ -132,7 +135,7 @@ const PantallaPago = () => {
     setError(null);
     try {
       const user = getCurrentUser();
-      if (!user) throw new ErrorMostrable("Tu sesión expiró. Volvé a iniciar sesión.");
+      if (!user) throw new ErrorMostrable(tr("app.tuSesionExpiroVolveAIniciar"));
       const token = await user.getIdToken();
 
       // El backend calcula el precio con los datos de Firestore: solo se
@@ -148,18 +151,18 @@ const PantallaPago = () => {
 
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new ErrorMostrable(data.error || "Error del servidor al crear el pago.");
+        throw new ErrorMostrable(data.error || tr("app.errorDelServidorAlCrearEl"));
       }
 
       const url = data.sandbox_init_point || data.init_point;
-      if (!url) throw new ErrorMostrable("No se recibió URL de pago de MercadoPago.");
+      if (!url) throw new ErrorMostrable(tr("app.noSeRecibioUrlDePago"));
       window.location.href = url;
     } catch (err) {
       console.error("Error MP:", err);
       setError(
         err instanceof ErrorMostrable
           ? err.message
-          : "No se pudo iniciar el pago con MercadoPago. Verificá tu conexión e intentá de nuevo."
+          : tr("app.noSePudoIniciarElPago")
       );
       setLoading(false);
     }
@@ -194,7 +197,7 @@ const PantallaPago = () => {
   // };
 
   const handlePagar = () => {
-    if (!metodo) { setError("Seleccioná un método de pago."); return; }
+    if (!metodo) { setError(tr("app.seleccionaUnMetodoDePago")); return; }
     // PayPal deshabilitado temporalmente
     if (metodo === "mp") pagarConMP();
   };
@@ -205,8 +208,8 @@ const PantallaPago = () => {
 
       {/* Hero */}
       <div className="bg-gray-900 text-white py-10 px-4 text-center">
-        <h1 className="text-3xl font-bold mb-1">Completar pago</h1>
-        <p className="text-gray-400 text-sm">Elegí cómo querés pagar tu reserva</p>
+        <h1 className="text-3xl font-bold mb-1">{tr("app.completarPago")}</h1>
+        <p className="text-gray-400 text-sm">{tr("app.elegiComoQueresPagarTuReserva")}</p>
       </div>
 
       <main className="flex-grow container mx-auto px-4 py-8 max-w-2xl">
@@ -214,13 +217,13 @@ const PantallaPago = () => {
 
           {/* ── Columna izquierda: métodos de pago */}
           <div className="md:col-span-3 space-y-4">
-            <h2 className="text-base font-bold text-gray-900 mb-3">Método de pago</h2>
+            <h2 className="text-base font-bold text-gray-900 mb-3">{tr("app.metodoDePago")}</h2>
 
             <MetodoPagoCard
               id="mp"
               logo={<LogoMP />}
               titulo="MercadoPago"
-              descripcion="Tarjetas, cuotas, efectivo, billetera MP"
+              descripcion={tr("app.tarjetasCuotasEfectivoBilleteraMp")}
               seleccionado={metodo === "mp"}
               onSelect={setMetodo}
             />
@@ -239,8 +242,8 @@ const PantallaPago = () => {
             {/* Info según método seleccionado */}
             {metodo === "mp" && (
               <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-blue-800">
-                <p className="font-semibold mb-1">Pagás en pesos argentinos (ARS)</p>
-                <p>Aceptamos todas las tarjetas de crédito y débito, cuotas sin interés, Rapipago, PagoFácil y billetera MercadoPago.</p>
+                <p className="font-semibold mb-1">{tr("app.pagasEnPesosArgentinosArs")}</p>
+                <p>{tr("app.aceptamosTodasLasTarjetasDeCredito")}</p>
               </div>
             )}
             {/* PayPal info — descomentar cuando esté habilitado
@@ -262,11 +265,11 @@ const PantallaPago = () => {
           {/* ── Columna derecha: resumen de la reserva */}
           <div className="md:col-span-2">
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sticky top-4">
-              <h2 className="text-base font-bold text-gray-900 mb-4">Tu reserva</h2>
+              <h2 className="text-base font-bold text-gray-900 mb-4">{tr("app.tuReserva")}</h2>
 
               <div className="space-y-2 mb-4">
                 <div className="flex justify-between text-sm text-gray-500">
-                  <span>Período</span>
+                  <span>{tr("app.periodo")}</span>
                   <span className="font-medium text-gray-700">{formatRango(reserva.checkin, reserva.checkout)}</span>
                 </div>
               </div>
@@ -291,8 +294,8 @@ const PantallaPago = () => {
 
                 <div className="border-t border-gray-100 pt-3 mb-5">
                   <div className="flex justify-between font-bold text-gray-900 text-base">
-                    <span>Total</span>
-                    <span>{total > 0 ? `$${formatARS(total)}` : "A consultar"}</span>
+                    <span>{tr("app.total")}</span>
+                    <span>{total > 0 ? `$${formatARS(total)}` : tr("servicios.aConsultar")}</span>
                   </div>
                 </div>
 
@@ -308,17 +311,17 @@ const PantallaPago = () => {
                 }`}
               >
                 {loading
-                  ? "Redirigiendo al pago..."
+                  ? tr("app.redirigiendoAlPago")
                   : !metodo
-                  ? "Seleccioná un método"
-                  : "Pagar con MercadoPago"}
+                  ? tr("app.seleccionaUnMetodo")
+                  : tr("app.pagarConMercadopago")}
               </button>
 
               <Link
                 to="/mis-reservas"
                 className="block text-center text-sm text-gray-400 hover:text-gray-600 mt-3 transition-colors"
               >
-                Volver a mis reservas
+                {tr("app.volverAMisReservas2")}
               </Link>
             </div>
           </div>

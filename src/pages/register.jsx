@@ -4,8 +4,11 @@ import { Link } from "react-router-dom";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
 import { useRegister } from "../hooks/useRegister";
+import { useTranslation } from "react-i18next";
+import { tr } from "../utils/tr";
 
 const Register = () => {
+  useTranslation(); // vuelve a renderizar al cambiar el idioma
   const {
     fullname, setFullname,
     email,    setEmail,
@@ -32,15 +35,15 @@ const Register = () => {
           {/* Card header */}
           <div className="bg-primary-600 px-8 py-7 text-center text-white">
             <PlaneIcon className="w-10 h-10 mx-auto mb-2 text-white" />
-            <h1 className="text-2xl font-bold">Crear una cuenta</h1>
-            <p className="text-primary-200 text-sm mt-1">Descubrí experiencias únicas en Buenos Aires</p>
+            <h1 className="text-2xl font-bold">{tr("app.crearUnaCuenta")}</h1>
+            <p className="text-primary-200 text-sm mt-1">{tr("app.descubriExperienciasUnicasEnBuenosAires")}</p>
           </div>
 
           <div className="px-8 py-7 space-y-4">
 
             {/* Role toggle */}
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-2">Tipo de cuenta</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-2">{tr("app.tipoDeCuenta")}</label>
               <div className="flex rounded-xl border-2 border-gray-200 overflow-hidden">
                 <button
                   type="button"
@@ -51,7 +54,7 @@ const Register = () => {
                       : "text-gray-500 hover:bg-gray-50"
                   }`}
                 >
-                  Turista
+                  {tr("app.turista")}
                 </button>
                 <button
                   type="button"
@@ -62,14 +65,14 @@ const Register = () => {
                       : "text-gray-500 hover:bg-gray-50"
                   }`}
                 >
-                  Empresa / Agencia
+                  {tr("app.empresaAgencia")}
                 </button>
               </div>
             </div>
 
             {/* Common fields */}
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Nombre completo</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">{tr("app.nombreCompleto")}</label>
               <input
                 type="text"
                 value={fullname}
@@ -91,12 +94,12 @@ const Register = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Contraseña</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">{tr("app.contrasena")}</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Mínimo 6 caracteres"
+                placeholder={tr("app.minimo6Caracteres")}
                 className={inputCls}
                 required
               />
@@ -106,24 +109,24 @@ const Register = () => {
             {isSeller && (
               <div className="bg-primary-50 border border-primary-100 rounded-xl p-4 space-y-3">
                 <p className="text-xs font-bold text-primary-700 uppercase tracking-wide">
-                  Datos de la empresa
+                  {tr("app.datosDeLaEmpresa")}
                 </p>
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1">
-                    Nombre de la agencia / empresa
+                    {tr("app.nombreDeLaAgenciaEmpresa")}
                   </label>
                   <input
                     type="text"
                     value={agencia}
                     onChange={(e) => setAgencia(e.target.value)}
-                    placeholder="Ej: BA Tours"
+                    placeholder={tr("app.ejBaTours")}
                     className={inputCls}
                     required={isSeller}
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1">
-                    Logo (URL, opcional)
+                    {tr("app.logoUrlOpcional")}
                   </label>
                   <input
                     type="text"
@@ -153,13 +156,13 @@ const Register = () => {
               disabled={loading}
               className="w-full py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm disabled:opacity-50 transition-colors"
             >
-              {loading ? "Creando cuenta..." : "Crear cuenta"}
+              {loading ? tr("app.creandoCuenta") : tr("app.crearCuenta")}
             </button>
 
             <p className="text-center text-sm text-gray-500">
-              ¿Ya tenés cuenta?{" "}
+              {tr("app.yaTenesCuenta")}{" "}
               <Link to="/login" className="text-primary-600 hover:text-primary-700 font-semibold">
-                Iniciá sesión
+                {tr("app.iniciaSesion")}
               </Link>
             </p>
           </div>

@@ -10,6 +10,7 @@ import {
   doc,
 } from "firebase/firestore";
 import { app } from "../firebase/config";
+import { tr } from "../utils/tr";
 
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -29,13 +30,13 @@ export const useRegister = () => {
 
   // MEJORA: Validación en cliente antes de llamar a Firebase
   const validar = ({ isSeller, agencia }) => {
-    if (!fullname.trim()) return "El nombre completo es obligatorio.";
-    if (!email.trim()) return "El email es obligatorio.";
-    if (!/\S+@\S+\.\S+/.test(email)) return "El email no tiene un formato válido.";
+    if (!fullname.trim()) return tr("app.elNombreCompletoEsObligatorio");
+    if (!email.trim()) return tr("app.elEmailEsObligatorio");
+    if (!/\S+@\S+\.\S+/.test(email)) return tr("app.elEmailNoTieneUnFormato");
     if (password.length < 6)
-      return "La contraseña debe tener al menos 6 caracteres.";
+      return tr("app.laContrasenaDebeTenerAlMenos");
     if (isSeller && !agencia?.trim())
-      return "El nombre de la agencia es obligatorio para sellers.";
+      return tr("app.elNombreDeLaAgenciaEs");
     return null;
   };
 
@@ -80,7 +81,7 @@ export const useRegister = () => {
         return;
       }
 
-      setSuccess("Usuario registrado exitosamente. Ya podés iniciar sesión.");
+      setSuccess(tr("app.usuarioRegistradoExitosamenteYaPodesIniciar"));
       setFullname("");
       setEmail("");
       setPassword("");
@@ -89,16 +90,16 @@ export const useRegister = () => {
       // en lugar de un mensaje genérico para todos los errores.
       switch (err.code) {
         case "auth/email-already-in-use":
-          setError("Ya existe una cuenta con ese email.");
+          setError(tr("app.yaExisteUnaCuentaConEse"));
           break;
         case "auth/invalid-email":
-          setError("El email ingresado no es válido.");
+          setError(tr("app.elEmailIngresadoNoEsValido"));
           break;
         case "auth/weak-password":
-          setError("La contraseña es demasiado débil. Usá al menos 6 caracteres.");
+          setError(tr("app.laContrasenaEsDemasiadoDebilUsa"));
           break;
         default:
-          setError("No se pudo registrar. Intentá más tarde.");
+          setError(tr("app.noSePudoRegistrarIntentaMas"));
       }
       console.error(err);
     } finally {

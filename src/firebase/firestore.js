@@ -177,7 +177,8 @@ export const saveReservaTransaccional = async (reserva) => {
       const cupoActual = servicio.cupoActual ?? servicio.cupoMaximo;
       const personasPedidas = Number(items[i].personas) || 1;
       if (cupoActual < personasPedidas) {
-        throw new Error(`No hay suficiente cupo disponible para "${items[i].title || "la experiencia"}".`);
+        // "sinCupo" lleva el título para que la pantalla arme el mensaje en su idioma
+        throw Object.assign(new Error("Sin cupo suficiente"), { sinCupo: items[i].title || "—" });
       }
     });
 

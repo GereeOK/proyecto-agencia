@@ -114,6 +114,10 @@ npm install
 npm run dev
 ```
 
+### Tests
+
+`npm test` prueba que el cobro salga de los precios de `servicios` y no de lo que manda el navegador.
+
 ### Tests de reglas de Firestore
 
 `npm run test:rules` corre `tests/firestore.rules.test.mjs` contra el emulador de Firestore (necesita Java y `firebase-tools`). Cubre, entre otras cosas, que nadie pueda subirse el rol, que el turista no pueda marcar su reserva como pagada y que el seller no pueda escribir los datos del pago. Correrlo antes de cualquier cambio a `firestore.rules`.
@@ -188,7 +192,7 @@ pendiente → confirmada_usuario → confirmada → pagada → finalizada
 
 ## Internacionalización
 
-La UI está disponible en 5 idiomas (ES / EN / FR / PT / IT).
+Las pantallas públicas y del turista están en 5 idiomas (ES / EN / FR / PT / IT); los paneles de seller y admin, solo en español. El idioma elegido se guarda en `users/{uid}.idioma`. Fuera de los componentes se traduce con `tr()` (`src/utils/tr.js`).
 
 El contenido dinámico (título, descripción e incluye de cada experiencia) **se traduce automáticamente al guardar** desde el panel seller, usando la API gratuita de MyMemory. La interfaz usa `getLang(servicio, campo, idioma)` con fallback al español.
 

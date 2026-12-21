@@ -8,8 +8,11 @@ import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
+import { useTranslation } from "react-i18next";
+import { tr } from "../utils/tr";
 
 const PagoExitoso = () => {
+  useTranslation(); // vuelve a renderizar al cambiar el idioma
   const [searchParams] = useSearchParams();
   const reservaId = searchParams.get("external_reference") || searchParams.get("token");
 
@@ -27,18 +30,18 @@ const PagoExitoso = () => {
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <h1 className="text-4xl font-bold text-white mb-4">¡Pago confirmado!</h1>
+        <h1 className="text-4xl font-bold text-white mb-4">{tr("app.pagoConfirmado")}</h1>
         <p className="text-gray-400 text-lg max-w-md mb-10">
-          Tu pago fue procesado exitosamente. Tu reserva quedó confirmada y recibirás un email con los detalles.
+          {tr("app.tuPagoFueProcesadoEnUnos")}
         </p>
         <div className="flex flex-col sm:flex-row gap-4">
           <Link to="/mis-reservas"
             className="bg-primary-600 hover:bg-primary-700 text-white font-bold px-8 py-4 rounded-xl transition-colors shadow-lg">
-            Ver mis reservas
+            {tr("app.verMisReservas")}
           </Link>
           <Link to="/"
             className="text-gray-500 hover:text-gray-300 font-medium px-8 py-4 rounded-xl transition-colors">
-            Volver al inicio
+            {tr("app.volverAlInicio")}
           </Link>
         </div>
       </main>

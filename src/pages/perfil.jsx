@@ -10,6 +10,7 @@ import { useMisReservas } from "../hooks/useMisReservas";
 import { getGrupoFamiliar, saveGrupoFamiliar } from "../firebase/firestore";
 import { ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, Tooltip } from "recharts";
 import { formatRango } from "../utils/fechas";
+import { tr, trDato, nombreEstado } from "../utils/tr";
 
 const COLORS = ["#6366f1","#10b981","#f59e0b","#ef4444","#8b5cf6","#06b6d4"];
 const formatARS = (n) => Number(n || 0).toLocaleString("es-AR");
@@ -64,7 +65,7 @@ const ModalMiembro = ({ miembro, onSave, onClose }) => {
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm flex flex-col">
         <div className="bg-gray-900 text-white px-5 py-4 rounded-t-2xl flex items-center justify-between">
-          <h2 className="text-sm font-semibold">{miembro?.id ? "Editar integrante" : "Agregar integrante"}</h2>
+          <h2 className="text-sm font-semibold">{miembro?.id ? tr("app.editarIntegrante") : tr("app.agregarIntegrante")}</h2>
           <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-colors">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -73,30 +74,30 @@ const ModalMiembro = ({ miembro, onSave, onClose }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-3">
-          <Field label="Nombre y apellido" required>
-            <input className={inputCls} value={form.nombre} onChange={e => set("nombre", e.target.value)} placeholder="Ej: María García" required />
+          <Field label={tr("app.nombreYApellido2")} required>
+            <input className={inputCls} value={form.nombre} onChange={e => set("nombre", e.target.value)} placeholder={tr("app.ejMariaGarcia")} required />
           </Field>
-          <Field label="DNI">
-            <input className={inputCls} value={form.dni} onChange={e => set("dni", e.target.value)} placeholder="Ej: 30.123.456" />
+          <Field label={tr("app.dni")}>
+            <input className={inputCls} value={form.dni} onChange={e => set("dni", e.target.value)} placeholder={tr("app.ej30123456")} />
           </Field>
-          <Field label="Fecha de nacimiento">
+          <Field label={tr("app.fechaDeNacimiento")}>
             <input type="date" className={inputCls} value={form.fechaNacimiento} onChange={e => set("fechaNacimiento", e.target.value)} />
           </Field>
-          <Field label="Relación">
+          <Field label={tr("app.relacion")}>
             <select className={inputCls} value={form.relacion} onChange={e => set("relacion", e.target.value)}>
-              <option value="">Sin especificar</option>
-              {RELACIONES.map(r => <option key={r} value={r}>{r}</option>)}
+              <option value="">{tr("app.sinEspecificar")}</option>
+              {RELACIONES.map(r => <option key={r} value={r}>{trDato(r)}</option>)}
             </select>
           </Field>
 
           <div className="flex gap-3 pt-1">
             <button type="button" onClick={onClose}
               className="flex-1 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm transition-colors">
-              Cancelar
+              {tr("app.cancelar")}
             </button>
             <button type="submit"
               className="flex-1 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm transition-colors">
-              {miembro?.id ? "Guardar" : "Agregar"}
+              {miembro?.id ? tr("app.guardar") : tr("app.agregar")}
             </button>
           </div>
         </form>
@@ -129,12 +130,12 @@ const GrupoFamiliar = ({ userId }) => {
     if (form.id) {
       // editar existente
       nuevos = miembros.map(m => m.id === form.id ? form : m);
-      toast.success("Integrante actualizado");
+      toast.success(tr("app.integranteActualizado"));
     } else {
       // agregar nuevo
       const nuevo = { ...form, id: `${Date.now()}` };
       nuevos = [...miembros, nuevo];
-      toast.success("Integrante agregado al grupo familiar", { description: form.nombre });
+      toast.success(tr("app.integranteAgregadoAlGrupoFamiliar"), { description: form.nombre });
     }
     await persist(nuevos);
     setModalOpen(false);
@@ -144,7 +145,7 @@ const GrupoFamiliar = ({ userId }) => {
   const handleEliminar = async (id) => {
     const nuevos = miembros.filter(m => m.id !== id);
     await persist(nuevos);
-    toast.info("Integrante eliminado del grupo familiar");
+    toast.info(tr("app.integranteEliminadoDelGrupoFamiliar"));
   };
 
   const calcularEdad = (fechaNacimiento) => {
@@ -161,9 +162,9 @@ const GrupoFamiliar = ({ userId }) => {
     <section>
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-lg font-bold text-gray-900">Grupo familiar / Acompañantes</h2>
+          <h2 className="text-lg font-bold text-gray-900">{tr("app.grupoFamiliarAcompanantes")}</h2>
           <p className="text-xs text-gray-400 mt-0.5">
-            Cargá los datos de tus acompañantes habituales para agilizar futuras reservas.
+            {tr("app.cargaLosDatosDeTusAcompanantes")}
           </p>
         </div>
         <button
@@ -173,7 +174,7 @@ const GrupoFamiliar = ({ userId }) => {
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          Agregar
+          {tr("app.agregar")}
         </button>
       </div>
 
@@ -184,8 +185,8 @@ const GrupoFamiliar = ({ userId }) => {
       ) : miembros.length === 0 ? (
         <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-8 text-center">
           <UsersIcon className="w-8 h-8 mx-auto mb-2 text-gray-300" />
-          <p className="text-sm font-medium text-gray-700">No hay integrantes cargados</p>
-          <p className="text-xs text-gray-400 mt-1">Podés agregarlos acá o directamente al crear una reserva.</p>
+          <p className="text-sm font-medium text-gray-700">{tr("app.noHayIntegrantesCargados")}</p>
+          <p className="text-xs text-gray-400 mt-1">{tr("app.podesAgregarlosAcaODirectamenteAl")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -199,14 +200,14 @@ const GrupoFamiliar = ({ userId }) => {
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-gray-900 text-sm truncate">{m.nombre}</p>
                   <p className="text-xs text-gray-400 mt-0.5">
-                    {[m.relacion, m.dni && `DNI ${m.dni}`, edad != null && `${edad} años`].filter(Boolean).join(" · ")}
+                    {[trDato(m.relacion), m.dni && `DNI ${m.dni}`, edad != null && tr("app.nAnios", { count: edad })].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <div className="flex gap-1 flex-shrink-0">
                   <button
                     onClick={() => { setEditando(m); setModalOpen(true); }}
                     className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-primary-50 text-gray-400 hover:text-primary-600 transition-colors"
-                    title="Editar"
+                    title={tr("app.editar")}
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.071-6.071a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H9v-2a2 2 0 01.586-1.414z" />
@@ -215,7 +216,7 @@ const GrupoFamiliar = ({ userId }) => {
                   <button
                     onClick={() => handleEliminar(m.id)}
                     className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
-                    title="Eliminar"
+                    title={tr("app.eliminar")}
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -258,14 +259,14 @@ const MisDatos = () => {
 
   const guardar = async (e) => {
     e.preventDefault();
-    if (!fullname.trim()) { toast.error("Poné tu nombre"); return; }
+    if (!fullname.trim()) { toast.error(tr("app.poneTuNombre")); return; }
     setGuardando(true);
     try {
       await actualizarPerfil({ fullname: fullname.trim(), idioma });
-      toast.success("Datos guardados");
+      toast.success(tr("app.datosGuardados"));
     } catch (err) {
       console.error("Error guardando el perfil:", err);
-      toast.error("No se pudieron guardar los datos");
+      toast.error(tr("app.noSePudieronGuardarLosDatos"));
     } finally {
       setGuardando(false);
     }
@@ -275,22 +276,22 @@ const MisDatos = () => {
 
   return (
     <section className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-gray-900 mb-4">Mis datos</h2>
+      <h2 className="text-lg font-bold text-gray-900 mb-4">{tr("app.misDatos")}</h2>
       <form onSubmit={guardar} className="grid gap-4 md:grid-cols-[1fr_200px_auto] md:items-end">
         <div>
-          <label htmlFor="perfil-nombre" className="block text-xs font-medium text-gray-600 mb-1">Nombre</label>
+          <label htmlFor="perfil-nombre" className="block text-xs font-medium text-gray-600 mb-1">{tr("app.nombre")}</label>
           <input id="perfil-nombre" type="text" required value={fullname}
             onChange={(e) => setFullname(e.target.value)} className={campoCls} />
         </div>
         <div>
-          <label htmlFor="perfil-idioma" className="block text-xs font-medium text-gray-600 mb-1">Idioma preferido</label>
+          <label htmlFor="perfil-idioma" className="block text-xs font-medium text-gray-600 mb-1">{tr("app.idiomaPreferido")}</label>
           <select id="perfil-idioma" value={idioma} onChange={(e) => setIdioma(e.target.value)} className={campoCls}>
             {IDIOMAS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
         </div>
         <button type="submit" disabled={guardando}
           className="bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white font-semibold px-5 py-2 rounded-xl text-sm transition-colors">
-          {guardando ? "Guardando..." : "Guardar"}
+          {guardando ? tr("app.guardando") : tr("app.guardar")}
         </button>
       </form>
     </section>
@@ -298,6 +299,7 @@ const MisDatos = () => {
 };
 
 const Perfil = () => {
+  useTranslation(); // vuelve a renderizar al cambiar el idioma
   const { user } = useAuth();
   const {
     companyData, loadingCompany,
@@ -312,7 +314,7 @@ const Perfil = () => {
 
   const { reservas, loading: loadingReservas } = useMisReservas();
 
-  const totalGastado = reservas.reduce((acc, r) =>
+  const totalGastado = reservas.filter(r => ["pagada", "finalizada"].includes(r.estado)).reduce((acc, r) =>
     acc + (r.servicios || []).reduce((a, s) =>
       a + (Number(s.price || 0) * Number(s.personas || r.personas || 1)), 0), 0);
 
@@ -342,7 +344,7 @@ const Perfil = () => {
               isSeller ? "bg-blue-500 text-white"   :
                          "bg-primary-500 text-white"
             }`}>
-              {isAdmin ? "Administrador" : isSeller ? "Seller / Agencia" : "Turista"}
+              {isAdmin ? tr("app.administrador") : isSeller ? tr("app.sellerAgencia") : tr("app.turista")}
             </span>
           </div>
         </div>
@@ -356,25 +358,25 @@ const Perfil = () => {
         {isTurista && (
           <>
             <section>
-              <h2 className="text-lg font-bold text-gray-900 mb-4">Resumen de tu actividad</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-4">{tr("app.resumenDeTuActividad")}</h2>
               {loadingReservas ? (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {[1,2,3,4].map(i => <div key={i} className="bg-white rounded-2xl h-28 animate-pulse border border-gray-100" />)}
                 </div>
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <StatCard icon={<LuggageIcon className="w-6 h-6" />} label="Reservas totales" value={reservas.length} />
-                  <StatCard icon={<CircleCheckIcon className="w-6 h-6" />} label="Confirmadas" value={reservasConfirmadas} />
-                  <StatCard icon={<HourglassIcon className="w-6 h-6" />} label="Pendientes" value={reservasPendientes} />
-                  <StatCard icon={<TargetIcon className="w-6 h-6" />} label="Experiencias" value={totalExperiencias}
-                    sub={totalGastado > 0 ? `$${formatARS(totalGastado)} invertidos` : undefined} />
+                  <StatCard icon={<LuggageIcon className="w-6 h-6" />} label={tr("app.reservasTotales")} value={reservas.length} />
+                  <StatCard icon={<CircleCheckIcon className="w-6 h-6" />} label={tr("app.confirmadas")} value={reservasConfirmadas} />
+                  <StatCard icon={<HourglassIcon className="w-6 h-6" />} label={tr("app.pendientes")} value={reservasPendientes} />
+                  <StatCard icon={<TargetIcon className="w-6 h-6" />} label={tr("app.experiencias")} value={totalExperiencias}
+                    sub={totalGastado > 0 ? tr("app.invertidos", { monto: formatARS(totalGastado) }) : undefined} />
                 </div>
               )}
             </section>
 
             {reservas.length > 0 && (
               <section>
-                <h2 className="text-lg font-bold text-gray-900 mb-4">Últimas reservas</h2>
+                <h2 className="text-lg font-bold text-gray-900 mb-4">{tr("app.ultimasReservas")}</h2>
                 <div className="space-y-3">
                   {reservas.slice(0, 3).map(r => (
                     <div key={r.id} className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center gap-4">
@@ -385,7 +387,7 @@ const Perfil = () => {
                       )}
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-gray-900 truncate">
-                          {(r.servicios || []).map(s => s.title).join(", ") || "Reserva"}
+                          {(r.servicios || []).map(s => s.title).join(", ") || tr("app.reserva")}
                         </p>
                         <p className="text-xs text-gray-400 mt-0.5">{formatRango(r.checkin, r.checkout)}</p>
                       </div>
@@ -396,7 +398,7 @@ const Perfil = () => {
                         r.estado === "pagada"             ? "bg-purple-100 text-purple-700" :
                                                             "bg-yellow-100 text-yellow-700"
                       }`}>
-                        {r.estado === "confirmada_usuario" ? "esperando seller" : (r.estado || "pendiente")}
+                        {nombreEstado(r.estado)}
                       </span>
                     </div>
                   ))}
@@ -414,10 +416,10 @@ const Perfil = () => {
           <>
             <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
               <div className="flex items-start justify-between mb-4">
-                <h2 className="text-lg font-bold text-gray-900">Mi Empresa</h2>
+                <h2 className="text-lg font-bold text-gray-900">{tr("perfil.miEmpresa")}</h2>
                 <button onClick={openModal}
                   className="text-sm bg-primary-600 hover:bg-primary-700 text-white px-4 py-1.5 rounded-xl transition-colors">
-                  Editar
+                  {tr("app.editar")}
                 </button>
               </div>
 
@@ -446,7 +448,7 @@ const Perfil = () => {
                   </div>
                 </div>
               ) : (
-                <p className="text-gray-500 text-sm">No se encontró información de empresa.</p>
+                <p className="text-gray-500 text-sm">{tr("perfil.sinEmpresa")}</p>
               )}
             </section>
 
@@ -454,7 +456,7 @@ const Perfil = () => {
               <section className="grid md:grid-cols-2 gap-6">
                 {servicesCount.length > 0 && (
                   <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                    <h3 className="font-bold text-gray-900 mb-4">Servicios más reservados</h3>
+                    <h3 className="font-bold text-gray-900 mb-4">{tr("perfil.serviciosMasReservados")}</h3>
                     <ResponsiveContainer width="100%" height={200}>
                       <PieChart>
                         <Pie data={servicesCount} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
@@ -467,7 +469,7 @@ const Perfil = () => {
                 )}
                 {reservationsCount.length > 0 && (
                   <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                    <h3 className="font-bold text-gray-900 mb-4">Reservas por mes</h3>
+                    <h3 className="font-bold text-gray-900 mb-4">{tr("perfil.reservasPorMes")}</h3>
                     <ResponsiveContainer width="100%" height={200}>
                       <BarChart data={reservationsCount}>
                         <XAxis dataKey="month" tick={{ fontSize: 11 }} />
@@ -487,13 +489,13 @@ const Perfil = () => {
         {isAdmin && (
           <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 text-center">
             <SettingsIcon className="w-9 h-9 mx-auto mb-3 text-gray-400" />
-            <h2 className="text-lg font-bold text-gray-900 mb-1">Panel de Administración</h2>
+            <h2 className="text-lg font-bold text-gray-900 mb-1">{tr("perfil.panelAdminTitulo")}</h2>
             <p className="text-gray-500 text-sm mb-4">
-              Accedé al panel completo para gestionar usuarios, servicios y reservas.
+              {tr("perfil.panelAdminDesc")}
             </p>
             <a href="/admin"
               className="inline-block bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-2.5 rounded-xl transition-colors">
-              Ir al panel admin
+              {tr("perfil.irPanel")}
             </a>
           </section>
         )}
@@ -505,13 +507,13 @@ const Perfil = () => {
       {showModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
-            <h2 className="text-lg font-bold text-gray-900 mb-4">Editar Empresa</h2>
+            <h2 className="text-lg font-bold text-gray-900 mb-4">{tr("perfil.editarEmpresa")}</h2>
             <div className="space-y-3">
               {[
-                { label: "Nombre",          val: editedName,     set: setEditedName,     type: "text" },
-                { label: "Logo (URL)",       val: editedLogo,     set: setEditedLogo,     type: "text" },
-                { label: "Teléfono",         val: editedTelefono, set: setEditedTelefono, type: "tel"  },
-                { label: "Red social / web", val: editedSocial,   set: setEditedSocial,   type: "url"  },
+                { label: tr("app.nombre"),          val: editedName,     set: setEditedName,     type: "text" },
+                { label: tr("perfil.logoUrl"),       val: editedLogo,     set: setEditedLogo,     type: "text" },
+                { label: tr("perfil.telefono"),         val: editedTelefono, set: setEditedTelefono, type: "tel"  },
+                { label: tr("perfil.redSocial"), val: editedSocial,   set: setEditedSocial,   type: "url"  },
               ].map(({ label, val, set, type }) => (
                 <div key={label}>
                   <label className="block text-xs font-semibold text-gray-600 mb-1">{label}</label>
@@ -523,11 +525,11 @@ const Perfil = () => {
             <div className="flex gap-3 mt-5">
               <button onClick={() => setShowModal(false)}
                 className="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm">
-                Cancelar
+                {tr("app.cancelar")}
               </button>
               <button onClick={handleSaveChanges}
                 className="flex-1 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm">
-                Guardar
+                {tr("app.guardar")}
               </button>
             </div>
           </div>

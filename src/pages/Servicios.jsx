@@ -15,6 +15,7 @@ import { formatRango } from "../utils/fechas";
 import { getLang, useLang } from "../utils/translate";
 import { getGaleria, getCreditosGaleria } from "../utils/galeria";
 import GaleriaImagenes from "../components/GaleriaImagenes";
+import { tr, trDato } from "../utils/tr";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
 
@@ -22,7 +23,7 @@ const MapaServicio = lazy(() => import("../components/MapaServicio"));
 // HELPERS
 // ─────────────────────────────────────────
 const Stars = ({ rating, count }) => {
-  if (!rating) return <span className="text-xs text-gray-400 italic">Sin reseñas</span>;
+  if (!rating) return <span className="text-xs text-gray-400 italic">{tr("servicios.sinResenas")}</span>;
   const full = Math.floor(rating);
   const half = rating % 1 >= 0.5;
   return (
@@ -51,7 +52,7 @@ const ModalResenas = ({ servicio, data, onClose }) => {
         <div>
           <h3 className="font-bold text-gray-900 line-clamp-1">{getLang(servicio, "title", lang)}</h3>
           <p className="text-sm text-gray-500">
-            {data.count} reseña{data.count !== 1 ? "s" : ""} · Promedio {data.avg.toFixed(1)} <StarIcon className="inline w-3.5 h-3.5 -mt-0.5 text-yellow-400 fill-yellow-400" />
+            {tr("app.nResenas", { count: data.count })} · {tr("servicios.promedio")} {data.avg.toFixed(1)} <StarIcon className="inline w-3.5 h-3.5 -mt-0.5 text-yellow-400 fill-yellow-400" />
           </p>
         </div>
         <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 flex-shrink-0 ml-3">
@@ -64,9 +65,9 @@ const ModalResenas = ({ servicio, data, onClose }) => {
         {data.list.map((r, i) => (
           <div key={r.id || i} className="border-b border-gray-100 pb-4 last:border-0">
             <div className="flex items-center justify-between mb-1">
-              <span className="font-semibold text-sm text-gray-800">{r.userName || "Usuario"}</span>
+              <span className="font-semibold text-sm text-gray-800">{r.userName || tr("app.usuario")}</span>
               <span className="text-xs text-gray-400">
-                {r.timestamp?.toDate?.().toLocaleDateString("es-AR") || ""}
+                {r.timestamp?.toDate?.().toLocaleDateString(lang) || ""}
               </span>
             </div>
             <Stars rating={r.estrellas}/>
@@ -90,7 +91,7 @@ const normCat = (v) =>
 
 const CatBadge = ({ cat }) => (
   <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wide ${catColor[normCat(cat)] || "bg-gray-100 text-gray-600"}`}>
-    {cat || "Experiencia"}
+    {trDato(cat) || tr("app.experiencia")}
   </span>
 );
 
@@ -120,12 +121,12 @@ const FechasViaje = ({ variante = "claro" }) => {
   return (
     <div className="grid grid-cols-2 gap-3">
       <div>
-        <label htmlFor={`checkin-${variante}`} className={labelCls}>Llegada</label>
+        <label htmlFor={`checkin-${variante}`} className={labelCls}>{tr("servicios.llegada")}</label>
         <input id={`checkin-${variante}`} type="date" min={hoy} value={carrito.checkin}
           onChange={(e) => cambiarCheckin(e.target.value)} className={inputCls} />
       </div>
       <div>
-        <label htmlFor={`checkout-${variante}`} className={labelCls}>Salida</label>
+        <label htmlFor={`checkout-${variante}`} className={labelCls}>{tr("servicios.salida")}</label>
         <input id={`checkout-${variante}`} type="date" min={carrito.checkin || hoy} value={carrito.checkout}
           onChange={(e) => setFechas(carrito.checkin, e.target.value)} className={inputCls} />
       </div>
@@ -177,7 +178,7 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
           <GaleriaImagenes imagenes={getGaleria(servicio)} creditos={getCreditosGaleria(servicio)}
             alt={getLang(servicio, "title", lang)}
             className="w-full h-64 object-cover rounded-t-2xl" />
-          <button onClick={onClose} aria-label="Cerrar"
+          <button onClick={onClose} aria-label={tr("app.cerrar")}
             className="absolute top-3 right-3 w-9 h-9 bg-white/90 rounded-full flex items-center justify-center shadow hover:bg-white">
             <svg className="w-5 h-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -197,7 +198,7 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
               {resenas?.count > 0 && (
                 <button type="button" onClick={onVerResenas}
                   className="text-xs text-primary-600 hover:underline font-medium">
-                  Ver {resenas.count} reseña{resenas.count !== 1 ? "s" : ""}
+                  {tr("servicios.ver")} {resenas.count} {tr("servicios.resena")}{resenas.count !== 1 ? "s" : ""}
                 </button>
               )}
             </div>
@@ -227,10 +228,10 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
             {/* Disponibilidad */}
             {(servicio.from || servicio.until) && (
               <div className="mt-3 text-xs text-gray-500 bg-gray-50 rounded-lg px-3 py-2">
-                Disponible:{" "}
-                {servicio.from?.toDate ? servicio.from.toDate().toLocaleDateString("es-AR") : ""}
+                {tr("servicios.disponible")}{" "}
+                {servicio.from?.toDate ? servicio.from.toDate().toLocaleDateString(lang) : ""}
                 {servicio.from && servicio.until && " → "}
-                {servicio.until?.toDate ? servicio.until.toDate().toLocaleDateString("es-AR") : ""}
+                {servicio.until?.toDate ? servicio.until.toDate().toLocaleDateString(lang) : ""}
               </div>
             )}
 
@@ -238,7 +239,7 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
 
             {servicio.incluye && (
               <div className="mt-4 bg-primary-50 rounded-xl p-4">
-                <p className="text-sm font-semibold text-primary-800 mb-1">¿Qué incluye?</p>
+                <p className="text-sm font-semibold text-primary-800 mb-1">{tr("servicios.queIncluye")}</p>
                 <p className="text-sm text-primary-700">{getLang(servicio, "incluye", lang)}</p>
               </div>
             )}
@@ -246,7 +247,7 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
             {/* Mapa */}
             {servicio.lat && servicio.lng && (
               <div className="mt-5">
-                <p className="text-sm font-semibold text-gray-700 mb-2">Punto de encuentro</p>
+                <p className="text-sm font-semibold text-gray-700 mb-2">{tr("servicios.puntoEncuentro")}</p>
                 <Suspense fallback={<div className="w-full h-48 bg-gray-100 rounded-xl animate-pulse"/>}>
                   <MapaServicio lat={servicio.lat} lng={servicio.lng} titulo={servicio.title} height="200px"/>
                 </Suspense>
@@ -260,18 +261,18 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
             <div>
               {servicio.price ? (
                 <>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Desde</p>
+                  <p className="text-xs text-gray-500 uppercase tracking-wide">{tr("favoritos.desde")}</p>
                   <p className="text-3xl font-bold text-gray-900">${formatARS(servicio.price)}</p>
-                  <p className="text-xs text-gray-500">por persona</p>
+                  <p className="text-xs text-gray-500">{tr("servicios.porPersona")}</p>
                 </>
               ) : (
-                <p className="text-sm text-gray-500 italic">Precio a consultar</p>
+                <p className="text-sm text-gray-500 italic">{tr("servicios.precioConsultar")}</p>
               )}
             </div>
 
             {/* Personas */}
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-2">Cantidad de personas</label>
+              <label className="block text-xs font-semibold text-gray-700 mb-2">{tr("servicios.cantPersonas")}</label>
               <div className="flex items-center border-2 border-gray-200 rounded-xl overflow-hidden">
                 <button onClick={() => setPersonasModal((p) => Math.max(1, p - 1))}
                   className="px-4 py-3 text-xl text-gray-500 hover:bg-gray-100 transition-colors">−</button>
@@ -283,11 +284,11 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
 
             {/* Fechas del carrito */}
             <div className="bg-white border border-gray-200 rounded-xl p-3 text-sm text-gray-600">
-              <p className="font-semibold text-gray-800 mb-2">Tu viaje</p>
+              <p className="font-semibold text-gray-800 mb-2">{tr("servicios.tuViaje")}</p>
               {fechasValidas(carrito)
                 ? <p>{formatRango(carrito.checkin, carrito.checkout)}</p>
                 : <>
-                    <p className="text-xs text-gray-500 mb-2">Elegí las fechas para poder reservar.</p>
+                    <p className="text-xs text-gray-500 mb-2">{tr("app.elegiLasFechasParaPoderReservar")}</p>
                     <FechasViaje />
                   </>}
             </div>
@@ -300,7 +301,7 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
                   <span>${formatARS(subtotal)}</span>
                 </div>
                 <div className="border-t border-primary-100 mt-2 pt-2 flex justify-between font-bold text-gray-900">
-                  <span>Subtotal</span>
+                  <span>{tr("servicios.subtotal")}</span>
                   <span>${formatARS(subtotal)}</span>
                 </div>
               </div>
@@ -310,29 +311,29 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
             {!user ? (
               <Link to="/login"
                 className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-xl text-sm text-center transition-colors">
-                Iniciá sesión para reservar
+                {tr("servicios.iniciaSesionParaReservar")}
               </Link>
             ) : enCarrito ? (
               <div className="flex flex-col gap-2">
                 <div className="w-full bg-green-100 text-green-700 font-semibold py-3 rounded-xl text-sm text-center">
-                  Agregado al carrito
+                  {tr("servicios.agregadoAlCarrito")}
                 </div>
                 <button onClick={handleQuitar}
                   className="w-full bg-red-50 hover:bg-red-100 text-red-600 font-medium py-2 rounded-xl text-sm transition-colors">
-                  Quitar del carrito
+                  {tr("servicios.quitarDelCarrito")}
                 </button>
               </div>
             ) : (
               <button onClick={handleAgregar} disabled={!fechasValidas(carrito)}
                 className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-xl text-sm transition-colors shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
-                {fechasValidas(carrito) ? "+ Agregar al carrito" : "Elegí las fechas primero"}
+                {fechasValidas(carrito) ? tr("servicios.agregarAlCarrito") : tr("app.elegiLasFechasPrimero")}
               </button>
             )}
 
             {/* Contacto con el guía */}
             {(servicio.whatsapp || servicio.emailContacto) && (
               <div className="border-t border-gray-200 pt-4 space-y-2">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Contactar al guía</p>
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{tr("servicios.contactarGuia")}</p>
                 {servicio.whatsapp && (
                   <a
                     href={`https://wa.me/${servicio.whatsapp}?text=Hola%2C+me+interesa+la+experiencia+${encodeURIComponent(getLang(servicio, "title", lang))}`}
@@ -342,7 +343,7 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
                     className="flex items-center justify-center gap-2 w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-2.5 rounded-xl text-sm transition-colors"
                   >
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.999 2C6.477 2 2 6.484 2 12.017c0 1.987.537 3.84 1.473 5.426L2.05 22l4.646-1.37A9.96 9.96 0 0012 22.034C17.522 22.034 22 17.55 22 12.017 22 6.484 17.522 2 12 2h-.001zm.001 18.034a7.97 7.97 0 01-4.073-1.113l-.292-.174-3.03.894.898-3.02-.19-.31A7.994 7.994 0 014 12.017C4 7.589 7.582 4 12 4s8 3.589 8 8.017c0 4.428-3.582 8.017-8 8.017z"/></svg>
-                    Consultar por WhatsApp
+                    {tr("servicios.consultarWhatsApp")}
                   </a>
                 )}
                 {servicio.emailContacto && (
@@ -352,7 +353,7 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
                     className="flex items-center justify-center gap-2 w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2.5 rounded-xl text-sm transition-colors"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                    Enviar email
+                    {tr("servicios.enviarEmail")}
                   </a>
                 )}
               </div>
@@ -385,14 +386,14 @@ const PanelCarrito = ({ open, onClose }) => {
   const confirmar = async () => {
     if (!user) { navigate("/login"); return; }
     if (carrito.items.length === 0) return;
-    if (!fechasValidas(carrito)) { setError("Elegí las fechas de llegada y salida antes de confirmar."); return; }
+    if (!fechasValidas(carrito)) { setError(tr("app.elegiLasFechasDeLlegadaY")); return; }
     setLoading(true);
     setError(null);
     try {
       const yaReservados = await checkServiciosYaReservados(user.uid, carrito.items.map((s) => s.id));
       if (yaReservados.length > 0) {
         const nombres = carrito.items.filter((s) => yaReservados.includes(s.id)).map((s) => s.title).join(", ");
-        setError(`Ya tenés una reserva activa para: ${nombres}. Cancelala o esperá a que termine antes de reservarla de nuevo.`);
+        setError(tr("app.yaReservado", { nombres }));
         setLoading(false);
         return;
       }
@@ -430,7 +431,7 @@ const PanelCarrito = ({ open, onClose }) => {
       navigate("/reserva-exitosa", { state: { resumen } });
     } catch (err) {
       console.error(err);
-      setError(err.message?.startsWith("No hay suficiente cupo") ? err.message : "No se pudo confirmar la reserva. Intentá de nuevo.");
+      setError(err.sinCupo ? tr("app.sinCupo", { titulo: err.sinCupo }) : tr("app.noSePudoConfirmarLaReserva"));
     } finally {
       setLoading(false);
     }
@@ -446,7 +447,7 @@ const PanelCarrito = ({ open, onClose }) => {
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
           <h2 className="text-lg font-bold text-gray-900">
-            Mi reserva
+            {tr("servicios.miReserva")}
             {carrito.items.length > 0 && (
               <span className="ml-2 bg-primary-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">
                 {carrito.items.length}
@@ -462,7 +463,7 @@ const PanelCarrito = ({ open, onClose }) => {
 
         {/* Fechas */}
         <div className="px-5 py-3 bg-primary-50 border-b border-primary-100 text-sm text-primary-800">
-          {fechasValidas(carrito) ? formatRango(carrito.checkin, carrito.checkout) : "Sin fechas"}
+          {fechasValidas(carrito) ? formatRango(carrito.checkin, carrito.checkout) : tr("app.sinFechas")}
         </div>
 
         {/* Items */}
@@ -470,8 +471,8 @@ const PanelCarrito = ({ open, onClose }) => {
           {carrito.items.length === 0 ? (
             <div className="text-center py-16">
               <LuggageIcon className="w-9 h-9 mx-auto mb-3 text-gray-300" />
-              <p className="text-gray-500">Tu carrito está vacío.</p>
-              <p className="text-gray-400 text-sm mt-1">Agregá experiencias para armar tu viaje.</p>
+              <p className="text-gray-500">{tr("servicios.carritoVacio")}</p>
+              <p className="text-gray-400 text-sm mt-1">{tr("servicios.carritoVacioSub")}</p>
             </div>
           ) : (
             <ul className="space-y-3">
@@ -485,7 +486,7 @@ const PanelCarrito = ({ open, onClose }) => {
                       onError={(e) => { e.target.src = "https://placehold.co/80x64?text=img"; }}/>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-gray-800 text-sm truncate">{getLang(s, "title", lang)}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">{personas} persona{personas > 1 ? "s" : ""}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">{tr("app.nPersonas", { count: personas })}</p>
                       {subtotal && (
                         <p className="text-sm font-bold text-primary-600 mt-0.5">${formatARS(subtotal)}</p>
                       )}
@@ -508,25 +509,25 @@ const PanelCarrito = ({ open, onClose }) => {
           <div className="px-5 py-4 border-t border-gray-100 space-y-3">
             {total > 0 && (
               <div className="flex justify-between text-gray-900 font-bold text-base">
-                <span>Total estimado</span>
+                <span>{tr("servicios.totalEstimado")}</span>
                 <span>${formatARS(total)}</span>
               </div>
             )}
             <div>
-              <label htmlFor="carrito-comentario" className="block text-xs font-semibold text-gray-600 mb-1">Comentario (opcional)</label>
+              <label htmlFor="carrito-comentario" className="block text-xs font-semibold text-gray-600 mb-1">{tr("app.comentarioOpcional")}</label>
               <textarea id="carrito-comentario" rows={2} maxLength={500} value={comentario}
                 onChange={(e) => setComentario(e.target.value)}
-                placeholder="Ej: viajamos con un bebé, somos vegetarianos..."
+                placeholder={tr("app.ejViajamosConUnBebeSomos")}
                 className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary-400 resize-none" />
             </div>
             {error && <p className="text-red-500 text-xs">{error}</p>}
             <button onClick={confirmar} disabled={loading}
               className="w-full bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white font-bold py-4 rounded-xl text-sm transition-colors shadow-md">
-              {loading ? "Procesando..." : "Confirmar reserva"}
+              {loading ? tr("servicios.procesando") : tr("servicios.confirmarReserva")}
             </button>
             <button onClick={limpiarCarrito}
               className="w-full text-gray-400 hover:text-red-500 text-xs text-center transition-colors py-1">
-              Vaciar carrito
+              {tr("servicios.vaciarCarrito")}
             </button>
           </div>
         )}
@@ -624,16 +625,16 @@ const Catalogo = () => {
       {/* Hero con fechas seleccionadas + búsqueda */}
       <div className="bg-gray-900 text-white py-8 px-4">
         <div className="container mx-auto">
-          <h1 className="text-2xl font-bold text-center mb-1">Experiencias disponibles</h1>
-          <p className="text-gray-400 text-center text-sm mb-5">Elegí las que te interesan y armalas en tu carrito</p>
+          <h1 className="text-2xl font-bold text-center mb-1">{tr("servicios.titulo")}</h1>
+          <p className="text-gray-400 text-center text-sm mb-5">{tr("servicios.subtitulo")}</p>
 
           {/* Búsqueda + fechas del viaje (opcionales) */}
           <div className="max-w-2xl mx-auto flex flex-col md:flex-row md:items-end gap-4">
           <div className="relative flex-1">
             <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            <input type="text" placeholder="Buscar experiencias..."
+            <input type="text" placeholder={tr("servicios.buscar")}
               value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
-              aria-label="Buscar experiencias"
+              aria-label={tr("app.buscarExperiencias")}
               className="w-full pl-11 pr-4 py-2.5 rounded-xl text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 shadow-lg"/>
           </div>
           <div className="md:w-80"><FechasViaje variante="oscuro" /></div>
@@ -651,7 +652,7 @@ const Catalogo = () => {
                   catActiva === cat
                     ? "bg-primary-600 text-white border-primary-600"
                     : "bg-white text-gray-600 border-gray-200 hover:border-primary-400"}`}>
-                {cat}
+                {trDato(cat)}
               </button>
             ))}
           </div>
@@ -665,7 +666,7 @@ const Catalogo = () => {
                 {carrito.items.length}
               </span>
             )}
-            <span className="hidden sm:inline">Mi reserva</span>
+            <span className="hidden sm:inline">{tr("servicios.miReserva")}</span>
           </button>
         </div>
       </div>
@@ -687,14 +688,14 @@ const Catalogo = () => {
         ) : filtrados.length === 0 ? (
           <div className="text-center py-20">
             <SearchIcon className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-            <p className="text-gray-500">No encontramos experiencias con ese filtro.</p>
+            <p className="text-gray-500">{tr("servicios.noHay")}</p>
             <button onClick={() => { setBusqueda(""); setCatActiva("Todas"); }}
-              className="mt-3 text-primary-600 hover:underline text-sm">Limpiar filtros</button>
+              className="mt-3 text-primary-600 hover:underline text-sm">{tr("servicios.limpiarFiltros")}</button>
           </div>
         ) : (
           <>
             <p className="text-sm text-gray-400 mb-4">
-              {filtrados.length} experiencia{filtrados.length !== 1 ? "s" : ""}
+              {tr("app.nExperiencias", { count: filtrados.length })}
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {filtrados.map((s) => {
@@ -718,7 +719,7 @@ const Catalogo = () => {
                         <button
                           onClick={(e) => handleToggleFav(e, s)}
                           className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 shadow hover:bg-white transition-colors z-10"
-                          title={favs.has(s.id) ? "Quitar de favoritos" : "Guardar"}
+                          title={favs.has(s.id) ? tr("app.quitarDeFavoritos") : tr("app.guardar")}
                         >
                           <svg className={`w-4 h-4 transition-colors ${favs.has(s.id) ? "text-red-500 fill-red-500" : "text-gray-400"}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} fill="none">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
@@ -728,7 +729,7 @@ const Catalogo = () => {
                       {/* Badge "En carrito" */}
                       {enCarrito && (
                         <div className="absolute bottom-3 right-3 bg-primary-600 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow">
-                          Agregado
+                          {tr("app.agregado")}
                         </div>
                       )}
                     </div>
@@ -742,7 +743,7 @@ const Catalogo = () => {
                           <button type="button"
                             onClick={(e) => { e.stopPropagation(); setVerResenas({ servicio: s, data: resenasMap[s.id] }); }}
                             className="text-xs text-primary-600 hover:underline font-medium">
-                            Ver {resenasMap[s.id].count} reseña{resenasMap[s.id].count !== 1 ? "s" : ""}
+                            {tr("servicios.ver")} {resenasMap[s.id].count} {tr("servicios.resena")}{resenasMap[s.id].count !== 1 ? "s" : ""}
                           </button>
                         )}
                       </div>
@@ -753,9 +754,9 @@ const Catalogo = () => {
                       <p className="text-gray-500 text-sm mt-2 line-clamp-2">{getLang(s, "description", lang)}</p>
                       <div className="mt-3 flex items-center justify-between">
                         <span className="text-primary-600 text-sm font-semibold group-hover:underline">
-                          Ver detalles
+                          {tr("servicios.verDetalles")}
                         </span>
-                        {!s.price && <span className="text-xs text-gray-400">A consultar</span>}
+                        {!s.price && <span className="text-xs text-gray-400">{tr("servicios.aConsultar")}</span>}
                       </div>
                     </div>
                   </div>

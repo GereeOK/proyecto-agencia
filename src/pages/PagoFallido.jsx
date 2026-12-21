@@ -4,15 +4,18 @@
 import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
+import { useTranslation } from "react-i18next";
+import { tr } from "../utils/tr";
 
 const PagoFallido = () => {
+  useTranslation(); // vuelve a renderizar al cambiar el idioma
   const [searchParams] = useSearchParams();
   const motivo = searchParams.get("collection_status") || "rejected";
 
   const mensajes = {
-    rejected: "El pago fue rechazado por la plataforma. Podés intentar con otro método o tarjeta.",
-    cancelled: "Cancelaste el proceso de pago. Tu reserva sigue pendiente.",
-    pending: "El pago está pendiente de acreditación. Te avisaremos cuando se confirme.",
+    rejected: tr("app.elPagoFueRechazadoPorLa"),
+    cancelled: tr("app.cancelasteElProcesoDePagoTu"),
+    pending: tr("app.elPagoEstaPendienteDeAcreditacion"),
   };
 
   return (
@@ -25,8 +28,8 @@ const PagoFallido = () => {
           </svg>
         </div>
         <h1 className="text-4xl font-bold text-white mb-4">
-          {motivo === "cancelled" ? "Pago cancelado" :
-           motivo === "pending"   ? "Pago pendiente" : "Pago rechazado"}
+          {motivo === "cancelled" ? tr("app.pagoCancelado") :
+           motivo === "pending"   ? tr("app.pagoPendiente") : tr("app.pagoRechazado")}
         </h1>
         <p className="text-gray-400 text-lg max-w-md mb-10">
           {mensajes[motivo] || mensajes.rejected}
@@ -34,11 +37,11 @@ const PagoFallido = () => {
         <div className="flex flex-col sm:flex-row gap-4">
           <Link to="/mis-reservas"
             className="bg-primary-600 hover:bg-primary-700 text-white font-bold px-8 py-4 rounded-xl transition-colors shadow-lg">
-            Intentar de nuevo
+            {tr("app.intentarDeNuevo")}
           </Link>
           <Link to="/"
             className="text-gray-500 hover:text-gray-300 font-medium px-8 py-4 rounded-xl transition-colors">
-            Volver al inicio
+            {tr("app.volverAlInicio")}
           </Link>
         </div>
       </main>
