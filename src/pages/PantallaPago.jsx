@@ -13,6 +13,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
+import { formatRango } from "../utils/fechas";
 import { getCurrentUser } from "../firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase/config";
@@ -266,7 +267,7 @@ const PantallaPago = () => {
               <div className="space-y-2 mb-4">
                 <div className="flex justify-between text-sm text-gray-500">
                   <span>Período</span>
-                  <span className="font-medium text-gray-700">{reserva.checkin} → {reserva.checkout}</span>
+                  <span className="font-medium text-gray-700">{formatRango(reserva.checkin, reserva.checkout)}</span>
                 </div>
               </div>
 
