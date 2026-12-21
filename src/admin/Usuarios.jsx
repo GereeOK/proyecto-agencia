@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { fetchUsuarios, fetchEmpresas, createCompany, updateUsuarioRol, desactivarUsuario, aprobarSeller } from "../firebase/firestore";
+import { fetchUsuarios, fetchEmpresas, createCompany, updateUsuarioRol, desactivarUsuario, reactivarUsuario, aprobarSeller } from "../firebase/firestore";
 
 const ROLES = ["user", "seller", "admin"];
 const EMPRESA_NUEVA = "__nueva__";
@@ -93,6 +93,16 @@ const UsuariosTable = () => {
     } catch (err) {
       console.error("Error desactivando usuario:", err);
       alert("No se pudo desactivar el usuario.");
+    }
+  };
+
+  const handleReactivar = async (usuario) => {
+    try {
+      await reactivarUsuario(usuario.uid);
+      setUsuarios(prev => prev.map(u => u.uid === usuario.uid ? { ...u, activo: true } : u));
+    } catch (err) {
+      console.error("Error reactivando usuario:", err);
+      alert("No se pudo reactivar el usuario.");
     }
   };
 
@@ -234,13 +244,21 @@ const UsuariosTable = () => {
                       >
                         Editar
                       </button>
-                      <button
-                        className="bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded disabled:opacity-40"
-                        onClick={() => handleDesactivar({ uid, email })}
-                        disabled={activo === false}
-                      >
-                        Desactivar
-                      </button>
+                      {activo === false ? (
+                        <button
+                          className="bg-green-600 hover:bg-green-700 text-white text-sm px-3 py-1 rounded"
+                          onClick={() => handleReactivar({ uid, email })}
+                        >
+                          Reactivar
+                        </button>
+                      ) : (
+                        <button
+                          className="bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded"
+                          onClick={() => handleDesactivar({ uid, email })}
+                        >
+                          Desactivar
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
