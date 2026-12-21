@@ -443,3 +443,17 @@ describe("servicios: el descuento de cupo sigue funcionando", () => {
     await assertFails(updateDoc(doc(db(TURISTA), "servicios/srv-1"), { cupoActual: 50 }));
   });
 });
+
+describe("paquetes: los lee cualquiera, los carga solo el admin", () => {
+  test("un visitante sin sesión lee los paquetes", async () => {
+    await sembrar("paquetes/p-1", { titulo: "Buenos Aires en 3 días" });
+    await assertSucceeds(getDoc(doc(db(null), "paquetes/p-1")));
+  });
+  test("el admin crea un paquete", async () => {
+    await assertSucceeds(setDoc(doc(db(ADMIN), "paquetes/p-2"), { titulo: "Nuevo" }));
+  });
+  test("un turista o un seller crea un paquete: falla", async () => {
+    await assertFails(setDoc(doc(db(TURISTA), "paquetes/p-3"), { titulo: "Mío" }));
+    await assertFails(setDoc(doc(db(SELLER), "paquetes/p-4"), { titulo: "Mío" }));
+  });
+});
