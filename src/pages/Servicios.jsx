@@ -83,7 +83,7 @@ const ModalResenas = ({ servicio, data, onClose }) => {
 const catColor = {
   tours: "bg-purple-100 text-purple-700",
   gastronomia: "bg-orange-100 text-orange-700",
-  traslados: "bg-blue-100 text-blue-700",
+  traslados: "bg-celeste-100 text-celeste-700",
   experiencias: "bg-pink-100 text-pink-700",
 };
 const normCat = (v) =>

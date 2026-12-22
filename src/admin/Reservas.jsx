@@ -44,7 +44,7 @@ const Modal = ({ children, onClose }) => (
 const EstadoBadge = ({ estado }) => {
   const colores = {
     pendiente:          "bg-yellow-100 text-yellow-800",
-    confirmada_usuario: "bg-blue-100 text-blue-700",
+    confirmada_usuario: "bg-celeste-100 text-celeste-700",
     confirmada:         "bg-green-100 text-green-700",
     cancelada:          "bg-red-100 text-red-700",
     pagada:             "bg-purple-100 text-purple-700",
@@ -309,7 +309,7 @@ const ReservasAdmin = () => {
                         onClick={() => setReservaEditando({ ...res, pasajeros: pasajerosDe(res) })}>
                         Editar
                       </button>
-                      <button className="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs"
+                      <button className="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-xs"
                         onClick={() => setReservaEliminando(res)}>
                         Eliminar
                       </button>

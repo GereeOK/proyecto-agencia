@@ -19,7 +19,7 @@ const Paso = ({ numero, titulo, texto, listo, actual }) => (
   <li aria-current={actual ? "step" : undefined}
     className={`flex gap-4 rounded-2xl px-4 sm:px-5 py-4 ${actual ? "bg-primary-800" : ""}`}>
     <span className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center font-bold ${
-      listo ? "bg-white text-primary-700" : actual ? "bg-primary-600 text-white" : "bg-white/10 text-white"}`}>
+      listo ? "bg-white text-primary-700" : actual ? "bg-sol-400 text-primary-900" : "bg-white/10 text-white"}`}>
       {listo ? <CheckIcon className="w-5 h-5" aria-label={tr("app.pasoListo")} /> : numero}
     </span>
     <div>
@@ -54,7 +54,7 @@ const ReservaExitosa = () => {
 
             <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:pl-5">
               <Link to={resumen?.id ? `/mis-reservas?reserva=${resumen.id}` : "/mis-reservas"}
-                className="bg-primary-600 hover:bg-primary-700 text-white font-bold text-lg px-8 py-3.5 rounded-xl text-center transition-colors">
+                className="bg-sol-400 hover:bg-sol-500 text-primary-900 font-bold text-lg px-8 py-3.5 rounded-xl text-center transition-colors">
                 {tr("app.completarMisDatos")}
               </Link>
               <Link to="/servicios"

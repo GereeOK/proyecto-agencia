@@ -288,13 +288,13 @@ const Servicios = () => {
                         Editar
                       </button>
                       <button
-                        className={`text-white text-sm px-3 py-1 rounded ${s.activo !== false ? "bg-yellow-500 hover:bg-yellow-600" : "bg-primary-600 hover:bg-primary-700"}`}
+                        className={`text-sm px-3 py-1 rounded ${s.activo !== false ? "bg-sol-400 hover:bg-sol-500 text-primary-900" : "bg-primary-600 hover:bg-primary-700 text-white"}`}
                         onClick={() => handleToggleActivo(s)}
                       >
                         {s.activo !== false ? "Desactivar" : "Activar"}
                       </button>
                       <button
-                        className="bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded"
+                        className="bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-1 rounded"
                         onClick={() => handleDelete(s.id)}
                       >
                         Eliminar

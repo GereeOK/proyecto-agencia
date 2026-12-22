@@ -6,7 +6,7 @@ const EMPRESA_NUEVA = "__nueva__";
 
 const rolColor = {
   admin: "bg-red-100 text-red-700",
-  seller: "bg-blue-100 text-blue-700",
+  seller: "bg-celeste-100 text-celeste-700",
   user: "bg-green-100 text-green-700",
 };
 
@@ -253,7 +253,7 @@ const UsuariosTable = () => {
                         </button>
                       ) : (
                         <button
-                          className="bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded"
+                          className="bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-1 rounded"
                           onClick={() => handleDesactivar({ uid, email })}
                         >
                           Desactivar

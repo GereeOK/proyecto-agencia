@@ -9,7 +9,7 @@ export const Simbolo = ({ className = "w-9 h-9" }) => (
 
 const Logo = ({ className = "", simbolo = "w-9 h-9" }) => (
   <span className={`inline-flex items-center gap-2.5 font-bold text-xl leading-none tracking-tight text-white whitespace-nowrap ${className}`}>
-    <Simbolo className={`text-primary-300 ${simbolo}`} />
+    <Simbolo className={`text-sol-400 ${simbolo}`} />
     Baires Essence
   </span>
 );

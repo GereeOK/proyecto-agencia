@@ -56,7 +56,7 @@ const ContactUs = () => {
               </div>
             </div>
             <div className="p-2 w-full">
-              <button type="submit" className="flex mx-auto text-white bg-primary-600 border-0 py-2 px-8 focus:outline-none hover:bg-primary-700 rounded text-lg">
+              <button type="submit" className="flex mx-auto font-semibold text-primary-900 bg-sol-400 border-0 py-2 px-8 focus:outline-none hover:bg-sol-500 rounded text-lg">
                 {t("contacto.enviar")}
               </button>
             </div>

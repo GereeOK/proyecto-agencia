@@ -341,8 +341,8 @@ const Perfil = () => {
             <p className="text-gray-400 text-sm mt-0.5">{user?.email}</p>
             <span className={`inline-block mt-2 text-xs font-semibold px-2.5 py-0.5 rounded-full ${
               isAdmin  ? "bg-red-500 text-white"    :
-              isSeller ? "bg-blue-500 text-white"   :
-                         "bg-primary-600 text-white"
+              isSeller ? "bg-sol-400 text-primary-900"   :
+                         "bg-sol-400 text-primary-900"
             }`}>
               {isAdmin ? tr("app.administrador") : isSeller ? tr("app.sellerAgencia") : tr("app.turista")}
             </span>
@@ -393,7 +393,7 @@ const Perfil = () => {
                       </div>
                       <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
                         r.estado === "confirmada"         ? "bg-green-100 text-green-700"  :
-                        r.estado === "confirmada_usuario" ? "bg-blue-100 text-blue-700"    :
+                        r.estado === "confirmada_usuario" ? "bg-celeste-100 text-celeste-700"    :
                         r.estado === "cancelada"          ? "bg-red-100 text-red-700"       :
                         r.estado === "pagada"             ? "bg-purple-100 text-purple-700" :
                                                             "bg-yellow-100 text-yellow-700"

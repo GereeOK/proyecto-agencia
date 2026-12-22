@@ -36,7 +36,7 @@ const PagoFallido = () => {
         </p>
         <div className="flex flex-col sm:flex-row gap-4">
           <Link to="/mis-reservas"
-            className="bg-primary-600 hover:bg-primary-700 text-white font-bold px-8 py-4 rounded-xl transition-colors shadow-lg">
+            className="bg-sol-400 hover:bg-sol-500 text-primary-900 font-bold px-8 py-4 rounded-xl transition-colors shadow-lg">
             {tr("app.intentarDeNuevo")}
           </Link>
           <Link to="/"

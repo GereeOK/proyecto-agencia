@@ -241,14 +241,14 @@ const PantallaPago = () => {
 
             {/* Info según método seleccionado */}
             {metodo === "mp" && (
-              <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-blue-800">
+              <div className="bg-celeste-50 border border-celeste-100 rounded-xl p-4 text-sm text-celeste-700">
                 <p className="font-semibold mb-1">{tr("app.pagasEnPesosArgentinosArs")}</p>
                 <p>{tr("app.aceptamosTodasLasTarjetasDeCredito")}</p>
               </div>
             )}
             {/* PayPal info — descomentar cuando esté habilitado
             {metodo === "paypal" && (
-              <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-blue-800">
+              <div className="bg-celeste-50 border border-celeste-100 rounded-xl p-4 text-sm text-celeste-700">
                 <p className="font-semibold mb-1">Pagás en dólares estadounidenses (USD)</p>
                 <p>Ideal para turistas internacionales. El monto se convierte aproximadamente según el tipo de cambio actual.</p>
               </div>

@@ -152,7 +152,7 @@ const Login = () => {
             </div>
 
             {aviso && (
-              <div className="bg-blue-50 border border-blue-200 text-blue-800 text-sm rounded-xl px-3 py-2" role="status">
+              <div className="bg-celeste-50 border border-celeste-100 text-celeste-700 text-sm rounded-xl px-3 py-2" role="status">
                 {aviso}
               </div>
             )}

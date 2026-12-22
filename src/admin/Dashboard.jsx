@@ -274,7 +274,7 @@ const Dashboard = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
           <StatCard label="Usuarios registrados" value={totalUsuarios}
             sub={`${porRol("user")} turistas · ${porRol("seller")} sellers · ${porRol("admin")} admins`}
-            borderColor="border-blue-400" />
+            borderColor="border-celeste-600" />
           <StatCard label="Confirmadas" value={reservas.filter(r => r.estado === "confirmada").length} borderColor="border-green-400" />
           <StatCard label="Canceladas" value={reservas.filter(r => r.estado === "cancelada").length} borderColor="border-red-400" />
           <StatCard label="Pagadas" value={reservas.filter(r => r.estado === "pagada").length} borderColor="border-violet-500" />

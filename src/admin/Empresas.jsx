@@ -142,7 +142,7 @@ const Empresas = () => {
                         </button>
                         <button type="button" onClick={() => borrar(empresa)} disabled={enUso}
                           title={enUso ? "Tiene sellers o experiencias asociadas: reasignalos antes de borrarla" : undefined}
-                          className="bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded disabled:opacity-40">
+                          className="bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-1 rounded disabled:opacity-40">
                           Borrar
                         </button>
                       </div>

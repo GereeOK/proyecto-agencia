@@ -157,10 +157,10 @@ const Header = () => {
 
           {!user ? (
             <>
-              <Link to="/login" className="hidden md:inline-flex items-center bg-primary-600 hover:bg-primary-700 text-white py-1.5 px-4 rounded text-sm transition-colors">
+              <Link to="/login" className="hidden md:inline-flex items-center font-semibold bg-sol-400 hover:bg-sol-500 text-primary-900 py-1.5 px-4 rounded text-sm transition-colors">
                 {t("nav.iniciarSesion")}
               </Link>
-              <Link to="/login" className="md:hidden w-9 h-9 flex items-center justify-center bg-primary-600 rounded-full text-white" aria-label={t("nav.iniciarSesion")}>
+              <Link to="/login" className="md:hidden w-9 h-9 flex items-center justify-center bg-sol-400 rounded-full text-primary-900" aria-label={t("nav.iniciarSesion")}>
                 <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
@@ -170,23 +170,23 @@ const Header = () => {
             <>
               {/* Desktop: botones inline */}
               <div className="hidden md:flex items-center gap-2">
-                <Link to="/servicios" className="bg-primary-600 hover:bg-primary-700 text-white py-1.5 px-3 rounded text-sm transition-colors">
+                <Link to="/servicios" className="font-semibold bg-sol-400 hover:bg-sol-500 text-primary-900 py-1.5 px-3 rounded text-sm transition-colors">
                   {t("nav.reservar")}
                 </Link>
-                <Link to="/mis-reservas" className="bg-primary-600 hover:bg-primary-700 text-white py-1.5 px-3 rounded text-sm transition-colors">
+                <Link to="/mis-reservas" className="bg-white/10 hover:bg-white/20 text-white py-1.5 px-3 rounded text-sm transition-colors">
                   {t("nav.misReservas")}
                 </Link>
                 {user.role === "seller" && (
-                  <Link to="/seller" className="bg-primary-600 hover:bg-primary-700 text-white py-1.5 px-3 rounded text-sm transition-colors">
+                  <Link to="/seller" className="bg-white/10 hover:bg-white/20 text-white py-1.5 px-3 rounded text-sm transition-colors">
                     {t("nav.panelVendedor")}
                   </Link>
                 )}
                 {user.role === "admin" && (
                   <>
-                    <Link to="/seller" className="bg-primary-600 hover:bg-primary-700 text-white py-1.5 px-3 rounded text-sm transition-colors">
+                    <Link to="/seller" className="bg-white/10 hover:bg-white/20 text-white py-1.5 px-3 rounded text-sm transition-colors">
                       {t("nav.panelSeller")}
                     </Link>
-                    <Link to="/admin" className="bg-primary-600 hover:bg-primary-700 text-white py-1.5 px-3 rounded text-sm transition-colors">
+                    <Link to="/admin" className="bg-white/10 hover:bg-white/20 text-white py-1.5 px-3 rounded text-sm transition-colors">
                       {t("nav.panelAdmin")}
                     </Link>
                   </>
@@ -289,7 +289,7 @@ const Header = () => {
                 <button
                   key={lang.code}
                   onClick={() => { cambiarIdioma(lang.code); setMobileOpen(false); }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${currentLang.code === lang.code ? "bg-primary-600 text-white" : "bg-white/10 text-gray-200 hover:bg-white/20"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${currentLang.code === lang.code ? "bg-sol-400 text-primary-900" : "bg-white/10 text-gray-200 hover:bg-white/20"}`}
                 >
                   <span>{lang.label}</span>
                 </button>

@@ -45,7 +45,7 @@ const CATEGORIAS = ["Tours", "Gastronomia", "Traslados", "Experiencias"];
 
 const ESTADO_CFG = {
   pendiente:          { cls: "bg-yellow-100 text-yellow-700", label: "Pendiente", icon: HourglassIcon },
-  confirmada_usuario: { cls: "bg-blue-100 text-blue-700",    label: "Esp. confirmación", icon: UserIcon },
+  confirmada_usuario: { cls: "bg-celeste-100 text-celeste-700",    label: "Esp. confirmación", icon: UserIcon },
   confirmada:         { cls: "bg-green-100 text-green-700",  label: "Confirmada", icon: CircleCheckIcon },
   cancelada:          { cls: "bg-red-100 text-red-700",      label: "Cancelada", icon: CircleXIcon },
   pagada:             { cls: "bg-purple-100 text-purple-700",label: "Pagada", icon: CreditCardIcon },
@@ -305,8 +305,8 @@ const ModalGestionReserva = ({ reserva, onClose, initialTab = "detalle" }) => {
 
               {/* Confirmation / status section */}
               {canConfirm && (
-                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-3">
-                  <p className="text-sm text-blue-800 font-medium">
+                <div className="bg-celeste-50 border border-celeste-100 rounded-xl p-4 space-y-3">
+                  <p className="text-sm text-celeste-700 font-medium">
                     El turista ya confirmó su parte. Confirmá vos para finalizar.
                   </p>
                   <button
@@ -827,7 +827,7 @@ const HomeSeller = () => {
                 </span>
               )}
               {t.id === "mensajes" && esperandoConfirmar > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-blue-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 w-5 h-5 bg-celeste-600 text-white text-xs font-bold rounded-full flex items-center justify-center">
                   {esperandoConfirmar}
                 </span>
               )}

@@ -29,7 +29,7 @@ const formatARS = (n) => Number(n || 0).toLocaleString("es-AR");
 
 const ESTADO_CFG = {
   pendiente:          { cls: "bg-yellow-100 text-yellow-800 border-yellow-200", icon: HourglassIcon, bar: "bg-yellow-400", label: "app.pendiente" },
-  confirmada_usuario: { cls: "bg-blue-100 text-blue-700 border-blue-200",       icon: ClockIcon, bar: "bg-blue-400",   label: "app.esperandoSeller" },
+  confirmada_usuario: { cls: "bg-celeste-100 text-celeste-700 border-celeste-100",       icon: ClockIcon, bar: "bg-celeste-600",   label: "app.esperandoSeller" },
   confirmada:         { cls: "bg-green-100 text-green-700 border-green-200",    icon: CircleCheckIcon, bar: "bg-green-400",  label: "app.confirmada" },
   cancelada:          { cls: "bg-red-100 text-red-700 border-red-200",          icon: CircleXIcon, bar: "bg-red-400",    label: "app.cancelada" },
   pagada:             { cls: "bg-purple-100 text-purple-700 border-purple-200", icon: CreditCardIcon, bar: "bg-purple-400", label: "app.pagada" },
@@ -625,7 +625,7 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
               )}
 
               {inicial.estado === "confirmada_usuario" && (
-                <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-blue-700">
+                <div className="bg-celeste-50 border border-celeste-100 rounded-xl p-4 text-sm text-celeste-700">
                   {tr("app.confirmasteTuParteEstamosEsperandoQue")}
                 </div>
               )}

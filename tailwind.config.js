@@ -21,6 +21,20 @@ export default {
           800: "#1c3d2a",
           900: "#152c1e",
         },
+        // Amarillo del sol del logo: botones sobre fondo oscuro o foto, siempre
+        // con letra oscura (9,3:1). No va sobre blanco (1,6:1).
+        sol: {
+          300: "#ffe6a3",
+          400: "#fdc43f",
+          500: "#f3b01d",
+        },
+        // Celeste: solo información y "esperando confirmación".
+        celeste: {
+          50:  "#e2f0ff",
+          100: "#badcfe",
+          600: "#1266a9",
+          700: "#0a4f86",
+        },
       },
     },
   },

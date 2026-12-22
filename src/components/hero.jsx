@@ -11,7 +11,7 @@ const HeroSection = () => {
       <div className="relative z-10 text-center px-6 max-w-2xl">
         <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4">BAIRES ESSENCE</h1>
         <p className="text-white text-lg mb-6">{t("hero.subtitulo")}</p>
-        <a href="#servicios" className="inline-block text-sm text-white bg-primary-600 hover:bg-primary-700 py-2 px-4 rounded">
+        <a href="#servicios" className="inline-block font-semibold bg-sol-400 hover:bg-sol-500 text-primary-900 py-2.5 px-6 rounded">
           {t("hero.verMas")}
         </a>
       </div>
