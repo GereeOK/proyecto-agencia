@@ -63,3 +63,6 @@ serviceAccountKey.json
 
 #scripts
 scripts/
+
+# Mapa del codigo, se genera en cada compu
+graphify-out/
