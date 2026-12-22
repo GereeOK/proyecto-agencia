@@ -4,9 +4,6 @@ import LanguageDetector from "i18next-browser-languagedetector";
 
 import es from "./es.json";
 import en from "./en.json";
-import fr from "./fr.json";
-import pt from "./pt.json";
-import it from "./it.json";
 
 i18n
   .use(LanguageDetector)
@@ -15,12 +12,9 @@ i18n
     resources: {
       es: { translation: es },
       en: { translation: en },
-      fr: { translation: fr },
-      pt: { translation: pt },
-      it: { translation: it },
     },
     fallbackLng: "es",
-    supportedLngs: ["es", "en", "fr", "pt", "it"],
+    supportedLngs: ["es", "en"],
     detection: {
       order: ["localStorage", "navigator"],
       caches: ["localStorage"],

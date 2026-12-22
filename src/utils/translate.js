@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
+import { protegerNombres } from "./glosario";
 
-const TARGET_LANGS = ["en", "fr", "pt", "it"];
+const TARGET_LANGS = ["en"];
 const TRANSLATABLE = ["title", "description", "incluye"];
 
 // Cuando se acaba la cuota gratis o el texto es muy largo, MyMemory manda el
@@ -29,13 +30,13 @@ export const translateServicio = async (form) => {
   await Promise.all(
     calls.map(async ({ lang, field, text }) => {
       try {
-        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=es|${lang}`;
+        const { protegido, reponer } = protegerNombres(text);
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(protegido)}&langpair=es|${lang}`;
         const res = await fetch(url);
         const data = await res.json();
         const translated = data.responseData?.translatedText;
-        if (Number(data.responseStatus) === 200 && traduccionValida(translated) && translated !== text) {
-          results[`${field}_${lang}`] = translated;
-        }
+        const final = Number(data.responseStatus) === 200 && traduccionValida(translated) ? reponer(translated) : null;
+        if (final && final !== text) results[`${field}_${lang}`] = final;
       } catch {
         // silently skip — display will fallback to ES
       }

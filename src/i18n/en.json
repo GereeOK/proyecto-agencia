@@ -308,7 +308,6 @@
     "calendario": "Calendar",
     "detalleDeReserva": "Booking details",
     "fechaDeLaActividad": "Activity date *",
-    "horarioPreferido": "Preferred time",
     "tuComentario": "Your comment",
     "motivoDeCancelacion": "Cancellation reason",
     "confirmasteTuParteEstamosEsperandoQue": "You confirmed your part. We are waiting for the guide to confirm so you can pay.",
@@ -505,8 +504,8 @@
     "noPagasAhora": "You don't pay now. The guide confirms first.",
     "teGuardamosLosLugares": "Your spots are held. The guide approves it once you fill in your details.",
     "pasoReservaste": "You booked",
-    "pasoCompleta": "Fill in the day and travelers",
-    "pasoCompletaTexto": "Choose the day of the activity and add the lead traveler's name and ID.",
+    "pasoCompleta": "Fill in the travelers",
+    "pasoCompletaTexto": "Add the lead traveler's name and ID and confirm your part.",
     "pasoGuia": "The guide confirms it",
     "pasoGuiaTexto": "You will see it as confirmed in My Bookings.",
     "pasoPagas": "You pay",
@@ -520,6 +519,13 @@
     "elegirFechas": "Choose dates",
     "desdeFecha": "from {{fecha}}",
     "hastaFecha": "until {{fecha}}",
-    "fechaYaPaso": "The travel date has passed."
+    "fechaYaPaso": "The travel date has passed.",
+    "horario": "Time *",
+    "elegir": "Choose",
+    "soloElDia": "Available on {{fecha}}.",
+    "diasPosibles": "You can choose between: {{rango}}.",
+    "sinLugaresEseDia": "No spots left that day. Choose another.",
+    "elegirDiaYHorario": "Pick a day and time",
+    "noDisponible": "Not available"
   }
 }

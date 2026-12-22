@@ -244,9 +244,6 @@ const GrupoFamiliar = ({ userId }) => {
 const IDIOMAS = [
   { code: "es", label: "Español" },
   { code: "en", label: "English" },
-  { code: "fr", label: "Français" },
-  { code: "pt", label: "Português" },
-  { code: "it", label: "Italiano" },
 ];
 
 // RF-02: edición básica del perfil (nombre e idioma preferido)
@@ -254,7 +251,7 @@ const MisDatos = () => {
   const { user, actualizarPerfil } = useAuth();
   const { i18n } = useTranslation();
   const [fullname, setFullname] = useState(user?.displayName || "");
-  const [idioma, setIdioma] = useState(user?.idioma || i18n.language?.slice(0, 2) || "es");
+  const [idioma, setIdioma] = useState((user?.idioma || i18n.language)?.startsWith("en") ? "en" : "es");
   const [guardando, setGuardando] = useState(false);
 
   const guardar = async (e) => {

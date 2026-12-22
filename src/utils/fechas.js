@@ -1,10 +1,10 @@
 // Formato de fechas legible para el usuario ("18 dic" / "18 dic – 22 dic").
 // Las fechas del carrito y de las reservas se guardan como "AAAA-MM-DD".
 import { format } from "date-fns";
-import { es, enUS, fr, pt, it } from "date-fns/locale";
+import { es, enUS } from "date-fns/locale";
 import i18n from "../i18n";
 
-const LOCALES = { es, en: enUS, fr, pt, it };
+const LOCALES = { es, en: enUS };
 
 const localeActual = () => LOCALES[(i18n.language || "es").slice(0, 2)] || es;
 

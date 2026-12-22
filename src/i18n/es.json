@@ -308,7 +308,6 @@
     "calendario": "Calendario",
     "detalleDeReserva": "Detalle de Reserva",
     "fechaDeLaActividad": "Fecha de la actividad *",
-    "horarioPreferido": "Horario preferido",
     "tuComentario": "Tu comentario",
     "motivoDeCancelacion": "Motivo de cancelación",
     "confirmasteTuParteEstamosEsperandoQue": "Confirmaste tu parte. Estamos esperando que el seller confirme para habilitar el pago.",
@@ -512,8 +511,8 @@
     "noPagasAhora": "No pagás ahora. Primero lo confirma el guía.",
     "teGuardamosLosLugares": "Te guardamos los lugares. El guía la aprueba cuando completás tus datos.",
     "pasoReservaste": "Reservaste",
-    "pasoCompleta": "Completá el día y los pasajeros",
-    "pasoCompletaTexto": "Elegí el día de la actividad y cargá nombre y DNI del titular.",
+    "pasoCompleta": "Completá los pasajeros",
+    "pasoCompletaTexto": "Cargá nombre y DNI del titular y confirmá tu parte.",
     "pasoGuia": "El guía la confirma",
     "pasoGuiaTexto": "La vas a ver como confirmada en Mis Reservas.",
     "pasoPagas": "Pagás",
@@ -527,6 +526,13 @@
     "elegirFechas": "Elegir fechas",
     "desdeFecha": "desde el {{fecha}}",
     "hastaFecha": "hasta el {{fecha}}",
-    "fechaYaPaso": "La fecha del viaje ya pasó."
+    "fechaYaPaso": "La fecha del viaje ya pasó.",
+    "horario": "Horario *",
+    "elegir": "Elegir",
+    "soloElDia": "Se hace el {{fecha}}.",
+    "diasPosibles": "Podés elegir entre: {{rango}}.",
+    "sinLugaresEseDia": "No quedan lugares ese día. Elegí otro.",
+    "elegirDiaYHorario": "Elegí el día y el horario",
+    "noDisponible": "No disponible"
   }
 }

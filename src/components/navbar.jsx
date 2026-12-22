@@ -17,9 +17,6 @@ const Header = () => {
   const LANGS = [
     { code: "es", label: "ES" },
     { code: "en", label: "EN" },
-    { code: "fr", label: "FR" },
-    { code: "pt", label: "PT" },
-    { code: "it", label: "IT" },
   ];
 
   // Con sesión iniciada, el idioma elegido queda guardado en el perfil
