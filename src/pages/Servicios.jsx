@@ -11,7 +11,7 @@ import Footer from "../components/footer";
 import { useAuth } from "../context/authContext";
 import { useCarrito } from "../context/carritoContext";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
-import { formatRango } from "../utils/fechas";
+import { formatFecha, formatRango } from "../utils/fechas";
 import { getLang, useLang } from "../utils/translate";
 import { getGaleria, getCreditosGaleria } from "../utils/galeria";
 import GaleriaImagenes from "../components/GaleriaImagenes";
@@ -134,7 +134,8 @@ const FechasViaje = ({ variante = "claro" }) => {
   );
 };
 
-// Fecha de Firestore ("from"/"until") -> "AAAA-MM-DD". Los items del carrito
+// Fecha de Firestore ("from"/"until") -> "AAAA-MM-DD", en UTC porque el panel
+// la guarda a medianoche UTC (en hora local se corría un día). Los items del carrito
 // pasan por sessionStorage, donde el Timestamp queda como { seconds }.
 const isoDe = (ts) => {
   const seg = ts?.seconds;
@@ -148,6 +149,21 @@ const disponibleEn = (servicio, { checkin, checkout }) => {
   return (!desde || checkout >= desde) && (!hasta || checkin <= hasta);
 };
 
+// Lugares que quedan, o null si el servicio no controla cupo (mismo criterio
+// que saveReservaTransaccional)
+const lugaresDe = (s) =>
+  s.cupoMaximo == null ? null : Math.max(0, Number(s.cupoActual ?? s.cupoMaximo) || 0);
+
+const Lugares = ({ servicio, className = "" }) => {
+  const lugares = lugaresDe(servicio);
+  if (lugares === null) return null;
+  return (
+    <span className={`font-semibold ${lugares <= 3 ? "text-red-700" : "text-green-800"} ${className}`}>
+      {lugares === 0 ? tr("app.sinLugares") : tr("app.quedanLugares", { count: lugares })}
+    </span>
+  );
+};
+
 const fechasValidas = (c) => Boolean(c.checkin && c.checkout && c.checkout > c.checkin);
 
 // ─────────────────────────────────────────
@@ -158,14 +174,26 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
   const navigate = useNavigate();
   const lang = useLang();
   const { carrito, agregarItem, quitarItem, estaEnCarrito } = useCarrito();
-  const [personasModal, setPersonasModal] = useState(carrito.personas || 1);
+  const lugares = lugaresDe(servicio);
+  const tope = lugares ?? Infinity;
+  const [personasModal, setPersonasModal] = useState(Math.max(1, Math.min(carrito.personas || 1, tope)));
   const enCarrito = estaEnCarrito(servicio.id);
+  const conFechas = fechasValidas(carrito);
+  const fueraDeFecha = conFechas && !disponibleEn(servicio, carrito);
+  const puedeAgregar = conFechas && !fueraDeFecha && lugares !== 0;
 
   const subtotal = servicio.price ? Number(servicio.price) * personasModal : null;
 
   const handleAgregar = () => {
     if (!user) { navigate("/login"); return; }
-    if (!fechasValidas(carrito)) return;
+    if (!conFechas) {
+      // En el celular las fechas quedan más arriba: se lleva al turista hasta ahí
+      const campo = document.getElementById(carrito.checkin ? "checkout-claro" : "checkin-claro");
+      campo?.scrollIntoView({ block: "center" });
+      campo?.focus();
+      return;
+    }
+    if (!puedeAgregar) return;
     agregarItem({ ...servicio, personasSeleccionadas: personasModal });
     onClose();
   };
@@ -184,29 +212,27 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70"
       onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto"
+      <div role="dialog" aria-modal="true" aria-labelledby="detalle-titulo"
+        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}>
+        <button onClick={onClose} aria-label={tr("app.cerrar")}
+          className="absolute top-3 right-3 z-20 w-11 h-11 bg-white rounded-full flex items-center justify-center shadow hover:bg-gray-100">
+          <svg className="w-5 h-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
 
-        {/* Imagen hero */}
-        <div className="relative">
-          <GaleriaImagenes imagenes={getGaleria(servicio)} creditos={getCreditosGaleria(servicio)}
-            alt={getLang(servicio, "title", lang)}
-            className="w-full h-64 object-cover rounded-t-2xl" />
-          <button onClick={onClose} aria-label={tr("app.cerrar")}
-            className="absolute top-3 right-3 w-9 h-9 bg-white/90 rounded-full flex items-center justify-center shadow hover:bg-white">
-            <svg className="w-5 h-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
-          {servicio.categoria && (
-            <div className="absolute bottom-3 left-3"><CatBadge cat={servicio.categoria}/></div>
-          )}
-        </div>
-
-        <div className="flex flex-col md:flex-row">
+        {/* En el celular todo se desliza junto y el botón de reservar queda fijo
+            abajo; en pantallas grandes cada columna se desliza por su cuenta. */}
+        <div className="flex flex-col md:flex-row max-h-[92vh] overflow-y-auto md:overflow-hidden">
           {/* ── Info */}
-          <div className="flex-1 p-6 border-r border-gray-100">
-            <h2 className="text-2xl font-bold text-gray-900 mb-1">{getLang(servicio, "title", lang)}</h2>
+          <div className="md:flex-1 md:min-w-0 md:overflow-y-auto">
+            <GaleriaImagenes imagenes={getGaleria(servicio)} creditos={getCreditosGaleria(servicio)}
+              alt={getLang(servicio, "title", lang)}
+              className="w-full h-56 md:h-80 object-cover" />
+            <div className="p-6">
+            {servicio.categoria && <div className="mb-2"><CatBadge cat={servicio.categoria}/></div>}
+            <h2 id="detalle-titulo" className="text-2xl font-bold text-gray-900 mb-1">{getLang(servicio, "title", lang)}</h2>
             <div className="flex items-center gap-3 flex-wrap">
               <Stars rating={resenas?.avg} count={resenas?.count}/>
               {resenas?.count > 0 && (
@@ -239,17 +265,21 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
               )}
             </div>
 
+            <Lugares servicio={servicio} className="block mt-3 text-sm" />
+
             {/* Disponibilidad */}
             {(servicio.from || servicio.until) && (
-              <div className="mt-3 text-xs text-gray-500 bg-gray-50 rounded-lg px-3 py-2">
+              <div className="mt-3 text-sm text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
                 {tr("servicios.disponible")}{" "}
-                {servicio.from?.toDate ? servicio.from.toDate().toLocaleDateString(lang) : ""}
-                {servicio.from && servicio.until && " → "}
-                {servicio.until?.toDate ? servicio.until.toDate().toLocaleDateString(lang) : ""}
+                {isoDe(servicio.from) && isoDe(servicio.until)
+                  ? formatRango(isoDe(servicio.from), isoDe(servicio.until))
+                  : servicio.from
+                    ? tr("app.desdeFecha", { fecha: formatFecha(isoDe(servicio.from)) })
+                    : tr("app.hastaFecha", { fecha: formatFecha(isoDe(servicio.until)) })}
               </div>
             )}
 
-            <p className="mt-4 text-gray-600 text-sm leading-relaxed">{getLang(servicio, "description", lang)}</p>
+            <p className="mt-4 text-gray-700 text-base leading-relaxed max-w-prose">{getLang(servicio, "description", lang)}</p>
 
             {servicio.incluye && (
               <div className="mt-4 bg-primary-50 rounded-xl p-4">
@@ -267,87 +297,11 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
                 </Suspense>
               </div>
             )}
-          </div>
-
-          {/* ── Panel de acción */}
-          <div className="md:w-72 p-6 bg-gray-50 rounded-b-2xl md:rounded-r-2xl md:rounded-bl-none flex flex-col gap-4">
-            {/* Precio */}
-            <div>
-              {servicio.price ? (
-                <>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">{tr("favoritos.desde")}</p>
-                  <p className="text-3xl font-bold text-gray-900">${formatARS(servicio.price)}</p>
-                  <p className="text-xs text-gray-500">{tr("servicios.porPersona")}</p>
-                </>
-              ) : (
-                <p className="text-sm text-gray-500 italic">{tr("servicios.precioConsultar")}</p>
-              )}
-            </div>
-
-            {/* Personas */}
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-2">{tr("servicios.cantPersonas")}</label>
-              <div className="flex items-center border-2 border-gray-200 rounded-xl overflow-hidden">
-                <button onClick={() => setPersonasModal((p) => Math.max(1, p - 1))}
-                  className="px-4 py-3 text-xl text-gray-500 hover:bg-gray-100 transition-colors">−</button>
-                <span className="flex-1 text-center font-bold text-gray-900">{personasModal}</span>
-                <button onClick={() => setPersonasModal((p) => p + 1)}
-                  className="px-4 py-3 text-xl text-gray-500 hover:bg-gray-100 transition-colors">+</button>
-              </div>
-            </div>
-
-            {/* Fechas del carrito */}
-            <div className="bg-white border border-gray-200 rounded-xl p-3 text-sm text-gray-600">
-              <p className="font-semibold text-gray-800 mb-2">{tr("servicios.tuViaje")}</p>
-              {fechasValidas(carrito)
-                ? <p>{formatRango(carrito.checkin, carrito.checkout)}</p>
-                : <>
-                    <p className="text-xs text-gray-500 mb-2">{tr("app.elegiLasFechasParaPoderReservar")}</p>
-                    <FechasViaje />
-                  </>}
-            </div>
-
-            {/* Subtotal */}
-            {subtotal && (
-              <div className="bg-primary-50 rounded-xl p-3 text-sm">
-                <div className="flex justify-between text-gray-600">
-                  <span>${formatARS(servicio.price)} × {personasModal}</span>
-                  <span>${formatARS(subtotal)}</span>
-                </div>
-                <div className="border-t border-primary-100 mt-2 pt-2 flex justify-between font-bold text-gray-900">
-                  <span>{tr("servicios.subtotal")}</span>
-                  <span>${formatARS(subtotal)}</span>
-                </div>
-              </div>
-            )}
-
-            {/* Botón agregar / quitar */}
-            {!user ? (
-              <Link to="/login"
-                className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-xl text-sm text-center transition-colors">
-                {tr("servicios.iniciaSesionParaReservar")}
-              </Link>
-            ) : enCarrito ? (
-              <div className="flex flex-col gap-2">
-                <div className="w-full bg-green-100 text-green-700 font-semibold py-3 rounded-xl text-sm text-center">
-                  {tr("servicios.agregadoAlCarrito")}
-                </div>
-                <button onClick={handleQuitar}
-                  className="w-full bg-red-50 hover:bg-red-100 text-red-600 font-medium py-2 rounded-xl text-sm transition-colors">
-                  {tr("servicios.quitarDelCarrito")}
-                </button>
-              </div>
-            ) : (
-              <button onClick={handleAgregar} disabled={!fechasValidas(carrito)}
-                className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-xl text-sm transition-colors shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
-                {fechasValidas(carrito) ? tr("servicios.agregarAlCarrito") : tr("app.elegiLasFechasPrimero")}
-              </button>
-            )}
 
             {/* Contacto con el guía */}
             {(servicio.whatsapp || servicio.emailContacto) && (
-              <div className="border-t border-gray-200 pt-4 space-y-2">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{tr("servicios.contactarGuia")}</p>
+              <div className="mt-6 border-t border-gray-200 pt-4 space-y-2">
+                <p className="text-sm font-semibold text-gray-700">{tr("servicios.contactarGuia")}</p>
                 {servicio.whatsapp && (
                   <a
                     href={`https://wa.me/${servicio.whatsapp}?text=Hola%2C+me+interesa+la+experiencia+${encodeURIComponent(getLang(servicio, "title", lang))}`}
@@ -372,7 +326,73 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
                 )}
               </div>
             )}
+            </div>
           </div>
+
+          {/* ── Compra: en el celular "contents" deja el pie pegado al borde del modal */}
+          <aside className="contents md:flex md:flex-col md:w-[22rem] md:border-l md:border-gray-200">
+            <div className="bg-gray-50 px-6 py-6 space-y-6 md:flex-1 md:overflow-y-auto">
+              <p className="md:pr-10 text-sm text-gray-600">
+                {servicio.price
+                  ? <><strong className="text-3xl text-gray-900">${formatARS(servicio.price)}</strong> {tr("servicios.porPersona")}</>
+                  : tr("servicios.precioConsultar")}
+              </p>
+
+              <div>
+                <p className="font-bold text-gray-900 mb-2">{tr("app.cuandoViajas")}</p>
+                <FechasViaje />
+                {fueraDeFecha && (
+                  <p role="alert" className="mt-2 text-sm text-red-700">{tr("app.noDisponibleEnEsasFechas")}</p>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-bold text-gray-900">{tr("app.cuantosSon")}</p>
+                <div className="flex items-center gap-3">
+                  <button type="button" onClick={() => setPersonasModal((p) => Math.max(1, p - 1))}
+                    disabled={personasModal <= 1} aria-label={tr("app.unaPersonaMenos")}
+                    className="w-11 h-11 rounded-xl border border-gray-400 bg-white text-xl text-gray-900 hover:bg-gray-100 disabled:opacity-40">−</button>
+                  <span aria-live="polite" className="min-w-6 text-center text-lg font-semibold text-gray-900">{personasModal}</span>
+                  <button type="button" onClick={() => setPersonasModal((p) => Math.min(tope, p + 1))}
+                    disabled={personasModal >= tope} aria-label={tr("app.unaPersonaMas")}
+                    className="w-11 h-11 rounded-xl border border-gray-400 bg-white text-xl text-gray-900 hover:bg-gray-100 disabled:opacity-40">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div className="sticky bottom-0 md:static bg-white border-t border-gray-200 px-6 py-4 space-y-3">
+              {subtotal && (
+                <div className="flex items-baseline justify-between gap-3 text-gray-700">
+                  <span className="text-sm">{tr("app.totalPor", { personas: tr("app.nPersonas", { count: personasModal }) })}</span>
+                  <strong className="text-xl text-gray-900">${formatARS(subtotal)}</strong>
+                </div>
+              )}
+              {!user ? (
+                <Link to="/login"
+                  className="block w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3.5 rounded-xl text-center transition-colors">
+                  {tr("servicios.iniciaSesionParaReservar")}
+                </Link>
+              ) : enCarrito ? (
+                <>
+                  <p className="w-full bg-green-100 text-green-800 font-semibold py-3 rounded-xl text-center">
+                    {tr("servicios.agregadoAlCarrito")}
+                  </p>
+                  <button onClick={handleQuitar}
+                    className="w-full text-red-700 hover:bg-red-50 font-semibold py-2 rounded-xl text-sm transition-colors">
+                    {tr("servicios.quitarDelCarrito")}
+                  </button>
+                </>
+              ) : (
+                <button onClick={handleAgregar} disabled={conFechas ? !puedeAgregar : lugares === 0}
+                  className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3.5 rounded-xl transition-colors disabled:bg-gray-200 disabled:text-gray-600 disabled:cursor-not-allowed">
+                  {lugares === 0 ? tr("app.sinLugares") : conFechas ? tr("servicios.agregarAlCarrito") : tr("app.elegirFechas")}
+                </button>
+              )}
+              {!enCarrito && lugares !== 0 && (
+                <p className="text-sm text-gray-600 text-center">{tr("app.noPagasAhora")}</p>
+              )}
+            </div>
+          </aside>
         </div>
       </div>
     </div>
@@ -416,7 +436,7 @@ const PanelCarrito = ({ open, onClose }) => {
         setLoading(false);
         return;
       }
-      await saveReservaTransaccional({
+      const ref = await saveReservaTransaccional({
         userId: user.uid,
         fullname: user.displayName || user.email,
         email: user.email,
@@ -435,13 +455,16 @@ const PanelCarrito = ({ open, onClose }) => {
         total,
         ...(comentario.trim() && { comentario: comentario.trim() }),
       });
-      // Lo que necesita la pantalla de éxito para armar el mensaje de WhatsApp
+      // Lo que muestra la pantalla de éxito (resumen, próximo paso y WhatsApp)
       const resumen = {
+        id: ref.id,
+        total,
         checkin: carrito.checkin,
         checkout: carrito.checkout,
         servicios: carrito.items.map((s) => ({
           id: s.id,
-          title: s.title,
+          title: getLang(s, "title", lang),
+          image: s.image || "",
           whatsapp: s.whatsapp || "",
           personas: s.personasSeleccionadas || carrito.personas,
         })),
@@ -473,7 +496,7 @@ const PanelCarrito = ({ open, onClose }) => {
               </span>
             )}
           </h2>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100">
+          <button onClick={onClose} aria-label={tr("app.cerrar")} className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-gray-100">
             <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -510,8 +533,8 @@ const PanelCarrito = ({ open, onClose }) => {
                         <p className="text-sm font-bold text-primary-600 mt-0.5">${formatARS(subtotal)}</p>
                       )}
                     </div>
-                    <button onClick={() => quitarItem(s.id)}
-                      className="text-gray-300 hover:text-red-500 transition-colors flex-shrink-0 self-start mt-1">
+                    <button onClick={() => quitarItem(s.id)} aria-label={`${tr("servicios.quitarDelCarrito")}: ${getLang(s, "title", lang)}`}
+                      className="p-2 -m-2 text-gray-500 hover:text-red-600 transition-colors flex-shrink-0 self-start mt-1">
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
                       </svg>
@@ -539,13 +562,13 @@ const PanelCarrito = ({ open, onClose }) => {
                 placeholder={tr("app.ejViajamosConUnBebeSomos")}
                 className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary-400 resize-none" />
             </div>
-            {error && <p className="text-red-500 text-xs">{error}</p>}
+            {error && <p role="alert" className="text-red-700 text-sm">{error}</p>}
             <button onClick={confirmar} disabled={loading}
               className="w-full bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white font-bold py-4 rounded-xl text-sm transition-colors shadow-md">
               {loading ? tr("servicios.procesando") : tr("servicios.confirmarReserva")}
             </button>
             <button onClick={limpiarCarrito}
-              className="w-full text-gray-400 hover:text-red-500 text-xs text-center transition-colors py-1">
+              className="w-full text-gray-600 hover:text-red-600 text-sm text-center transition-colors py-1">
               {tr("servicios.vaciarCarrito")}
             </button>
           </div>
@@ -721,26 +744,22 @@ const Catalogo = () => {
                 const enCarrito = estaEnCarrito(s.id);
                 return (
                   <div key={s.id}
-                    className={`group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden border-2 ${enCarrito ? "border-primary-400" : "border-transparent"}`}
+                    className={`group flex flex-col bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden border-2 ${enCarrito ? "border-primary-400" : "border-transparent"}`}
                     onClick={() => setSeleccionado(s)}>
                     <div className="relative overflow-hidden">
                       <img src={s.image} alt={getLang(s, "title", lang)}
-                        className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
+                        className={`w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500 ${lugaresDe(s) === 0 ? "grayscale opacity-70" : ""}`}
                         onError={(e) => { e.target.src = "https://placehold.co/400x192?text=Sin+imagen"; }}/>
                       {s.categoria && <div className="absolute top-3 left-3"><CatBadge cat={s.categoria}/></div>}
-                      {s.price && (
-                        <div className="absolute top-3 right-3 bg-white/95 rounded-full px-2.5 py-1 text-xs font-bold text-primary-700 shadow">
-                          ${formatARS(s.price)}
-                        </div>
-                      )}
                       {/* Favorito */}
                       {user && (
                         <button
                           onClick={(e) => handleToggleFav(e, s)}
-                          className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 shadow hover:bg-white transition-colors z-10"
-                          title={favs.has(s.id) ? tr("app.quitarDeFavoritos") : tr("app.guardar")}
+                          className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full bg-white shadow hover:bg-gray-100 transition-colors z-10"
+                          aria-pressed={favs.has(s.id)}
+                          aria-label={favs.has(s.id) ? tr("app.quitarDeFavoritos") : tr("app.guardar")}
                         >
-                          <svg className={`w-4 h-4 transition-colors ${favs.has(s.id) ? "text-red-500 fill-red-500" : "text-gray-400"}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} fill="none">
+                          <svg className={`w-5 h-5 transition-colors ${favs.has(s.id) ? "text-red-500 fill-red-500" : "text-gray-600"}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} fill="none">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                           </svg>
                         </button>
@@ -752,7 +771,7 @@ const Catalogo = () => {
                         </div>
                       )}
                     </div>
-                    <div className="p-4">
+                    <div className="p-4 flex flex-col flex-1">
                       <h3 className="font-bold text-gray-900 mb-1 group-hover:text-primary-600 transition-colors line-clamp-1">
                         {getLang(s, "title", lang)}
                       </h3>
@@ -766,16 +785,24 @@ const Catalogo = () => {
                           </button>
                         )}
                       </div>
-                      <div className="flex gap-3 mt-2 text-xs text-gray-400">
+                      <div className="flex gap-3 mt-2 text-sm text-gray-600">
                         {s.duracion && <span className="inline-flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5" />{s.duracion}</span>}
                         {s.ubicacion && <span className="inline-flex items-center gap-1 min-w-0"><MapPinIcon className="w-3.5 h-3.5 flex-shrink-0" /><span className="truncate">{s.ubicacion}</span></span>}
                       </div>
-                      <p className="text-gray-500 text-sm mt-2 line-clamp-2">{getLang(s, "description", lang)}</p>
-                      <div className="mt-3 flex items-center justify-between">
-                        <span className="text-primary-600 text-sm font-semibold group-hover:underline">
+                      <p className="text-gray-600 text-sm mt-2 line-clamp-2">{getLang(s, "description", lang)}</p>
+                      <Lugares servicio={s} className="mt-2 text-sm" />
+                      <div className="mt-auto pt-4 flex items-center justify-between gap-3">
+                        {s.price
+                          ? <p className="text-sm text-gray-600"><strong className="text-xl text-gray-900">${formatARS(s.price)}</strong> {tr("servicios.porPersona")}</p>
+                          : <p className="text-sm text-gray-600">{tr("servicios.aConsultar")}</p>}
+                        <button type="button" onClick={(e) => { e.stopPropagation(); setSeleccionado(s); }}
+                          aria-label={`${tr("servicios.verDetalles")}: ${getLang(s, "title", lang)}`}
+                          className={`flex-shrink-0 min-h-11 px-4 rounded-xl text-sm font-semibold transition-colors ${
+                            lugaresDe(s) === 0
+                              ? "border border-gray-300 text-gray-800 hover:bg-gray-100"
+                              : "bg-primary-600 hover:bg-primary-700 text-white"}`}>
                           {tr("servicios.verDetalles")}
-                        </span>
-                        {!s.price && <span className="text-xs text-gray-400">{tr("servicios.aConsultar")}</span>}
+                        </button>
                       </div>
                     </div>
                   </div>

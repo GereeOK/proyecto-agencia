@@ -16,7 +16,7 @@ import {
   saveResena,
   getResenasByReserva,
 } from "../firebase/firestore";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { formatRango } from "../utils/fechas";
 import ModalQueja from "../components/ModalQueja";
 import { useTranslation } from "react-i18next";
@@ -903,6 +903,17 @@ const MisReservas = () => {
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [quejaAbierta, setQuejaAbierta] = useState(false);
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const idPedido = searchParams.get("reserva");
+
+  // Desde la pantalla posterior a la reserva se llega con ?reserva=ID: se abre
+  // directo y se limpia la URL para que no se vuelva a abrir al recargar.
+  useEffect(() => {
+    if (!idPedido || loading) return;
+    const r = reservas.find((x) => x.id === idPedido);
+    if (r) setReservaAbierta(r);
+    setSearchParams({}, { replace: true });
+  }, [idPedido, loading, reservas, setSearchParams]);
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
