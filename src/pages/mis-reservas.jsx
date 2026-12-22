@@ -939,8 +939,8 @@ const MisReservas = () => {
   const navigate = useNavigate();
   const lang = useLang();
   const { viajes, sueltas } = agruparPorViaje(reservas);
-  // Primero lo que viene; los viajes terminados, al final
-  const ordenados = [...viajes.filter((v) => !yaTermino(v)), ...viajes.filter(yaTermino).reverse()];
+  const porVenir = viajes.filter((v) => !yaTermino(v));
+  const anteriores = viajes.filter(yaTermino).reverse();
   const [searchParams, setSearchParams] = useSearchParams();
   const idPedido = searchParams.get("reserva");
 
@@ -1029,6 +1029,13 @@ const MisReservas = () => {
     );
   };
 
+  // El próximo viaje arranca abierto
+  const tarjetaViaje = (viaje, i) => (
+    <Viaje key={viaje.id} viaje={viaje} abierto={i === 0} onAbrirReserva={setReservaAbierta}>
+      {viaje.reservas.map(tarjeta)}
+    </Viaje>
+  );
+
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
       <Navbar />
@@ -1060,11 +1067,9 @@ const MisReservas = () => {
           </div>
         ) : (
           <div className="space-y-5">
-            {ordenados.map((viaje, i) => (
-              <Viaje key={viaje.id} viaje={viaje} abierto={i === 0} onAbrirReserva={setReservaAbierta}>
-                {viaje.reservas.map(tarjeta)}
-              </Viaje>
-            ))}
+            {porVenir.map(tarjetaViaje)}
+            {anteriores.length > 0 && <h2 className="pt-3 text-lg font-bold text-gray-900">{tr("viaje.anteriores")}</h2>}
+            {anteriores.map((viaje) => tarjetaViaje(viaje))}
             {sueltas.length > 0 && (
               <section>
                 <h2 className="mb-3 text-lg font-bold text-gray-900">{tr("viaje.canceladas")}</h2>
