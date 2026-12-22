@@ -472,3 +472,38 @@ describe("paquetes: los lee cualquiera, los carga solo el admin", () => {
     await assertFails(setDoc(doc(db(SELLER), "paquetes/p-4"), { titulo: "Mío" }));
   });
 });
+
+describe("reservas con paquete: el descuento es el publicado", () => {
+  const publicado = { nombre: "Clásico", descuento: 10, servicios: ["srv-1", "srv-2"], activo: true };
+  const paquete = (extra = {}) => ({ id: "p-1", nombre: "Clásico", nombre_en: "", descuento: 10, servicios: ["srv-1", "srv-2"], ...extra });
+  const crear = (p) => setDoc(doc(db(TURISTA), "reservas/nueva"), reservaBase({ paquete: p }));
+  beforeEach(() => sembrar("paquetes/p-1", publicado));
+
+  test("con los datos del paquete publicado", async () => {
+    await assertSucceeds(crear(paquete()));
+  });
+  test("con más descuento, con otras actividades o con datos de más: falla", async () => {
+    await assertFails(crear(paquete({ descuento: 90 })));
+    await assertFails(crear(paquete({ servicios: ["srv-1"] })));
+    await assertFails(crear(paquete({ precio: 1 })));
+  });
+  test("con un paquete que no existe o que está dado de baja: falla", async () => {
+    await assertFails(crear(paquete({ id: "otro" })));
+    await assertFails(crear({ descuento: 90, servicios: ["srv-1"] }));
+    await sembrar("paquetes/p-1", { ...publicado, activo: false });
+    await assertFails(crear(paquete()));
+  });
+  test("el turista no lo agrega ni lo cambia después", async () => {
+    await assertFails(updateDoc(doc(db(TURISTA), "reservas/pend"), { paquete: paquete() }));
+  });
+});
+
+describe("datos privados del turista", () => {
+  const ref = (uid) => doc(db(uid), `users/${TURISTA}/privado/viajero`);
+  test("los lee y los guarda solo su dueño", async () => {
+    await assertSucceeds(setDoc(ref(TURISTA), { dni: "30123456", fechaNacimiento: "1990-05-01" }));
+    await assertSucceeds(getDoc(ref(TURISTA)));
+    for (const uid of [OTRO, SELLER, ADMIN, null]) await assertFails(getDoc(ref(uid)));
+    await assertFails(setDoc(ref(SELLER), { dni: "1" }));
+  });
+});

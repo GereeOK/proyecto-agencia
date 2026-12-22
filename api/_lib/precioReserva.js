@@ -18,8 +18,19 @@ const personasValidas = (valor) => {
   return Number.isInteger(n) && n >= 1 && n <= 100 ? n : null;
 };
 
+// Descuento del paquete (%), solo si la reserva conserva todas sus actividades.
+// "paquete" lo controlan las reglas al crear la reserva (ver firestore.rules).
+function descuentosDe({ paquete, servicios = [] }) {
+  const ids = paquete?.servicios || [];
+  const descuento = Number(paquete?.descuento);
+  const completo = ids.length > 0 && ids.every((id) => servicios.some((s) => s.id === id));
+  if (!completo || !(descuento > 0 && descuento < 100)) return {};
+  return Object.fromEntries(ids.map((id) => [id, descuento]));
+}
+
 async function calcularCobro(db, reserva) {
   const servicios = reserva.servicios || [];
+  const descuentos = descuentosDe(reserva);
   if (servicios.length === 0) {
     throw new ErrorReserva(400, "La reserva no tiene experiencias.");
   }
@@ -44,7 +55,8 @@ async function calcularCobro(db, reserva) {
       id: s.id,
       title: String(servicio.title || "Experiencia").slice(0, 250),
       quantity: personas,
-      unit_price: redondear(precio),
+      // Con descuento va a pesos enteros, como lo muestran la web y la app
+      unit_price: descuentos[s.id] ? Math.round(precio * (100 - descuentos[s.id]) / 100) : redondear(precio),
       currency_id: MONEDA,
     });
   }
