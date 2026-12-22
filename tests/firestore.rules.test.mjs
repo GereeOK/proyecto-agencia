@@ -56,7 +56,7 @@ beforeEach(async () => {
   await sembrar("reservas/pend", reservaBase());
   await sembrar("reservas/conf-usuario", reservaBase({ estado: "confirmada_usuario", confirmadoPorUsuario: true }));
   await sembrar("reservas/pagada", reservaBase({ estado: "pagada", pagoId: "123", montoPagado: 200 }));
-  await sembrar("servicios/srv-1", { title: "Tour", cupoMaximo: 10, cupoActual: 10 });
+  await sembrar("servicios/srv-1", { title: "Tour", cupoMaximo: 10 });
 });
 
 describe("users: nadie se sube el rol a sí mismo", () => {
@@ -435,12 +435,27 @@ describe("agencia sin aprobar: solo borradores propios", () => {
   });
 });
 
-describe("servicios: el descuento de cupo sigue funcionando", () => {
-  test("el turista descuenta cupo al reservar", async () => {
-    await assertSucceeds(updateDoc(doc(db(TURISTA), "servicios/srv-1"), { cupoActual: 8 }));
+describe("servicios: lugares por día", () => {
+  const cupo = (uid, fecha = "2026-12-28") => doc(db(uid), `servicios/srv-1/cupos/${fecha}`);
+  test("el turista ocupa lugares hasta el tope", async () => {
+    await assertSucceeds(setDoc(cupo(TURISTA), { ocupados: 4 }));
+    await assertSucceeds(setDoc(cupo(TURISTA), { ocupados: 10 }));
   });
-  test("el turista sube el cupo: falla", async () => {
-    await assertFails(updateDoc(doc(db(TURISTA), "servicios/srv-1"), { cupoActual: 50 }));
+  test("se pasa del tope, libera lugares o suma otros campos: falla", async () => {
+    await assertFails(setDoc(cupo(TURISTA), { ocupados: 11 }));
+    await sembrar("servicios/srv-1/cupos/2026-12-28", { ocupados: 5 });
+    await assertFails(setDoc(cupo(TURISTA), { ocupados: 2 }));
+    await assertFails(deleteDoc(cupo(TURISTA)));
+    await assertFails(setDoc(cupo(TURISTA), { ocupados: 6, nota: "x" }));
+    await assertFails(setDoc(cupo(TURISTA), { ocupados: "6" }));
+  });
+  test("con una fecha mal escrita o sin sesión: falla", async () => {
+    await assertFails(setDoc(cupo(TURISTA, "mañana"), { ocupados: 1 }));
+    await assertFails(setDoc(cupo(null), { ocupados: 1 }));
+  });
+  test("cualquiera ve los lugares; el turista no cambia el tope", async () => {
+    await assertSucceeds(getDoc(cupo(null)));
+    await assertFails(updateDoc(doc(db(TURISTA), "servicios/srv-1"), { cupoMaximo: 99 }));
   });
 });
 

@@ -9,6 +9,7 @@ import {
 import { Timestamp } from "firebase/firestore";
 import EditorGaleria from "../components/EditorGaleria";
 import { getGaleria, getCreditosPorUrl, normalizarGaleria } from "../utils/galeria";
+import { isoDe } from "../utils/disponibilidad";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
 
@@ -48,7 +49,7 @@ const Servicios = () => {
 
   const abrirAdd = () => {
     setCurrentService({
-      title: "", description: "", image: "", imagenes: [], price: "", cupoMaximo: "",
+      title: "", description: "", image: "", imagenes: [], price: "", cupoMaximo: "", horaDesde: "", horaHasta: "",
       from: null, until: null, lat: "", lng: "", activo: true,
       categoria: "", duracion: "", idioma: "", ubicacion: "", incluye: "",
     });
@@ -66,6 +67,8 @@ const Servicios = () => {
       imagenes: getGaleria(servicio),
       price: servicio.price || "",
       cupoMaximo: servicio.cupoMaximo ?? "",
+      horaDesde: servicio.horaDesde || "",
+      horaHasta: servicio.horaHasta || "",
       from: servicio.from || null,
       until: servicio.until || null,
       lat: servicio.lat || "",
@@ -112,6 +115,8 @@ const Servicios = () => {
         cupoMaximo: currentService.cupoMaximo === "" ? null : Number(currentService.cupoMaximo),
         from: currentService.from,
         until: currentService.until,
+        horaDesde: currentService.horaDesde,
+        horaHasta: currentService.horaHasta,
         lat: currentService.lat,
         lng: currentService.lng,
         activo: currentService.activo,
@@ -150,13 +155,7 @@ const Servicios = () => {
     }
   };
 
-  const mostrarFecha = (valor) => {
-    if (!valor) return "-";
-    // Se guarda a medianoche UTC: en hora local se mostraba el día anterior
-    if (valor.toDate) return valor.toDate().toLocaleDateString("es-AR", { timeZone: "UTC" });
-    if (valor instanceof Date) return valor.toLocaleDateString();
-    return "-";
-  };
+  const mostrarFecha = (valor) => isoDe(valor)?.split("-").reverse().join("/") || "-";
 
   // Servicios filtrados
   const serviciosFiltrados = servicios.filter(s => {
@@ -390,14 +389,14 @@ const Servicios = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Cupo máximo (personas)</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Lugares por día</label>
                     <input
                       type="number"
                       min="0"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                       value={currentService.cupoMaximo}
                       onChange={e => setCurrentService({ ...currentService, cupoMaximo: e.target.value })}
-                      placeholder="Dejalo vacío para cupo ilimitado"
+                      placeholder="Vacío: sin límite"
                     />
                   </div>
                 </div>
@@ -478,7 +477,7 @@ const Servicios = () => {
                     <input
                       type="date"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
-                      value={currentService.from?.toDate ? currentService.from.toDate().toISOString().split("T")[0] : currentService.from instanceof Date ? currentService.from.toISOString().split("T")[0] : ""}
+                      value={isoDe(currentService.from) || ""}
                       onChange={e => setCurrentService({ ...currentService, from: e.target.value ? Timestamp.fromDate(new Date(e.target.value)) : null })}
                     />
                   </div>
@@ -487,8 +486,28 @@ const Servicios = () => {
                     <input
                       type="date"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
-                      value={currentService.until?.toDate ? currentService.until.toDate().toISOString().split("T")[0] : currentService.until instanceof Date ? currentService.until.toISOString().split("T")[0] : ""}
+                      value={isoDe(currentService.until) || ""}
                       onChange={e => setCurrentService({ ...currentService, until: e.target.value ? Timestamp.fromDate(new Date(e.target.value)) : null })}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="serv-horaDesde" className="block text-sm font-medium text-gray-700 mb-1">Primer horario de inicio</label>
+                    <input
+                      id="serv-horaDesde"
+                      type="time" step="1800"
+                      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+                      value={currentService.horaDesde}
+                      onChange={e => setCurrentService({ ...currentService, horaDesde: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="serv-horaHasta" className="block text-sm font-medium text-gray-700 mb-1">Último horario de inicio</label>
+                    <input
+                      id="serv-horaHasta"
+                      type="time" step="1800"
+                      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+                      value={currentService.horaHasta}
+                      onChange={e => setCurrentService({ ...currentService, horaHasta: e.target.value })}
                     />
                   </div>
                 </div>

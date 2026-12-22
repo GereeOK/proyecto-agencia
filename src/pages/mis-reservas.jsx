@@ -22,6 +22,8 @@ import ModalQueja from "../components/ModalQueja";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { tr, trDato } from "../utils/tr";
+import { diaValido } from "../utils/disponibilidad";
+import DiaYHorario, { useLugares } from "../components/DiaYHorario";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
 
@@ -55,6 +57,18 @@ const SkeletonCard = () => (
     </div>
   </div>
 );
+
+// Los lugares que ya ocupa esta reserva cuentan como libres para ella
+const ActividadEditable = ({ servicio, reserva, bloqueado, onCambio }) => {
+  const guardado = (reserva.servicios || []).find((s) => s.id === servicio.id);
+  const propios = guardado?.fecha === servicio.fecha ? Number(guardado.personas) || 1 : 0;
+  const lugares = useLugares(servicio, bloqueado ? "" : servicio.fecha, propios);
+  return (
+    <DiaYHorario servicio={servicio} viaje={reserva} fecha={servicio.fecha} horario={servicio.horario}
+      lugares={lugares} disabled={bloqueado}
+      onFecha={(v) => onCambio("fecha", v)} onHorario={(v) => onCambio("horario", v)} />
+  );
+};
 
 // ─── Mini calendario de eventos ──────────────────────────────────────────────
 const CalendarioEventos = ({ servicios, checkin, checkout }) => {
@@ -418,15 +432,15 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
       const actualizada = { ...inicial, servicios, pasajeros, total: datos.total };
       onUpdate?.(actualizada);
       toast.success(tr("app.cambiosGuardados"));
-    } catch {
-      toast.error(tr("app.noSePudieronGuardarLosCambios"));
+    } catch (err) {
+      toast.error(err.sinCupo ? tr("app.sinCupo", { titulo: err.sinCupo.title }) : tr("app.noSePudieronGuardarLosCambios"));
     } finally {
       setGuardando(false);
     }
   };
 
   const handleConfirmar = async () => {
-    const sinFecha = servicios.filter(s => !s.fecha);
+    const sinFecha = servicios.filter(s => !diaValido(s, inicial, s.fecha));
     if (sinFecha.length > 0) {
       toast.error(tr("app.faltaFecha", { titulos: sinFecha.map(s => s.title).join(", ") }));
       setTab("detalle");
@@ -446,8 +460,8 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
       onUpdate?.(actualizada);
       toast.success(tr("app.reservaConfirmadaElSellerVerificaraY"));
       setTimeout(onClose, 2000);
-    } catch {
-      toast.error(tr("app.errorAlConfirmarLaReserva"));
+    } catch (err) {
+      toast.error(err.sinCupo ? tr("app.sinCupo", { titulo: err.sinCupo.title }) : tr("app.errorAlConfirmarLaReserva"));
     } finally {
       setConfirmando(false);
     }
@@ -546,27 +560,9 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
                   </div>
 
                   {/* Fecha + horario */}
-                  <div className="px-4 py-3 grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-500 mb-1">{tr("app.fechaDeLaActividad")}</label>
-                      <input
-                        type="date"
-                        value={s.fecha || ""}
-                        onChange={e => setServicioField(idx, "fecha", e.target.value)}
-                        disabled={bloqueado}
-                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-300 outline-none disabled:bg-gray-50 disabled:text-gray-400"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-500 mb-1">{tr("app.horarioPreferido")}</label>
-                      <input
-                        type="time"
-                        value={s.horario || ""}
-                        onChange={e => setServicioField(idx, "horario", e.target.value)}
-                        disabled={bloqueado}
-                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-300 outline-none disabled:bg-gray-50 disabled:text-gray-400"
-                      />
-                    </div>
+                  <div className="px-4 py-3">
+                    <ActividadEditable servicio={s} reserva={inicial} bloqueado={bloqueado}
+                      onCambio={(campo, valor) => setServicioField(idx, campo, valor)} />
                   </div>
 
                   {/* Contacto guía */}

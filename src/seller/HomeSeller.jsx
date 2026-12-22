@@ -33,6 +33,7 @@ import Footer from "../components/footer";
 import { translateServicio } from "../utils/translate";
 import EditorGaleria from "../components/EditorGaleria";
 import { getGaleria, getCreditosPorUrl, normalizarGaleria } from "../utils/galeria";
+import { isoDe } from "../utils/disponibilidad";
 
 const db = getFirestore(app);
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
@@ -414,7 +415,7 @@ const ModalServicio = ({ servicio, onClose, onSave }) => {
     title: "", description: "", image: "", price: "", cupoMaximo: "",
     categoria: "", duracion: "", idioma: "", ubicacion: "",
     incluye: "", lat: "", lng: "",
-    from: null, until: null, activo: true,
+    from: null, until: null, horaDesde: "", horaHasta: "", activo: true,
     whatsapp: "", emailContacto: "",
     ...servicio,
     imagenes: getGaleria(servicio),
@@ -455,13 +456,6 @@ const ModalServicio = ({ servicio, onClose, onSave }) => {
     } finally {
       setGuardando(false);
     }
-  };
-
-  const dateToString = (val) => {
-    if (!val) return "";
-    if (val.toDate) return val.toDate().toISOString().split("T")[0];
-    if (val instanceof Date) return val.toISOString().split("T")[0];
-    return "";
   };
 
   const inputCls = "w-full border-2 border-gray-200 focus:border-primary-400 rounded-xl px-3 py-2 text-sm outline-none transition-colors";
@@ -515,9 +509,9 @@ const ModalServicio = ({ servicio, onClose, onSave }) => {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Cupo máximo (personas)</label>
+            <label className="block text-xs font-semibold text-gray-600 mb-1">Lugares por día</label>
             <input type="number" min="0" value={form.cupoMaximo ?? ""} onChange={(e) => set("cupoMaximo", e.target.value)}
-              placeholder="Dejalo vacío para cupo ilimitado" className={inputCls} />
+              placeholder="Vacío: sin límite" className={inputCls} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -556,15 +550,25 @@ const ModalServicio = ({ servicio, onClose, onSave }) => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1">Disponible desde</label>
-              <input type="date" value={dateToString(form.from)}
+              <input type="date" value={isoDe(form.from) || ""}
                 onChange={(e) => set("from", e.target.value ? Timestamp.fromDate(new Date(e.target.value)) : null)}
                 className={inputCls} />
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1">Hasta</label>
-              <input type="date" value={dateToString(form.until)}
+              <input type="date" value={isoDe(form.until) || ""}
                 onChange={(e) => set("until", e.target.value ? Timestamp.fromDate(new Date(e.target.value)) : null)}
                 className={inputCls} />
+            </div>
+            <div>
+              <label htmlFor="exp-horaDesde" className="block text-xs font-semibold text-gray-600 mb-1">Primer horario de inicio</label>
+              <input id="exp-horaDesde" type="time" step="1800" value={form.horaDesde || ""}
+                onChange={(e) => set("horaDesde", e.target.value)} className={inputCls} />
+            </div>
+            <div>
+              <label htmlFor="exp-horaHasta" className="block text-xs font-semibold text-gray-600 mb-1">Último horario de inicio</label>
+              <input id="exp-horaHasta" type="time" step="1800" value={form.horaHasta || ""}
+                onChange={(e) => set("horaHasta", e.target.value)} className={inputCls} />
             </div>
           </div>
 

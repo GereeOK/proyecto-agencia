@@ -129,96 +129,93 @@ export const deleteServicio = async (id) => {
 // 3. RESERVAS
 // ==========================================
 
-// MEJORA CRÍTICA (RF-03 – Transaccionalidad + CP8 – Concurrencia):
-// La función original saveReserva() no validaba cupos disponibles ni
-// prevenía duplicados. Esta usa runTransaction() de Firestore para
-// garantizar atomicidad: se leen los cupos de TODOS los servicios del
-// carrito, se validan, y se descuentan junto con la creación de la
-// reserva en una sola operación (evita sobre-reservas concurrentes).
-//
-// Reescrita para el carrito multi-servicio: la versión anterior solo
-// validaba un único "servicioId" pasado por parámetro, y el único caller
-// real (PanelCarrito en Servicios.jsx) nunca lo pasaba, así que la
-// transacción no se ejecutaba nunca. Ahora itera "reserva.servicios[]"
-// (cada item con su "id" y "personas") y no depende de ningún parámetro
-// extra.
+// ── Lugares por día (RF-03 – Transaccionalidad, CP8 – Concurrencia)
+// "servicios/{id}.cupoMaximo" es el tope de personas por día (null: sin límite) y
+// "servicios/{id}/cupos/{fecha}.ocupados" lo ya reservado. Se ocupan en la misma
+// transacción en que se guarda la reserva, así dos turistas no se llevan el
+// mismo lugar. Los libera functions/cupos.js: las reglas no dejan bajarlos acá.
+const refCupo = (servicioId, fecha) => doc(db, "servicios", servicioId, "cupos", fecha);
+
+// Lugares libres de un servicio en una fecha, o null si no tiene límite
+export const fetchLugares = async (servicio, fecha) => {
+  if (servicio.cupoMaximo == null) return null;
+  const snap = await getDoc(refCupo(servicio.id, fecha));
+  return Math.max(0, servicio.cupoMaximo - (snap.data()?.ocupados || 0));
+};
+
+const personasPorDia = (servicios = []) => {
+  const lugares = {};
+  servicios.forEach((s) => {
+    if (!s?.id || !s.fecha) return;
+    const clave = `${s.id}/${s.fecha}`;
+    lugares[clave] = (lugares[clave] || 0) + (Number(s.personas) || 1);
+  });
+  return lugares;
+};
+
+// Lee y valida los lugares que "despues" suma sobre "antes". Devuelve la función
+// que los ocupa: Firestore exige hacer todas las lecturas antes de escribir.
+// Con "forzar" (panel de admin) los cuenta aunque se pase del tope.
+const prepararCupos = async (transaction, antes, despues, { forzar = false } = {}) => {
+  const previos = personasPorDia(antes);
+  const sumas = Object.entries(personasPorDia(despues))
+    .map(([clave, n]) => ({ clave, n: n - (previos[clave] || 0) }))
+    .filter(({ n }) => n > 0);
+
+  const cupos = await Promise.all(sumas.map(async ({ clave, n }) => {
+    const [id, fecha] = clave.split("/");
+    const [servicio, cupo] = await Promise.all([
+      transaction.get(doc(db, "servicios", id)), transaction.get(refCupo(id, fecha)),
+    ]);
+    const maximo = servicio.data()?.cupoMaximo;
+    if (maximo == null) return null; // borrado o sin límite
+    const ocupados = (cupo.data()?.ocupados || 0) + n;
+    if (ocupados > maximo && !forzar) {
+      // "sinCupo" lleva el título para que la pantalla arme el mensaje en su idioma
+      const titulo = despues.find((s) => s.id === id)?.title || "—";
+      throw Object.assign(new Error("Sin cupo suficiente"), { sinCupo: { id, title: titulo, fecha } });
+    }
+    return { ref: refCupo(id, fecha), ocupados };
+  }));
+  return () => cupos.forEach((c) => c && transaction.set(c.ref, { ocupados: c.ocupados }));
+};
+
+// Si otro turista ocupa lugares del mismo día en el medio, la escritura sale con
+// un número viejo y la rechazan las reglas. Firestore no reintenta ese error:
+// se vuelve a leer y a validar.
+const conReintento = async (transaccion) => {
+  try {
+    return await runTransaction(db, transaccion);
+  } catch (err) {
+    if (err.code !== "permission-denied") throw err;
+    return runTransaction(db, transaccion);
+  }
+};
+
 export const saveReservaTransaccional = async (reserva) => {
   // userId (UID de Firebase Auth) es obligatorio: es el campo que usa la
   // app móvil para encontrar las reservas del usuario en Firestore.
   if (!reserva.userId) {
     throw new Error("No se puede crear una reserva sin userId.");
   }
+  const ids = [...new Set((reserva.servicios || []).map((s) => s.id).filter(Boolean))];
 
-  const items = (reserva.servicios || []).filter((s) => s.id);
-
-  if (items.length === 0) {
-    // Sin servicios identificables: no hay cupos que validar.
-    return addDoc(collection(db, "reservas"), {
-      ...reserva,
-      companyIds: [],
-      estado: "pendiente",
-      timestamp: serverTimestamp(),
-    });
-  }
-
-  const servicioRefs = items.map((s) => doc(db, "servicios", s.id));
-
-  const intentar = () => runTransaction(db, async (transaction) => {
-    // 1. Leer TODOS los servicios antes de escribir nada (Firestore exige
-    // que todas las lecturas de una transacción ocurran antes de los writes).
-    const snaps = await Promise.all(servicioRefs.map((ref) => transaction.get(ref)));
-
-    // 2. Validar disponibilidad de cada uno.
-    snaps.forEach((snap, i) => {
-      if (!snap.exists()) return; // servicio borrado: no se controla cupo
-      const servicio = snap.data();
-      if (servicio.cupoMaximo == null) return; // sin límite de cupo
-
-      const cupoActual = servicio.cupoActual ?? servicio.cupoMaximo;
-      const personasPedidas = Number(items[i].personas) || 1;
-      if (cupoActual < personasPedidas) {
-        // "sinCupo" lleva el título para que la pantalla arme el mensaje en su idioma
-        throw Object.assign(new Error("Sin cupo suficiente"), { sinCupo: { id: items[i].id, title: items[i].title || "—" } });
-      }
-    });
-
-    // 3. Descontar cupos (ya validados arriba, en la misma transacción).
-    snaps.forEach((snap, i) => {
-      if (!snap.exists()) return;
-      const servicio = snap.data();
-      if (servicio.cupoMaximo == null) return;
-
-      const cupoActual = servicio.cupoActual ?? servicio.cupoMaximo;
-      const personasPedidas = Number(items[i].personas) || 1;
-      transaction.update(servicioRefs[i], { cupoActual: cupoActual - personasPedidas });
-    });
-
-    // 4. Crear la reserva dentro de la misma transacción. "companyIds" sale
-    // de los servicios leídos (no del carrito): con eso cada seller ve y
-    // edita solo las reservas de su empresa (RF-09, ver firestore.rules).
-    const companyIds = [...new Set(
-      snaps.filter((snap) => snap.exists()).map((snap) => snap.data().companyId).filter(Boolean)
-    )];
+  return conReintento(async (transaction) => {
+    const snaps = await Promise.all(ids.map((id) => transaction.get(doc(db, "servicios", id))));
+    const ocupar = await prepararCupos(transaction, [], reserva.servicios);
+    // "companyIds" sale de los servicios leídos (no del carrito): con eso cada
+    // seller ve y edita solo las reservas de su empresa (RF-09, ver firestore.rules).
+    const companyIds = [...new Set(snaps.map((snap) => snap.data()?.companyId).filter(Boolean))];
     const reservaRef = doc(collection(db, "reservas"));
+    ocupar();
     transaction.set(reservaRef, {
       ...reserva,
       companyIds,
       estado: "pendiente", // RF-03: Estado inicial siempre "pendiente"
       timestamp: serverTimestamp(),
     });
-
     return reservaRef;
   });
-
-  try {
-    return await intentar();
-  } catch (err) {
-    // Si otro turista reservó el mismo servicio en el medio, el descuento sale
-    // con un cupo viejo y lo rechazan las reglas ("cupoActual" solo puede
-    // bajar). Firestore no reintenta ese error: se vuelve a leer y a validar.
-    if (err.code !== "permission-denied") throw err;
-    return intentar();
-  }
 };
 
 // Devuelve, de los servicioIds pasados, cuáles ya están en una reserva
@@ -267,12 +264,17 @@ export const fetchReservas = async () => {
   return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
 };
 
-// Actualizar reserva
-export const updateReserva = async (reserva) => {
+// Actualizar reserva (panel de admin). Si suma personas o servicios, cuenta los lugares.
+export const updateReserva = (reserva) => {
   const { id, ...rest } = reserva;
-  await updateDoc(doc(db, "reservas", id), {
-    ...rest,
-    timestamp: serverTimestamp(),
+  const ref = doc(db, "reservas", id);
+  return runTransaction(db, async (transaction) => {
+    const actual = (await transaction.get(ref)).data();
+    const ocupar = rest.estado === "cancelada" || !rest.servicios
+      ? () => {}
+      : await prepararCupos(transaction, actual.estado === "cancelada" ? [] : actual.servicios, rest.servicios, { forzar: true });
+    ocupar();
+    transaction.update(ref, { ...rest, timestamp: serverTimestamp() });
   });
 };
 
@@ -511,10 +513,15 @@ export const saveGrupoFamiliar = async (userId, miembros) => {
 
 // Lo que edita el turista mientras la reserva está pendiente: servicios
 // (personas, fecha y horario por ítem), pasajeros y el total que sale de
-// ellos. Va en una sola escritura para que no quede a medio guardar.
-export const guardarDatosReserva = async (reservaId, { servicios, pasajeros, total }) => {
-  return updateDoc(doc(db, "reservas", reservaId), { servicios, pasajeros, total });
-};
+// ellos. Va en una sola transacción, con los lugares que suma.
+export const guardarDatosReserva = (reservaId, { servicios, pasajeros, total }) =>
+  conReintento(async (transaction) => {
+    const ref = doc(db, "reservas", reservaId);
+    const actual = (await transaction.get(ref)).data();
+    const ocupar = await prepararCupos(transaction, actual.servicios, servicios);
+    ocupar();
+    transaction.update(ref, { servicios, pasajeros, total });
+  });
 
 // El usuario confirma su parte → bloquea edición, seller puede confirmar
 export const confirmarReservaPorUsuario = async (reservaId) => {

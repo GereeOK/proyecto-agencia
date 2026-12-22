@@ -16,6 +16,8 @@ import { getLang, useLang } from "../utils/translate";
 import { getGaleria, getCreditosGaleria } from "../utils/galeria";
 import GaleriaImagenes from "../components/GaleriaImagenes";
 import { tr, trDato } from "../utils/tr";
+import { diasPosibles, diaValido, horariosDe, isoDe } from "../utils/disponibilidad";
+import DiaYHorario, { useLugares } from "../components/DiaYHorario";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
 
@@ -134,35 +136,8 @@ const FechasViaje = ({ variante = "claro" }) => {
   );
 };
 
-// Fecha de Firestore ("from"/"until") -> "AAAA-MM-DD", en UTC porque el panel
-// la guarda a medianoche UTC (en hora local se corría un día). Los items del carrito
-// pasan por sessionStorage, donde el Timestamp queda como { seconds }.
-const isoDe = (ts) => {
-  const seg = ts?.seconds;
-  return seg == null ? null : new Date(seg * 1000).toISOString().slice(0, 10);
-};
-
 // El servicio se ofrece al menos un día del viaje; sin fechas cargadas, siempre
-const disponibleEn = (servicio, { checkin, checkout }) => {
-  const desde = isoDe(servicio.from);
-  const hasta = isoDe(servicio.until);
-  return (!desde || checkout >= desde) && (!hasta || checkin <= hasta);
-};
-
-// Lugares que quedan, o null si el servicio no controla cupo (mismo criterio
-// que saveReservaTransaccional)
-const lugaresDe = (s) =>
-  s.cupoMaximo == null ? null : Math.max(0, Number(s.cupoActual ?? s.cupoMaximo) || 0);
-
-const Lugares = ({ servicio, className = "" }) => {
-  const lugares = lugaresDe(servicio);
-  if (lugares === null) return null;
-  return (
-    <span className={`font-semibold ${lugares <= 3 ? "text-red-700" : "text-green-800"} ${className}`}>
-      {lugares === 0 ? tr("app.sinLugares") : tr("app.quedanLugares", { count: lugares })}
-    </span>
-  );
-};
+const disponibleEn = (servicio, viaje) => diasPosibles(servicio, viaje) !== null;
 
 const fechasValidas = (c) => Boolean(c.checkin && c.checkout && c.checkout > c.checkin);
 
@@ -174,13 +149,22 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
   const navigate = useNavigate();
   const lang = useLang();
   const { carrito, agregarItem, quitarItem, estaEnCarrito } = useCarrito();
-  const lugares = lugaresDe(servicio);
-  const tope = lugares ?? Infinity;
-  const [personasModal, setPersonasModal] = useState(Math.max(1, Math.min(carrito.personas || 1, tope)));
+  const enElCarrito = carrito.items.find((s) => s.id === servicio.id);
+  const horarios = horariosDe(servicio);
+  const [fechaElegida, setFechaElegida] = useState(enElCarrito?.fecha || "");
+  const [horario, setHorario] = useState(enElCarrito?.horario || (horarios.length === 1 ? horarios[0] : ""));
+  const dias = fechasValidas(carrito) ? diasPosibles(servicio, carrito) : null;
+  // Con un solo día posible no hay nada que elegir; si cambian las fechas del viaje se vuelve a pedir
+  const fecha = dias && dias.min === dias.max ? dias.min : diaValido(servicio, carrito, fechaElegida) ? fechaElegida : "";
+  const lugares = useLugares(servicio, fecha);
+  const tope = lugares ?? servicio.cupoMaximo ?? Infinity;
+  const [personasModal, setPersonasModal] = useState(Math.max(1, carrito.personas || 1));
   const enCarrito = estaEnCarrito(servicio.id);
   const conFechas = fechasValidas(carrito);
   const fueraDeFecha = conFechas && !disponibleEn(servicio, carrito);
-  const puedeAgregar = conFechas && !fueraDeFecha && lugares !== 0;
+  const faltaElegir = !fecha || (horarios.length > 0 && !horario);
+  const sinLugar = lugares != null && lugares < personasModal;
+  const puedeAgregar = conFechas && !fueraDeFecha && !faltaElegir && !sinLugar && lugares !== undefined;
 
   const subtotal = servicio.price ? Number(servicio.price) * personasModal : null;
 
@@ -194,7 +178,7 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
       return;
     }
     if (!puedeAgregar) return;
-    agregarItem({ ...servicio, personasSeleccionadas: personasModal });
+    agregarItem({ ...servicio, personasSeleccionadas: personasModal, fecha, horario });
     onClose();
   };
 
@@ -265,8 +249,6 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
               )}
             </div>
 
-            <Lugares servicio={servicio} className="block mt-3 text-sm" />
-
             {/* Disponibilidad */}
             {(servicio.from || servicio.until) && (
               <div className="mt-3 text-sm text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
@@ -276,6 +258,7 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
                   : servicio.from
                     ? tr("app.desdeFecha", { fecha: formatFecha(isoDe(servicio.from)) })
                     : tr("app.hastaFecha", { fecha: formatFecha(isoDe(servicio.until)) })}
+                {horarios.length > 0 && <> · {horarios.length > 1 ? `${horarios[0]} – ${horarios.at(-1)}` : horarios[0]}</>}
               </div>
             )}
 
@@ -341,8 +324,11 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
               <div>
                 <p className="font-bold text-gray-900 mb-2">{tr("app.cuandoViajas")}</p>
                 <FechasViaje />
-                {fueraDeFecha && (
-                  <p role="alert" className="mt-2 text-sm text-red-700">{tr("app.noDisponibleEnEsasFechas")}</p>
+                {conFechas && !enCarrito && (
+                  <div className="mt-4">
+                    <DiaYHorario servicio={servicio} viaje={carrito} fecha={fecha} horario={horario} lugares={lugares}
+                      onFecha={setFechaElegida} onHorario={setHorario} />
+                  </div>
                 )}
               </div>
 
@@ -383,12 +369,12 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
                   </button>
                 </>
               ) : (
-                <button onClick={handleAgregar} disabled={conFechas ? !puedeAgregar : lugares === 0}
+                <button onClick={handleAgregar} disabled={conFechas && !puedeAgregar}
                   className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3.5 rounded-xl transition-colors disabled:bg-gray-200 disabled:text-gray-600 disabled:cursor-not-allowed">
-                  {lugares === 0 ? tr("app.sinLugares") : conFechas ? tr("servicios.agregarAlCarrito") : tr("app.elegirFechas")}
+                  {!conFechas ? tr("app.elegirFechas") : fueraDeFecha ? tr("app.noDisponible") : faltaElegir ? tr("app.elegirDiaYHorario") : sinLugar ? tr("app.sinLugares") : tr("servicios.agregarAlCarrito")}
                 </button>
               )}
-              {!enCarrito && lugares !== 0 && (
+              {!enCarrito && !sinLugar && (
                 <p className="text-sm text-gray-600 text-center">{tr("app.noPagasAhora")}</p>
               )}
             </div>
@@ -421,7 +407,7 @@ const PanelCarrito = ({ open, onClose }) => {
     if (!user) { navigate("/login"); return; }
     if (carrito.items.length === 0) return;
     if (!fechasValidas(carrito)) { setError(tr("app.elegiLasFechasDeLlegadaY")); return; }
-    const fueraDeFecha = carrito.items.filter((s) => !disponibleEn(s, carrito));
+    const fueraDeFecha = carrito.items.filter((s) => !diaValido(s, carrito, s.fecha));
     if (fueraDeFecha.length > 0) {
       setError(tr("app.fechaNoDisponible", { titulos: fueraDeFecha.map((s) => getLang(s, "title", lang)).join(", ") }));
       return;
@@ -451,8 +437,11 @@ const PanelCarrito = ({ open, onClose }) => {
           lat: s.lat || null,
           lng: s.lng || null,
           personas: s.personasSeleccionadas || carrito.personas,
+          fecha: s.fecha,
+          ...(s.horario && { horario: s.horario }),
         })),
         total,
+        idioma: lang?.startsWith("en") ? "en" : "es", // el de los emails
         ...(comentario.trim() && { comentario: comentario.trim() }),
       });
       // Lo que muestra la pantalla de éxito (resumen, próximo paso y WhatsApp)
@@ -528,7 +517,9 @@ const PanelCarrito = ({ open, onClose }) => {
                       onError={(e) => { e.target.src = "https://placehold.co/80x64?text=img"; }}/>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-gray-800 text-sm truncate">{getLang(s, "title", lang)}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">{tr("app.nPersonas", { count: personas })}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        {[tr("app.nPersonas", { count: personas }), s.fecha && formatFecha(s.fecha), s.horario].filter(Boolean).join(" · ")}
+                      </p>
                       {subtotal && (
                         <p className="text-sm font-bold text-primary-600 mt-0.5">${formatARS(subtotal)}</p>
                       )}
@@ -748,7 +739,7 @@ const Catalogo = () => {
                     onClick={() => setSeleccionado(s)}>
                     <div className="relative overflow-hidden">
                       <img src={s.image} alt={getLang(s, "title", lang)}
-                        className={`w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500 ${lugaresDe(s) === 0 ? "grayscale opacity-70" : ""}`}
+                        className={`w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500`}
                         onError={(e) => { e.target.src = "https://placehold.co/400x192?text=Sin+imagen"; }}/>
                       {s.categoria && <div className="absolute top-3 left-3"><CatBadge cat={s.categoria}/></div>}
                       {/* Favorito */}
@@ -790,17 +781,13 @@ const Catalogo = () => {
                         {s.ubicacion && <span className="inline-flex items-center gap-1 min-w-0"><MapPinIcon className="w-3.5 h-3.5 flex-shrink-0" /><span className="truncate">{s.ubicacion}</span></span>}
                       </div>
                       <p className="text-gray-600 text-sm mt-2 line-clamp-2">{getLang(s, "description", lang)}</p>
-                      <Lugares servicio={s} className="mt-2 text-sm" />
                       <div className="mt-auto pt-4 flex items-center justify-between gap-3">
                         {s.price
                           ? <p className="text-sm text-gray-600"><strong className="text-xl text-gray-900">${formatARS(s.price)}</strong> {tr("servicios.porPersona")}</p>
                           : <p className="text-sm text-gray-600">{tr("servicios.aConsultar")}</p>}
                         <button type="button" onClick={(e) => { e.stopPropagation(); setSeleccionado(s); }}
                           aria-label={`${tr("servicios.verDetalles")}: ${getLang(s, "title", lang)}`}
-                          className={`flex-shrink-0 min-h-11 px-4 rounded-xl text-sm font-semibold transition-colors ${
-                            lugaresDe(s) === 0
-                              ? "border border-gray-300 text-gray-800 hover:bg-gray-100"
-                              : "bg-primary-600 hover:bg-primary-700 text-white"}`}>
+                          className="flex-shrink-0 min-h-11 px-4 rounded-xl text-sm font-semibold transition-colors bg-primary-600 hover:bg-primary-700 text-white">
                           {tr("servicios.verDetalles")}
                         </button>
                       </div>

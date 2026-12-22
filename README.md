@@ -41,7 +41,7 @@ Las reglas de Firestore (`firestore.rules`) están duplicadas en ambos repos y h
 - Pago online con MercadoPago (PayPal está implementado pero deshabilitado hasta tener credenciales)
 - Historial de reservas + calificación post-experiencia
 - Favoritos guardados
-- Interfaz en 5 idiomas: ES / EN / FR / PT / IT
+- Interfaz en español e inglés
 
 ### Vendedores (panel seller)
 - CRUD de experiencias con mapa interactivo
@@ -170,8 +170,9 @@ Los usuarios con `activo: false` son redirigidos al login automáticamente.
 | Colección | Descripción |
 |---|---|
 | `users` | Perfiles, roles, grupo familiar |
-| `servicios` | Experiencias + traducciones automáticas (`title_en`, `title_fr`…). Galería: `imagenes` (URLs en orden), `image` (portada = `imagenes[0]`) e `imagenesCreditos` (crédito de cada foto, mismo orden; se muestra con el botón de información) |
-| `reservas` | Estado, pasajeros, fechas y horarios por actividad |
+| `servicios` | Experiencias + traducción automática al inglés (`title_en`…). Disponibilidad: `from` y `until` (días), `horaDesde` y `horaHasta` (horarios de inicio) y `cupoMaximo` (lugares por día; vacío = sin límite). Galería: `imagenes` (URLs en orden), `image` (portada = `imagenes[0]`) e `imagenesCreditos` (crédito de cada foto, mismo orden; se muestra con el botón de información) |
+| `servicios/{id}/cupos/{fecha}` | Lugares ocupados ese día (`ocupados`). Se ocupan al reservar y los libera `functions/` del repo de la app |
+| `reservas` | Estado, pasajeros, fechas y horarios por actividad, e `idioma` del turista para los emails |
 | `reservas/{id}/mensajes` | Chat en tiempo real |
 | `messages` | Consultas del formulario de contacto |
 | `companies` | Datos de empresa para sellers |
@@ -192,9 +193,9 @@ pendiente → confirmada_usuario → confirmada → pagada → finalizada
 
 ## Internacionalización
 
-Las pantallas públicas y del turista están en 5 idiomas (ES / EN / FR / PT / IT); los paneles de seller y admin, solo en español. El idioma elegido se guarda en `users/{uid}.idioma`. Fuera de los componentes se traduce con `tr()` (`src/utils/tr.js`).
+Las pantallas públicas y del turista están en español e inglés; los paneles de seller y admin, solo en español. El idioma elegido se guarda en `users/{uid}.idioma`. Fuera de los componentes se traduce con `tr()` (`src/utils/tr.js`).
 
-El contenido dinámico (título, descripción e incluye de cada experiencia) **se traduce automáticamente al guardar** desde el panel seller, usando la API gratuita de MyMemory. La interfaz usa `getLang(servicio, campo, idioma)` con fallback al español.
+El contenido dinámico (título, descripción e incluye de cada experiencia) **se traduce automáticamente al guardar** desde el panel seller, usando la API gratuita de MyMemory. Los nombres propios de `src/utils/glosario.js` no se traducen. La interfaz usa `getLang(servicio, campo, idioma)` con fallback al español.
 
 ---
 

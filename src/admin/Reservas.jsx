@@ -405,7 +405,7 @@ const ReservasAdmin = () => {
             );
           })}
           <p className="text-xs text-gray-500 mb-1">
-            Cambiar personas o servicios recalcula el total de la reserva, pero no ajusta el cupo de la experiencia.
+            Cambiar personas o servicios recalcula el total y los lugares ocupados de ese día.
           </p>
           {["pagada", "finalizada"].includes(reservaEditando.estado) && (
             <p className="text-xs text-red-600 font-medium mb-1">
