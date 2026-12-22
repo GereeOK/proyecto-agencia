@@ -20,22 +20,22 @@
     "abrirMenu": "Abrir menú"
   },
   "hero": {
-    "subtitulo": "Explorá Buenos Aires de una forma diferente. Viví experiencias auténticas que combinan cultura, sabores y rincones únicos de la ciudad que nunca duerme.",
-    "verMas": "Ver más"
+    "subtitulo": "Reservá tours, comidas, traslados y experiencias en Buenos Aires. Elegís las fechas y el guía te confirma.",
+    "verMas": "Ver experiencias"
   },
   "nosotros": {
     "titulo": "Nosotros",
-    "descripcion": "En Baires Essence somos un equipo apasionado por mostrar lo mejor de Buenos Aires. Con años de experiencia en turismo, diseñamos experiencias a medida: desde traslados VIP en aeropuertos hasta inolvidables city-tours y estancias en la provincia. ¡Te acompañamos en cada paso de tu viaje!"
+    "descripcion": "Baires Essence reúne a quienes ofrecen tours, gastronomía, traslados y experiencias en Buenos Aires. Reservás acá, hablás con el guía por chat y pagás cuando te confirma."
   },
   "cards": {
     "titulo": "Servicios",
-    "subtitulo": "Experiencias únicas en Buenos Aires y alrededores.",
+    "subtitulo": "En Buenos Aires y alrededores.",
     "reservar": "Reservar"
   },
   "testimonios": {
     "titulo": "Lo que dicen los viajeros",
-    "subtitulo": "Opiniones reales de personas que vivieron nuestras experiencias",
-    "sinResenias": "Todavía no hay reseñas. ¡Sé el primero en dejar la tuya!",
+    "subtitulo": "Reseñas de los viajeros",
+    "sinResenias": "Todavía no hay reseñas. Dejá la primera.",
     "sinComentario": "Sin comentario.",
     "tipoExperiencia": "Experiencia",
     "tipoEmpresa": "Empresa",

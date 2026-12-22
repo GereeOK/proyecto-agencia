@@ -20,22 +20,22 @@
     "abrirMenu": "Apri menu"
   },
   "hero": {
-    "subtitulo": "Esplora Buenos Aires in modo diverso. Vivi esperienze autentiche che fondono cultura, sapori e angoli unici della città che non dorme mai.",
-    "verMas": "Scopri"
+    "subtitulo": "Prenota tour, pasti, transfer ed esperienze a Buenos Aires. Scegli le date e la guida conferma.",
+    "verMas": "Vedi le esperienze"
   },
   "nosotros": {
     "titulo": "Chi siamo",
-    "descripcion": "In Baires Essence siamo un team appassionato nel mostrare il meglio di Buenos Aires. Con anni di esperienza nel turismo, progettiamo esperienze su misura: dai transfer VIP agli aeroporti agli indimenticabili city tour e soggiorni in provincia. Ti accompagniamo in ogni fase del tuo viaggio!"
+    "descripcion": "Baires Essence riunisce chi offre tour, gastronomia, transfer ed esperienze a Buenos Aires. Prenoti qui, parli con la guida in chat e paghi quando conferma."
   },
   "cards": {
     "titulo": "Servizi",
-    "subtitulo": "Esperienze uniche a Buenos Aires e dintorni.",
+    "subtitulo": "A Buenos Aires e dintorni.",
     "reservar": "Prenota"
   },
   "testimonios": {
     "titulo": "Cosa dicono i viaggiatori",
-    "subtitulo": "Recensioni reali di persone che hanno vissuto le nostre esperienze",
-    "sinResenias": "Ancora nessuna recensione. Sii il primo a lasciare la tua!",
+    "subtitulo": "Recensioni dei viaggiatori",
+    "sinResenias": "Ancora nessuna recensione. Lascia la prima.",
     "sinComentario": "Nessun commento.",
     "tipoExperiencia": "Esperienza",
     "tipoEmpresa": "Azienda",
