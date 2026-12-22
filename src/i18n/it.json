@@ -526,6 +526,7 @@
     "viaje": "Viaggio",
     "elegirFechas": "Scegli le date",
     "desdeFecha": "dal {{fecha}}",
-    "hastaFecha": "fino al {{fecha}}"
+    "hastaFecha": "fino al {{fecha}}",
+    "fechaYaPaso": "La data del viaggio è passata."
   }
 }

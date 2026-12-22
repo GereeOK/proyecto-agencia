@@ -17,7 +17,7 @@ import {
   getResenasByReserva,
 } from "../firebase/firestore";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { formatRango } from "../utils/fechas";
+import { formatRango, yaTermino } from "../utils/fechas";
 import ModalQueja from "../components/ModalQueja";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
@@ -980,6 +980,10 @@ const MisReservas = () => {
 
                     {total > 0 && (
                       <p className="text-sm font-bold text-primary-600 mb-4">{tr("app.totalMonto", { monto: formatARS(total) })}</p>
+                    )}
+
+                    {["pendiente", "confirmada_usuario"].includes(reserva.estado) && yaTermino(reserva) && (
+                      <p className="mb-4 text-sm text-amber-900 bg-amber-50 rounded-lg px-3 py-2">{tr("app.fechaYaPaso")}</p>
                     )}
 
                     <div className="flex gap-2">

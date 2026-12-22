@@ -519,6 +519,7 @@
     "viaje": "Trip",
     "elegirFechas": "Choose dates",
     "desdeFecha": "from {{fecha}}",
-    "hastaFecha": "until {{fecha}}"
+    "hastaFecha": "until {{fecha}}",
+    "fechaYaPaso": "The travel date has passed."
   }
 }
