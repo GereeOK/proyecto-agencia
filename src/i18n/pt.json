@@ -504,6 +504,7 @@
     "reservaDe": "Reserva: {{fechas}}",
     "imagenNDe": "{{alt}} ({{n}} de {{total}})",
     "verImagen": "Ver imagem {{n}}",
-    "waReserva": "Olá, acabei de reservar \"{{titulo}}\" na Baires Essence para {{personas}} ({{fechas}})."
+    "waReserva": "Olá, acabei de reservar \"{{titulo}}\" na Baires Essence para {{personas}} ({{fechas}}).",
+    "fechaNoDisponible": "\"{{titulos}}\" não está disponível nas datas da sua viagem. Mude as datas ou remova do carrinho."
   }
 }

@@ -498,6 +498,7 @@
     "reservaDe": "Booking: {{fechas}}",
     "imagenNDe": "{{alt}} ({{n}} of {{total}})",
     "verImagen": "View image {{n}}",
-    "waReserva": "Hi, I just booked \"{{titulo}}\" on Baires Essence for {{personas}} ({{fechas}})."
+    "waReserva": "Hi, I just booked \"{{titulo}}\" on Baires Essence for {{personas}} ({{fechas}}).",
+    "fechaNoDisponible": "\"{{titulos}}\" is not available on your travel dates. Change the dates or remove it from the cart."
   }
 }

@@ -47,6 +47,10 @@ export const CarritoProvider = ({ children }) => {
       items: prev.items.filter((i) => i.id !== servicioId),
     }));
 
+  // Vive en el carrito para no perderse si hay que volver a iniciar sesión
+  const setComentario = (comentario) =>
+    setCarrito((prev) => ({ ...prev, comentario }));
+
   const limpiarCarrito = () =>
     setCarrito({ items: [], checkin: "", checkout: "", personas: 1 });
 
@@ -61,6 +65,7 @@ export const CarritoProvider = ({ children }) => {
         setPersonas,
         agregarItem,
         quitarItem,
+        setComentario,
         limpiarCarrito,
         estaEnCarrito,
       }}

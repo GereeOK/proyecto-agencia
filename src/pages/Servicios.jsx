@@ -134,6 +134,20 @@ const FechasViaje = ({ variante = "claro" }) => {
   );
 };
 
+// Fecha de Firestore ("from"/"until") -> "AAAA-MM-DD". Los items del carrito
+// pasan por sessionStorage, donde el Timestamp queda como { seconds }.
+const isoDe = (ts) => {
+  const seg = ts?.seconds;
+  return seg == null ? null : new Date(seg * 1000).toISOString().slice(0, 10);
+};
+
+// El servicio se ofrece al menos un día del viaje; sin fechas cargadas, siempre
+const disponibleEn = (servicio, { checkin, checkout }) => {
+  const desde = isoDe(servicio.from);
+  const hasta = isoDe(servicio.until);
+  return (!desde || checkout >= desde) && (!hasta || checkin <= hasta);
+};
+
 const fechasValidas = (c) => Boolean(c.checkin && c.checkout && c.checkout > c.checkin);
 
 // ─────────────────────────────────────────
@@ -372,10 +386,10 @@ const PanelCarrito = ({ open, onClose }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const lang = useLang();
-  const { carrito, quitarItem, limpiarCarrito } = useCarrito();
+  const { carrito, quitarItem, limpiarCarrito, setComentario } = useCarrito();
+  const comentario = carrito.comentario || "";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [comentario, setComentario] = useState("");
 
   const total = carrito.items.reduce((acc, s) => {
     const p = Number(s.price || 0);
@@ -387,12 +401,17 @@ const PanelCarrito = ({ open, onClose }) => {
     if (!user) { navigate("/login"); return; }
     if (carrito.items.length === 0) return;
     if (!fechasValidas(carrito)) { setError(tr("app.elegiLasFechasDeLlegadaY")); return; }
+    const fueraDeFecha = carrito.items.filter((s) => !disponibleEn(s, carrito));
+    if (fueraDeFecha.length > 0) {
+      setError(tr("app.fechaNoDisponible", { titulos: fueraDeFecha.map((s) => getLang(s, "title", lang)).join(", ") }));
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
       const yaReservados = await checkServiciosYaReservados(user.uid, carrito.items.map((s) => s.id));
       if (yaReservados.length > 0) {
-        const nombres = carrito.items.filter((s) => yaReservados.includes(s.id)).map((s) => s.title).join(", ");
+        const nombres = carrito.items.filter((s) => yaReservados.includes(s.id)).map((s) => getLang(s, "title", lang)).join(", ");
         setError(tr("app.yaReservado", { nombres }));
         setLoading(false);
         return;
@@ -431,7 +450,7 @@ const PanelCarrito = ({ open, onClose }) => {
       navigate("/reserva-exitosa", { state: { resumen } });
     } catch (err) {
       console.error(err);
-      setError(err.sinCupo ? tr("app.sinCupo", { titulo: err.sinCupo }) : tr("app.noSePudoConfirmarLaReserva"));
+      setError(err.sinCupo ? tr("app.sinCupo", { titulo: getLang(carrito.items.find((s) => s.id === err.sinCupo.id) || err.sinCupo, "title", lang) }) : tr("app.noSePudoConfirmarLaReserva"));
     } finally {
       setLoading(false);
     }

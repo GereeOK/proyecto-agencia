@@ -163,7 +163,7 @@ export const saveReservaTransaccional = async (reserva) => {
 
   const servicioRefs = items.map((s) => doc(db, "servicios", s.id));
 
-  return runTransaction(db, async (transaction) => {
+  const intentar = () => runTransaction(db, async (transaction) => {
     // 1. Leer TODOS los servicios antes de escribir nada (Firestore exige
     // que todas las lecturas de una transacción ocurran antes de los writes).
     const snaps = await Promise.all(servicioRefs.map((ref) => transaction.get(ref)));
@@ -178,7 +178,7 @@ export const saveReservaTransaccional = async (reserva) => {
       const personasPedidas = Number(items[i].personas) || 1;
       if (cupoActual < personasPedidas) {
         // "sinCupo" lleva el título para que la pantalla arme el mensaje en su idioma
-        throw Object.assign(new Error("Sin cupo suficiente"), { sinCupo: items[i].title || "—" });
+        throw Object.assign(new Error("Sin cupo suficiente"), { sinCupo: { id: items[i].id, title: items[i].title || "—" } });
       }
     });
 
@@ -209,6 +209,16 @@ export const saveReservaTransaccional = async (reserva) => {
 
     return reservaRef;
   });
+
+  try {
+    return await intentar();
+  } catch (err) {
+    // Si otro turista reservó el mismo servicio en el medio, el descuento sale
+    // con un cupo viejo y lo rechazan las reglas ("cupoActual" solo puede
+    // bajar). Firestore no reintenta ese error: se vuelve a leer y a validar.
+    if (err.code !== "permission-denied") throw err;
+    return intentar();
+  }
 };
 
 // Devuelve, de los servicioIds pasados, cuáles ya están en una reserva
