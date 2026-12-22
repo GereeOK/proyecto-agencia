@@ -63,7 +63,7 @@ const ReservaEstadoBadge = ({ estado }) => {
 
 const StatCard = ({ icon, label, value }) => (
   <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm text-center">
-    <div className="mb-1 flex justify-center text-primary-500">{icon}</div>
+    <div className="mb-1 flex justify-center text-primary-600">{icon}</div>
     <p className="text-2xl font-bold text-gray-900">{value}</p>
     <p className="text-sm text-gray-500 mt-0.5">{label}</p>
   </div>
@@ -312,7 +312,7 @@ const ModalGestionReserva = ({ reserva, onClose, initialTab = "detalle" }) => {
                   <button
                     onClick={handleConfirmar}
                     disabled={loading}
-                    className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl text-sm disabled:opacity-50 transition-colors"
+                    className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-2.5 rounded-xl text-sm disabled:opacity-50 transition-colors"
                   >
                     {loading ? "Confirmando..." : "Confirmar reserva"}
                   </button>
@@ -785,7 +785,7 @@ const HomeSeller = () => {
     <div className="flex flex-col min-h-screen bg-gray-50">
       <Navbar />
 
-      <div className="bg-gray-900 text-white px-4 py-10">
+      <div className="bg-primary-900 text-white px-4 py-10">
         <div className="container mx-auto">
           <h1 className="text-3xl font-bold mb-1">Panel de Vendedor</h1>
           <p className="text-gray-400 text-sm">Gestioná tus experiencias y reservas</p>
@@ -1104,7 +1104,7 @@ const HomeSeller = () => {
                   showMore: (total) => `+${total} más`,
                 }}
                 eventPropGetter={() => ({
-                  style: { backgroundColor: "#4f46e5", borderRadius: "6px", border: "none", fontSize: "12px" },
+                  style: { backgroundColor: "#007a4d", borderRadius: "6px", border: "none", fontSize: "12px" },
                 })}
                 onSelectEvent={(event) => openModal(event.resource, "detalle")}
               />

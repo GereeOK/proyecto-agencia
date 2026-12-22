@@ -207,7 +207,7 @@ const PantallaPago = () => {
       <Navbar />
 
       {/* Hero */}
-      <div className="bg-gray-900 text-white py-10 px-4 text-center">
+      <div className="bg-primary-900 text-white py-10 px-4 text-center">
         <h1 className="text-3xl font-bold mb-1">{tr("app.completarPago")}</h1>
         <p className="text-gray-400 text-sm">{tr("app.elegiComoQueresPagarTuReserva")}</p>
       </div>

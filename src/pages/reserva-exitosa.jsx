@@ -17,9 +17,9 @@ const linkWhatsapp = (s, resumen) => {
 
 const Paso = ({ numero, titulo, texto, listo, actual }) => (
   <li aria-current={actual ? "step" : undefined}
-    className={`flex gap-4 rounded-2xl px-4 sm:px-5 py-4 ${actual ? "bg-gray-800" : ""}`}>
-    <span className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center font-bold text-white ${
-      listo ? "bg-green-700" : actual ? "bg-primary-600" : "bg-gray-700"}`}>
+    className={`flex gap-4 rounded-2xl px-4 sm:px-5 py-4 ${actual ? "bg-primary-800" : ""}`}>
+    <span className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center font-bold ${
+      listo ? "bg-white text-primary-700" : actual ? "bg-primary-600 text-white" : "bg-white/10 text-white"}`}>
       {listo ? <CheckIcon className="w-5 h-5" aria-label={tr("app.pasoListo")} /> : numero}
     </span>
     <div>
@@ -35,7 +35,7 @@ const ReservaExitosa = () => {
   const servicios = resumen?.servicios || [];
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-900">
+    <div className="flex flex-col min-h-screen bg-primary-900">
       <Navbar />
 
       <main className="flex-grow w-full max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">

@@ -19,7 +19,7 @@ const PagoFallido = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-900">
+    <div className="flex flex-col min-h-screen bg-primary-900">
       <Navbar />
       <main className="flex-grow flex flex-col items-center justify-center text-center px-6 py-20">
         <div className="w-24 h-24 bg-red-500 rounded-full flex items-center justify-center mb-8 shadow-lg shadow-red-500/30">

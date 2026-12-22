@@ -151,7 +151,7 @@ const Consultas = () => {
                     <button
                       type="button"
                       onClick={() => setRespondiendo(c)}
-                      className="bg-primary-500 hover:bg-primary-600 text-white text-sm px-4 py-1.5 rounded-lg transition-colors">
+                      className="bg-primary-600 hover:bg-primary-700 text-white text-sm px-4 py-1.5 rounded-lg transition-colors">
                       Responder
                     </button>
                   </td>

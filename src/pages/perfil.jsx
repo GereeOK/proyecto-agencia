@@ -31,7 +31,7 @@ const Avatar = ({ name, size = "lg" }) => {
 
 const StatCard = ({ icon, label, value, sub }) => (
   <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
-    <div className="mb-2 text-primary-500">{icon}</div>
+    <div className="mb-2 text-primary-600">{icon}</div>
     <p className="text-2xl font-bold text-gray-900">{value}</p>
     <p className="text-sm font-medium text-gray-700 mt-0.5">{label}</p>
     {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
@@ -64,7 +64,7 @@ const ModalMiembro = ({ miembro, onSave, onClose }) => {
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm flex flex-col">
-        <div className="bg-gray-900 text-white px-5 py-4 rounded-t-2xl flex items-center justify-between">
+        <div className="bg-primary-900 text-white px-5 py-4 rounded-t-2xl flex items-center justify-between">
           <h2 className="text-sm font-semibold">{miembro?.id ? tr("app.editarIntegrante") : tr("app.agregarIntegrante")}</h2>
           <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-colors">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -331,7 +331,7 @@ const Perfil = () => {
       <Navbar />
 
       {/* Hero */}
-      <div className="bg-gray-900 px-4 py-10">
+      <div className="bg-primary-900 px-4 py-10">
         <div className="container mx-auto max-w-4xl flex items-center gap-5">
           <Avatar name={user?.displayName || user?.email} />
           <div>
@@ -342,7 +342,7 @@ const Perfil = () => {
             <span className={`inline-block mt-2 text-xs font-semibold px-2.5 py-0.5 rounded-full ${
               isAdmin  ? "bg-red-500 text-white"    :
               isSeller ? "bg-blue-500 text-white"   :
-                         "bg-primary-500 text-white"
+                         "bg-primary-600 text-white"
             }`}>
               {isAdmin ? tr("app.administrador") : isSeller ? tr("app.sellerAgencia") : tr("app.turista")}
             </span>
@@ -475,7 +475,7 @@ const Perfil = () => {
                         <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                         <YAxis tick={{ fontSize: 11 }} />
                         <Tooltip />
-                        <Bar dataKey="count" fill="#6366f1" radius={[4,4,0,0]} />
+                        <Bar dataKey="count" fill="#007a4d" radius={[4,4,0,0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>

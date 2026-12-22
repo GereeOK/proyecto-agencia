@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Building2Icon } from "lucide-react";
+import { Simbolo } from "../components/Logo";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
@@ -97,9 +97,9 @@ const Login = () => {
 
           {/* Card header */}
           <div className="bg-primary-600 px-8 py-7 text-center text-white">
-            <Building2Icon className="w-10 h-10 mx-auto mb-2 text-white" />
+            <Simbolo className="w-12 h-12 mx-auto mb-2 text-white" />
             <h1 className="text-2xl font-bold">{t("login.bienvenida")}</h1>
-            <p className="text-primary-200 text-sm mt-1">{t("login.subtitulo")}</p>
+            <p className="text-primary-50 text-sm mt-1">{t("login.subtitulo")}</p>
           </div>
 
           {/* Form */}

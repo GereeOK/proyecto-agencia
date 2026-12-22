@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PlaneIcon } from "lucide-react";
+import { Simbolo } from "../components/Logo";
 import { Link } from "react-router-dom";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
@@ -34,9 +34,9 @@ const Register = () => {
 
           {/* Card header */}
           <div className="bg-primary-600 px-8 py-7 text-center text-white">
-            <PlaneIcon className="w-10 h-10 mx-auto mb-2 text-white" />
+            <Simbolo className="w-12 h-12 mx-auto mb-2 text-white" />
             <h1 className="text-2xl font-bold">{tr("app.crearUnaCuenta")}</h1>
-            <p className="text-primary-200 text-sm mt-1">{tr("app.descubriExperienciasUnicasEnBuenosAires")}</p>
+            <p className="text-primary-50 text-sm mt-1">{tr("app.descubriExperienciasUnicasEnBuenosAires")}</p>
           </div>
 
           <div className="px-8 py-7 space-y-4">

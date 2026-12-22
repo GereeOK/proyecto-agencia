@@ -196,7 +196,7 @@ const ReservasAdmin = () => {
           </div>
           <button
             onClick={handleExport}
-            className="flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors self-start sm:self-auto"
+            className="flex items-center gap-1.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors self-start sm:self-auto"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -305,7 +305,7 @@ const ReservasAdmin = () => {
                         <option value="finalizada">Finalizada</option>
                         <option value="cancelada">Cancelada</option>
                       </select>
-                      <button className="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs"
+                      <button className="bg-primary-600 hover:bg-primary-700 text-white px-2 py-1 rounded text-xs"
                         onClick={() => setReservaEditando({ ...res, pasajeros: pasajerosDe(res) })}>
                         Editar
                       </button>
@@ -426,7 +426,7 @@ const ReservasAdmin = () => {
             {servicios.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
           </select>
 
-          <button onClick={guardarEdicion} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
+          <button onClick={guardarEdicion} className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded">
             Guardar Cambios
           </button>
         </Modal>

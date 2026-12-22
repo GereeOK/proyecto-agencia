@@ -180,7 +180,7 @@ const Servicios = () => {
               Gestión de servicios turísticos. Podés activar, desactivar o eliminar experiencias.
             </p>
           </div>
-          <button className="text-white bg-green-500 hover:bg-green-600 py-2 px-5 rounded-lg self-start sm:self-auto" onClick={abrirAdd}>
+          <button className="text-white bg-primary-600 hover:bg-primary-700 py-2 px-5 rounded-lg self-start sm:self-auto" onClick={abrirAdd}>
             + Agregar Servicio
           </button>
         </div>
@@ -282,13 +282,13 @@ const Servicios = () => {
                   <td className="px-4 py-2">
                     <div className="flex justify-center gap-1 flex-wrap">
                       <button
-                        className="bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1 rounded"
+                        className="bg-primary-600 hover:bg-primary-700 text-white text-sm px-3 py-1 rounded"
                         onClick={() => abrirEdit(s)}
                       >
                         Editar
                       </button>
                       <button
-                        className={`text-white text-sm px-3 py-1 rounded ${s.activo !== false ? "bg-yellow-500 hover:bg-yellow-600" : "bg-green-500 hover:bg-green-600"}`}
+                        className={`text-white text-sm px-3 py-1 rounded ${s.activo !== false ? "bg-yellow-500 hover:bg-yellow-600" : "bg-primary-600 hover:bg-primary-700"}`}
                         onClick={() => handleToggleActivo(s)}
                       >
                         {s.activo !== false ? "Desactivar" : "Activar"}
@@ -314,7 +314,7 @@ const Servicios = () => {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[92vh]">
 
             {/* Header */}
-            <div className="bg-gray-900 text-white px-6 py-4 rounded-t-xl flex items-center justify-between flex-shrink-0">
+            <div className="bg-primary-900 text-white px-6 py-4 rounded-t-xl flex items-center justify-between flex-shrink-0">
               <div>
                 <h2 className="text-base font-semibold">
                   {showAddModal ? "Nuevo Servicio" : "Editar Servicio"}

@@ -21,7 +21,7 @@ const AdminLayout = () => {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Navbar superior */}
-      <header className="bg-gray-900 text-white shadow">
+      <header className="bg-primary-900 text-white shadow">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <span className="text-sm font-semibold text-gray-400 tracking-wide uppercase">Panel Admin</span>
 

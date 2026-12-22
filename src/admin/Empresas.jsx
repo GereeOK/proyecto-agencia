@@ -85,7 +85,7 @@ const Empresas = () => {
         <div className="flex flex-wrap gap-3 mb-6 items-center justify-between">
           <span className="text-sm text-gray-500">{empresas.length} empresa/s</span>
           <button type="button" onClick={() => setEditando(VACIA)}
-            className="bg-primary-500 hover:bg-primary-600 text-white text-sm px-4 py-2 rounded-lg transition-colors">
+            className="bg-primary-600 hover:bg-primary-700 text-white text-sm px-4 py-2 rounded-lg transition-colors">
             Nueva empresa
           </button>
         </div>
@@ -137,7 +137,7 @@ const Empresas = () => {
                     <td className="px-4 py-2">
                       <div className="flex justify-center space-x-2">
                         <button type="button" onClick={() => setEditando({ ...VACIA, ...empresa })}
-                          className="bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1 rounded">
+                          className="bg-primary-600 hover:bg-primary-700 text-white text-sm px-3 py-1 rounded">
                           Editar
                         </button>
                         <button type="button" onClick={() => borrar(empresa)} disabled={enUso}
@@ -172,7 +172,7 @@ const Empresas = () => {
                 Cancelar
               </button>
               <button type="submit" disabled={guardando}
-                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50">
+                className="px-4 py-2 bg-primary-600 text-white rounded hover:bg-primary-700 disabled:opacity-50">
                 {guardando ? "Guardando..." : "Guardar"}
               </button>
             </div>

@@ -91,9 +91,9 @@ const CalendarioEventos = ({ servicios, checkin, checkout }) => {
         return (
           <div key={i} className="flex items-center gap-4 bg-primary-50 border border-primary-100 rounded-xl p-3">
             <div className="flex-shrink-0 w-12 text-center">
-              <p className="text-xs font-semibold text-primary-400">{mes}</p>
+              <p className="text-xs font-semibold text-primary-600">{mes}</p>
               <p className="text-2xl font-bold text-primary-700 leading-none">{dia}</p>
-              <p className="text-xs text-primary-400">{dow}</p>
+              <p className="text-xs text-primary-600">{dow}</p>
             </div>
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-gray-900 text-sm truncate">{s.title}</p>
@@ -165,7 +165,7 @@ const TabConsultas = ({ reservaId, user }) => {
                     : "bg-gray-100 text-gray-800 rounded-bl-sm"
                 }`}>
                   {!esPropio && (
-                    <p className="text-xs font-semibold text-primary-500 mb-0.5">{m.autorNombre}</p>
+                    <p className="text-xs font-semibold text-primary-600 mb-0.5">{m.autorNombre}</p>
                   )}
                   <p className="leading-snug">{m.texto}</p>
                   {fecha && (
@@ -353,7 +353,7 @@ const TabPasajeros = ({ pasajeros, onChange, bloqueado, userId }) => {
       {!bloqueado && (
         <button
           onClick={agregarPasajero}
-          className="w-full border-2 border-dashed border-gray-200 hover:border-primary-300 text-gray-400 hover:text-primary-500 rounded-xl py-2.5 text-sm font-medium transition-colors"
+          className="w-full border-2 border-dashed border-gray-200 hover:border-primary-300 text-gray-400 hover:text-primary-600 rounded-xl py-2.5 text-sm font-medium transition-colors"
         >
           {tr("app.agregarPasajero")}
         </button>
@@ -468,7 +468,7 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-gray-900 text-white px-6 py-4 rounded-t-2xl flex items-center justify-between flex-shrink-0">
+        <div className="bg-primary-900 text-white px-6 py-4 rounded-t-2xl flex items-center justify-between flex-shrink-0">
           <div>
             <h2 className="text-base font-bold">{tr("app.detalleDeReserva")}</h2>
             <p className="text-xs text-gray-400 mt-0.5">{formatRango(inicial.checkin, inicial.checkout)}</p>
@@ -576,7 +576,7 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
                       {s.whatsapp && (
                         <a href={`https://wa.me/${s.whatsapp}?text=Hola%2C+tengo+una+reserva+para+${encodeURIComponent(s.title)}`}
                           target="_blank" rel="noopener noreferrer"
-                          className="flex items-center gap-1.5 bg-green-500 hover:bg-green-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+                          className="flex items-center gap-1.5 border border-primary-600 text-primary-700 hover:bg-primary-50 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
                           <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
                             <path d="M11.999 2C6.477 2 2 6.484 2 12.017c0 1.987.537 3.84 1.473 5.426L2.05 22l4.646-1.37A9.96 9.96 0 0012 22.034C17.522 22.034 22 17.55 22 12.017 22 6.484 17.522 2 12 2h-.001z"/>
@@ -919,7 +919,7 @@ const MisReservas = () => {
     <div className="flex flex-col min-h-screen bg-gray-50">
       <Navbar />
 
-      <div className="bg-gray-900 text-white py-10 px-4 text-center">
+      <div className="bg-primary-900 text-white py-10 px-4 text-center">
         <h1 className="text-3xl font-bold mb-1">{tr("app.misReservas")}</h1>
         <p className="text-gray-400 text-sm mt-1">{tr("app.revisaElEstadoCargaPasajerosY")}</p>
         <button type="button" onClick={() => setQuejaAbierta(true)}
@@ -973,7 +973,7 @@ const MisReservas = () => {
                           )}
                           <span className="text-xs text-gray-700 font-medium">{s.title || tr("app.experiencia")}</span>
                           <span className="text-xs text-gray-400">× {s.personas || reserva.personas || 1}</span>
-                          {s.fecha && <span className="text-xs text-primary-500 font-medium">{s.fecha}</span>}
+                          {s.fecha && <span className="text-xs text-primary-600 font-medium">{s.fecha}</span>}
                         </div>
                       ))}
                     </div>
@@ -996,7 +996,7 @@ const MisReservas = () => {
                       {reserva.estado === "confirmada" && (
                         <button
                           onClick={() => navigate("/pagar", { state: { reserva } })}
-                          className="flex-1 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold py-2 rounded-xl transition-colors"
+                          className="flex-1 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold py-2 rounded-xl transition-colors"
                         >
                           {tr("app.pagar")}
                         </button>

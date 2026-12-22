@@ -7,17 +7,19 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Verde de marca. Es la misma paleta que Color.kt en la app: el 600 es
+        // el color principal (5,4:1 con texto blanco) y el 900, los fondos oscuros.
         primary: {
-          50:  "#eff6ff",
-          100: "#dbeafe",
-          200: "#bfdbfe",
-          300: "#93c5fd",
-          400: "#60a5fa",
-          500: "#3b82f6",
-          600: "#2563eb",
-          700: "#1d4ed8",
-          800: "#1e40af",
-          900: "#1e3a8a",
+          50:  "#edf9f3",
+          100: "#d3f3e4",
+          200: "#a6e9cd",
+          300: "#6fd6ac",
+          400: "#2fb583",
+          500: "#00935e",
+          600: "#007a4d",
+          700: "#006340",
+          800: "#1c3d2a",
+          900: "#152c1e",
         },
       },
     },

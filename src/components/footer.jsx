@@ -1,3 +1,4 @@
+import Logo from "./Logo";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -31,26 +32,12 @@ const redes = [
 const Footer = () => {
   const { t } = useTranslation();
   return (
-    <footer className="text-gray-400 bg-gray-900 body-font">
+    <footer className="text-gray-400 bg-primary-900 body-font">
       <div className="container px-5 py-8 mx-auto flex items-center sm:flex-row flex-col">
         <Link to="/" className="flex title-font font-medium items-center text-white mb-4 md:mb-0">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            className="w-10 h-10 text-white p-2 bg-primary-500 rounded-full"
-            viewBox="0 0 24 24"
-          >
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
-            <circle cx="12" cy="9" r="2.5" />
-          </svg>
-
-          <span className="ml-3 text-xl">Baires Essence</span>
+          <Logo simbolo="w-10 h-10" />
         </Link>
-        <p className="text-sm text-gray-400 sm:ml-4 sm:pl-4 sm:border-l-2 sm:border-gray-800 sm:py-2 sm:mt-0 mt-4">
+        <p className="text-sm text-gray-400 sm:ml-4 sm:pl-4 sm:border-l-2 sm:border-white/20 sm:py-2 sm:mt-0 mt-4">
           © {new Date().getFullYear()} Baires Essence
         </p>
         {/* Redes: se muestran solo las que estén configuradas en el .env

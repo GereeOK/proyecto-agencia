@@ -34,7 +34,7 @@ const Favoritos = () => {
     <div className="flex flex-col min-h-screen bg-gray-50">
       <Navbar />
 
-      <div className="bg-gray-900 text-white py-10 px-4 text-center">
+      <div className="bg-primary-900 text-white py-10 px-4 text-center">
         <h1 className="text-3xl font-bold mb-1">{tr("app.misFavoritos")}</h1>
         <p className="text-gray-400 text-sm mt-1">{tr("app.lasExperienciasQueGuardasteParaDespues")}</p>
       </div>

@@ -231,14 +231,14 @@ const UsuariosTable = () => {
                     <div className="flex justify-center space-x-2">
                       {role === "seller" && sellerAprobado === false && activo !== false && (
                         <button
-                          className="bg-green-500 hover:bg-green-600 text-white text-sm px-3 py-1 rounded"
+                          className="bg-primary-600 hover:bg-primary-700 text-white text-sm px-3 py-1 rounded"
                           onClick={() => handleAprobar({ uid, email })}
                         >
                           Aprobar
                         </button>
                       )}
                       <button
-                        className="bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1 rounded"
+                        className="bg-primary-600 hover:bg-primary-700 text-white text-sm px-3 py-1 rounded"
                         onClick={() => abrirModalEditar({ uid, email, role, fullname, companyId })}
                         disabled={activo === false}
                       >
@@ -246,7 +246,7 @@ const UsuariosTable = () => {
                       </button>
                       {activo === false ? (
                         <button
-                          className="bg-green-600 hover:bg-green-700 text-white text-sm px-3 py-1 rounded"
+                          className="bg-primary-600 hover:bg-primary-700 text-white text-sm px-3 py-1 rounded"
                           onClick={() => handleReactivar({ uid, email })}
                         >
                           Reactivar
@@ -329,7 +329,7 @@ const UsuariosTable = () => {
                 Cancelar
               </button>
               <button
-                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50"
+                className="px-4 py-2 bg-primary-600 text-white rounded hover:bg-primary-700 disabled:opacity-50"
                 onClick={guardarRol}
                 disabled={guardando}
               >

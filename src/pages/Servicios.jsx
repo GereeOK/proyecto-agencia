@@ -247,19 +247,19 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
             <div className="mt-4 flex flex-wrap gap-4 text-sm text-gray-600">
               {servicio.duracion && (
                 <span className="flex items-center gap-1.5">
-                  <svg className="w-4 h-4 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <svg className="w-4 h-4 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                   {servicio.duracion}
                 </span>
               )}
               {servicio.idioma && (
                 <span className="flex items-center gap-1.5">
-                  <svg className="w-4 h-4 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10"/></svg>
+                  <svg className="w-4 h-4 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10"/></svg>
                   {servicio.idioma}
                 </span>
               )}
               {servicio.ubicacion && (
                 <span className="flex items-center gap-1.5">
-                  <svg className="w-4 h-4 text-primary-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+                  <svg className="w-4 h-4 text-primary-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
                   {servicio.ubicacion}
                 </span>
               )}
@@ -308,7 +308,7 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="flex items-center justify-center gap-2 w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-2.5 rounded-xl text-sm transition-colors"
+                    className="flex items-center justify-center gap-2 w-full border border-primary-600 text-primary-700 hover:bg-primary-50 font-semibold py-2.5 rounded-xl text-sm transition-colors"
                   >
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.999 2C6.477 2 2 6.484 2 12.017c0 1.987.537 3.84 1.473 5.426L2.05 22l4.646-1.37A9.96 9.96 0 0012 22.034C17.522 22.034 22 17.55 22 12.017 22 6.484 17.522 2 12 2h-.001zm.001 18.034a7.97 7.97 0 01-4.073-1.113l-.292-.174-3.03.894.898-3.02-.19-.31A7.994 7.994 0 014 12.017C4 7.589 7.582 4 12 4s8 3.589 8 8.017c0 4.428-3.582 8.017-8 8.017z"/></svg>
                     {tr("servicios.consultarWhatsApp")}
@@ -665,7 +665,7 @@ const Catalogo = () => {
       <Navbar />
 
       {/* Hero con fechas seleccionadas + búsqueda */}
-      <div className="bg-gray-900 text-white py-8 px-4">
+      <div className="bg-primary-900 text-white py-8 px-4">
         <div className="container mx-auto">
           <h1 className="text-2xl font-bold text-center mb-1">{tr("servicios.titulo")}</h1>
           <p className="text-gray-400 text-center text-sm mb-5">{tr("servicios.subtitulo")}</p>

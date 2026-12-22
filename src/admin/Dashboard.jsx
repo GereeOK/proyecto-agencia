@@ -247,7 +247,7 @@ const Dashboard = () => {
             </div>
             <button
               onClick={handleExport}
-              className="flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -300,7 +300,7 @@ const Dashboard = () => {
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="Reservas" fill="#6366f1" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Reservas" fill="#007a4d" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -352,7 +352,7 @@ const Dashboard = () => {
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} minTickGap={16} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="Reservas" fill="#6366f1" radius={[4, 4, 0, 0]} maxBarSize={18} />
+                <Bar dataKey="Reservas" fill="#007a4d" radius={[4, 4, 0, 0]} maxBarSize={18} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -385,8 +385,8 @@ const Dashboard = () => {
               <AreaChart data={dataIngresos} margin={{ top: 4, right: 8, bottom: 4, left: 0 }}>
                 <defs>
                   <linearGradient id="gradIngresos" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#007a4d" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#007a4d" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
@@ -396,7 +396,7 @@ const Dashboard = () => {
                 <Area
                   type="monotone"
                   dataKey="Ingresos"
-                  stroke="#6366f1"
+                  stroke="#007a4d"
                   strokeWidth={2}
                   fill="url(#gradIngresos)"
                 />
