@@ -1,8 +1,19 @@
 import React, { useState } from "react";
-import { Outlet, Link, useNavigate } from "react-router-dom";
+import { Outlet, Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/authContext";
 import Footer from "../components/footer";
-import Dashboard from "./Dashboard";
+
+const SECCIONES = [
+  ["/admin", "Inicio"],
+  ["/admin/usuarios", "Usuarios"],
+  ["/admin/empresas", "Empresas"],
+  ["/admin/servicios", "Servicios"],
+  ["/admin/paquetes", "Paquetes"],
+  ["/admin/reservas", "Reservas"],
+  ["/admin/consultas", "Consultas"],
+  ["/admin/quejas", "Quejas"],
+  ["/admin/resenas", "Reseñas"],
+];
 
 const AdminLayout = () => {
   const { user, logout } = useAuth();
@@ -30,6 +41,7 @@ const AdminLayout = () => {
             <div className="relative">
               <button
                 onClick={() => setShowDropdown(!showDropdown)}
+                aria-label="Menú de la cuenta" aria-expanded={showDropdown}
                 className="flex items-center gap-2 hover:opacity-80 transition"
               >
                 <div className="w-9 h-9 bg-white text-primary-600 rounded-full flex items-center justify-center font-bold text-sm">
@@ -95,25 +107,22 @@ const AdminLayout = () => {
       </header>
 
       {/* Contenedor principal con sidebar y contenido */}
-      <div className="flex flex-1">
-        {/* Sidebar */}
-        <aside className="w-64 bg-gray-100 p-4 border-r border-gray-300">
-          <h2 className="text-xl font-bold mb-4 text-gray-700">Admin</h2>
-          <nav className="flex flex-col space-y-2">
-            <Link to="/admin" className="hover:text-primary-600">Inicio</Link>
-            <Link to="/admin/usuarios" className="hover:text-primary-600">Usuarios</Link>
-            <Link to="/admin/empresas" className="hover:text-primary-600">Empresas</Link>
-            <Link to="/admin/servicios" className="hover:text-primary-600">Servicios</Link>
-            <Link to="/admin/paquetes" className="hover:text-primary-600">Paquetes</Link>
-            <Link to="/admin/reservas" className="hover:text-primary-600">Reservas</Link>
-            <Link to="/admin/consultas" className="hover:text-primary-600">Consultas</Link>
-            <Link to="/admin/quejas" className="hover:text-primary-600">Quejas</Link>
-            <Link to="/admin/resenas" className="hover:text-primary-600">Reseñas</Link>
+      <div className="flex flex-1 flex-col md:flex-row">
+        {/* En el celular el menú va arriba y se desliza de costado */}
+        <aside className="md:w-64 flex-shrink-0 bg-gray-100 p-3 md:p-4 border-b md:border-b-0 md:border-r border-gray-300">
+          <h2 className="hidden md:block text-xl font-bold mb-4 text-gray-700">Admin</h2>
+          <nav aria-label="Secciones del panel" className="flex md:flex-col gap-1 overflow-x-auto">
+            {SECCIONES.map(([ruta, nombre]) => (
+              <NavLink key={ruta} to={ruta} end={ruta === "/admin"}
+                className={({ isActive }) => `whitespace-nowrap rounded-lg px-3 py-2 ${isActive ? "bg-white font-semibold text-primary-700" : "text-gray-700 hover:text-primary-600"}`}>
+                {nombre}
+              </NavLink>
+            ))}
           </nav>
         </aside>
 
         {/* Contenido dinámico */}
-        <main className="flex-1 p-6 bg-gray-50">
+        <main className="flex-1 min-w-0 p-3 sm:p-6 bg-gray-50">
           <Outlet />
         </main>
       </div>

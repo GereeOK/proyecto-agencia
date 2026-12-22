@@ -4,6 +4,7 @@ import {
   deletePaquete, fetchEmpresas, fetchPaquetes, fetchPaquetesByCompany, fetchServicios, fetchServiciosByCompany, getCompanyByUser, savePaquete,
 } from "../firebase/firestore";
 import { totalDe } from "../utils/paquetes";
+import { confirmar } from "../utils/confirmar";
 
 const thCls = "px-4 py-2 bg-gray-100 text-sm font-medium text-gray-900";
 const campoCls = "border w-full rounded px-3 py-2 text-sm";
@@ -88,7 +89,7 @@ const Paquetes = ({ companyId = "" }) => {
     .catch((err) => { console.error("Error publicando el paquete:", err); toast.error("No se pudo cambiar el paquete"); });
 
   const borrar = async (p) => {
-    if (!window.confirm(`¿Borrar el paquete "${p.nombre}"? No se puede deshacer.`)) return;
+    if (!(await confirmar(`¿Borrar el paquete "${p.nombre}"?`, { detalle: "No se puede deshacer.", accion: "Borrar", peligro: true }))) return;
     try {
       await deletePaquete(p.id);
       setPaquetes((prev) => prev.filter((x) => x.id !== p.id));

@@ -62,7 +62,7 @@ const Quejas = () => {
             <tbody>
               {visibles.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="text-center py-8 text-gray-400">
+                  <td colSpan={6} className="text-center py-8 text-gray-500">
                     {soloAbiertas ? "No hay quejas abiertas" : "No hay quejas registradas"}
                   </td>
                 </tr>

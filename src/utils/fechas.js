@@ -37,6 +37,14 @@ const formatConAnio = (iso) => {
   return format(parse(iso), patron, { locale: localeActual() }).replace(".", "");
 };
 
+// Fechas de un viaje, con el año: "28 dic – 31 dic 2026" o "30 dic 2026 – 2 ene 2027"
+export const formatViaje = (desde, hasta) => {
+  if (!desde && !hasta) return "";
+  if (!hasta || !desde || isNaN(parse(desde)) || isNaN(parse(hasta))) return formatRango(desde, hasta);
+  const inicio = desde.slice(0, 4) === hasta.slice(0, 4) ? formatFecha(desde) : formatConAnio(desde);
+  return `${inicio} – ${formatConAnio(hasta)}`;
+};
+
 // Hasta cuándo se ofrece un servicio ("hasta el 2 dic 2027"). Va con el año
 // porque puede durar más de uno. Si ya empezó, no se dice desde cuándo.
 export const formatVigencia = (servicio) => {

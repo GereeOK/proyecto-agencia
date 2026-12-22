@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { fetchUsuarios, fetchEmpresas, createCompany, updateUsuarioRol, desactivarUsuario, reactivarUsuario, aprobarSeller } from "../firebase/firestore";
+import { confirmar } from "../utils/confirmar";
+import { toast } from "sonner";
 
 const ROLES = ["user", "seller", "admin"];
 const EMPRESA_NUEVA = "__nueva__";
@@ -86,13 +88,13 @@ const UsuariosTable = () => {
   };
 
   const handleDesactivar = async (usuario) => {
-    if (!window.confirm(`¿Desactivar la cuenta de ${usuario.email}? El usuario no podrá iniciar sesión.`)) return;
+    if (!(await confirmar(`¿Desactivar la cuenta de ${usuario.email}?`, { detalle: "No va a poder iniciar sesión.", accion: "Desactivar", peligro: true }))) return;
     try {
       await desactivarUsuario(usuario.uid);
       setUsuarios(prev => prev.map(u => u.uid === usuario.uid ? { ...u, activo: false } : u));
     } catch (err) {
       console.error("Error desactivando usuario:", err);
-      alert("No se pudo desactivar el usuario.");
+      toast.error("No se pudo desactivar el usuario");
     }
   };
 
@@ -102,18 +104,18 @@ const UsuariosTable = () => {
       setUsuarios(prev => prev.map(u => u.uid === usuario.uid ? { ...u, activo: true } : u));
     } catch (err) {
       console.error("Error reactivando usuario:", err);
-      alert("No se pudo reactivar el usuario.");
+      toast.error("No se pudo reactivar el usuario");
     }
   };
 
   const handleAprobar = async (usuario) => {
-    if (!window.confirm(`¿Aprobar la agencia de ${usuario.email}? Va a poder publicar experiencias y ver sus reservas.`)) return;
+    if (!(await confirmar(`¿Aprobar la agencia de ${usuario.email}?`, { detalle: "Va a poder publicar experiencias, armar paquetes y ver sus reservas.", accion: "Aprobar" }))) return;
     try {
       await aprobarSeller(usuario.uid);
       setUsuarios(prev => prev.map(u => u.uid === usuario.uid ? { ...u, sellerAprobado: true } : u));
     } catch (err) {
       console.error("Error aprobando agencia:", err);
-      alert("No se pudo aprobar la agencia.");
+      toast.error("No se pudo aprobar la agencia");
     }
   };
 
@@ -147,12 +149,14 @@ const UsuariosTable = () => {
           <input
             type="text"
             placeholder="Buscar por nombre o email..."
+            aria-label="Buscar por nombre o email"
             className="border rounded-lg px-3 py-2 text-sm flex-1 min-w-[200px] focus:outline-none focus:ring-2 focus:ring-primary-300"
             value={busqueda}
             onChange={e => setBusqueda(e.target.value)}
           />
           <select
             className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+            aria-label="Filtrar por rol"
             value={filtroRol}
             onChange={e => setFiltroRol(e.target.value)}
           >
@@ -163,6 +167,7 @@ const UsuariosTable = () => {
           </select>
           <select
             className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+            aria-label="Filtrar por estado"
             value={filtroActivo}
             onChange={e => setFiltroActivo(e.target.value)}
           >
@@ -198,7 +203,7 @@ const UsuariosTable = () => {
             <tbody>
               {usuariosFiltrados.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="text-center py-8 text-gray-400">
+                  <td colSpan={6} className="text-center py-8 text-gray-500">
                     No hay usuarios que coincidan con los filtros
                   </td>
                 </tr>
@@ -216,15 +221,15 @@ const UsuariosTable = () => {
                     {companyId
                       ? nombreEmpresa(companyId)
                       : role === "seller"
-                        ? <span className="text-xs text-yellow-600 font-medium">Sin empresa</span>
+                        ? <span className="text-xs text-yellow-700 font-medium">Sin empresa</span>
                         : "—"}
                   </td>
                   <td className="px-4 py-2">
                     {activo === false
                       ? <span className="text-xs text-red-500 font-medium">Inactivo</span>
                       : role === "seller" && sellerAprobado === false
-                        ? <span className="text-xs text-yellow-600 font-medium">Pendiente de aprobación</span>
-                        : <span className="text-xs text-green-600 font-medium">Activo</span>
+                        ? <span className="text-xs text-yellow-700 font-medium">Pendiente de aprobación</span>
+                        : <span className="text-xs text-green-700 font-medium">Activo</span>
                     }
                   </td>
                   <td className="px-4 py-2">
@@ -270,7 +275,7 @@ const UsuariosTable = () => {
 
       {/* MODAL EDITAR ROL */}
       {usuarioEditando && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-sm">
             <h2 className="text-lg font-semibold mb-1">Editar usuario</h2>
             <p className="text-sm text-gray-500 mb-4">{usuarioEditando.email}</p>
@@ -319,7 +324,7 @@ const UsuariosTable = () => {
             )}
 
             {feedback && (
-              <p className={`text-sm mb-3 ${feedback.tipo === "ok" ? "text-green-600" : "text-red-600"}`}>
+              <p className={`text-sm mb-3 ${feedback.tipo === "ok" ? "text-green-700" : "text-red-600"}`}>
                 {feedback.mensaje}
               </p>
             )}

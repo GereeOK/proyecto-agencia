@@ -39,7 +39,7 @@ const StatCard = ({ label, value, sub, borderColor }) => (
   <div className={`bg-white rounded-xl shadow p-5 border-l-4 ${borderColor}`}>
     <p className="text-sm text-gray-500 font-medium">{label}</p>
     <p className="text-3xl font-bold text-gray-900 mt-1">{value}</p>
-    {sub && <p className="text-xs text-gray-400 mt-1">{sub}</p>}
+    {sub && <p className="text-xs text-gray-500 mt-1">{sub}</p>}
   </div>
 );
 
@@ -232,8 +232,9 @@ const Dashboard = () => {
           </div>
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex items-center gap-2">
-              <label className="text-sm text-gray-600 font-medium">Año:</label>
+              <label htmlFor="dashboard-anio" className="text-sm text-gray-600 font-medium">Año:</label>
               <select
+                id="dashboard-anio"
                 className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                 value={anioSeleccionado}
                 onChange={e => setAnioElegido(e.target.value)}
@@ -309,7 +310,7 @@ const Dashboard = () => {
               Servicios más solicitados {anioSeleccionado && `· ${anioSeleccionado}`}
             </h2>
             {dataPie.length === 0 ? (
-              <div className="h-[260px] flex items-center justify-center text-sm text-gray-400">
+              <div className="h-[260px] flex items-center justify-center text-sm text-gray-500">
                 Sin datos para este período
               </div>
             ) : (
@@ -341,7 +342,7 @@ const Dashboard = () => {
             Reservas por día · últimos 30 días
           </h2>
           {dataDia.every(d => d.Reservas === 0) ? (
-            <div className="h-[220px] flex items-center justify-center text-sm text-gray-400">
+            <div className="h-[220px] flex items-center justify-center text-sm text-gray-500">
               Sin reservas en los últimos 30 días
             </div>
           ) : (
@@ -410,7 +411,7 @@ const Dashboard = () => {
             Actividad de sellers {anioSeleccionado && `· ${anioSeleccionado}`}
           </h2>
           {actividadSellers.length === 0 ? (
-            <p className="text-sm text-gray-400">No hay empresas registradas</p>
+            <p className="text-sm text-gray-500">No hay empresas registradas</p>
           ) : (
             <table className="table-auto w-full text-left text-sm">
               <thead>
@@ -446,7 +447,7 @@ const Dashboard = () => {
               Distribución de estrellas · todas las reseñas
             </h2>
             {totalResenas === 0 ? (
-              <div className="h-[260px] flex items-center justify-center text-sm text-gray-400">
+              <div className="h-[260px] flex items-center justify-center text-sm text-gray-500">
                 Sin reseñas aún
               </div>
             ) : (
@@ -471,7 +472,7 @@ const Dashboard = () => {
               Reseñas por tipo
             </h2>
             {dataTipoResena.length === 0 ? (
-              <div className="h-[260px] flex items-center justify-center text-sm text-gray-400">
+              <div className="h-[260px] flex items-center justify-center text-sm text-gray-500">
                 Sin reseñas aún
               </div>
             ) : (

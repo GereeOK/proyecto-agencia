@@ -13,7 +13,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
-import { formatRango } from "../utils/fechas";
+import { formatViaje } from "../utils/fechas";
 import { precioDe as precioFinal } from "../utils/paquetes";
 import { getLang, useLang } from "../utils/translate";
 import { getCurrentUser } from "../firebase/auth";
@@ -271,7 +271,7 @@ const PantallaPago = () => {
               <div className="space-y-2 mb-4">
                 <div className="flex justify-between text-sm text-gray-500">
                   <span>{tr("app.periodo")}</span>
-                  <span className="font-medium text-gray-700">{formatRango(reserva.checkin, reserva.checkout)}</span>
+                  <span className="font-medium text-gray-700">{formatViaje(reserva.checkin, reserva.checkout)}</span>
                 </div>
               </div>
 
@@ -320,7 +320,7 @@ const PantallaPago = () => {
 
               <Link
                 to="/mis-reservas"
-                className="block text-center text-sm text-gray-400 hover:text-gray-600 mt-3 transition-colors"
+                className="block text-center text-sm text-gray-500 hover:text-gray-600 mt-3 transition-colors"
               >
                 {tr("app.volverAMisReservas2")}
               </Link>

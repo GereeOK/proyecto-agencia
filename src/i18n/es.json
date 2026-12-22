@@ -158,7 +158,8 @@
     "nombre": "Nombre",
     "logoUrl": "Logo (URL)",
     "telefono": "Teléfono",
-    "redSocial": "Red social / web"
+    "redSocial": "Red social / web",
+    "noSePudoActualizarEmpresa": "No se pudo actualizar la empresa. Intentá más tarde."
   },
   "pagoExitoso": {
     "titulo": "¡Pago confirmado!",
@@ -535,7 +536,17 @@
     "sinLugaresEseDia": "No quedan lugares ese día. Elegí otro.",
     "elegirDiaYHorario": "Elegí el día y el horario",
     "noDisponible": "No disponible",
-    "idiomasDeLaExperiencia": "Idiomas"
+    "idiomasDeLaExperiencia": "Idiomas",
+    "faltaDiaActividad": "Elegí el día de cada actividad para poder confirmar.",
+    "faltaNombreTitular": "Falta el nombre del titular para poder confirmar.",
+    "faltaDniTitular": "Falta el DNI del titular para poder confirmar.",
+    "datosCompletosFaltaConfirmar": "Tus datos están completos. Falta que confirmes.",
+    "completarDatos": "Completar datos",
+    "esperandoQueElGuiaConfirme": "Esperando que el guía la confirme.",
+    "yaPodesPagarla": "El guía la confirmó. Ya podés pagarla.",
+    "fechaYaPasoElegiOtra": "La fecha del viaje ya pasó. Podés cancelar la reserva.",
+    "quitarPasajero": "Quitar al pasajero {{n}}",
+    "cargando": "Cargando..."
   },
   "paquetes": {
     "titulo": "Paquetes con descuento",

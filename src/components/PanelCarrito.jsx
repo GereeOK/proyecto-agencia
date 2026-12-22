@@ -134,7 +134,7 @@ const PanelCarrito = ({ open, onClose }) => {
             <div className="text-center py-16">
               <LuggageIcon className="w-9 h-9 mx-auto mb-3 text-gray-300" />
               <p className="text-gray-500">{tr("servicios.carritoVacio")}</p>
-              <p className="text-gray-400 text-sm mt-1">{tr("servicios.carritoVacioSub")}</p>
+              <p className="text-gray-500 text-sm mt-1">{tr("servicios.carritoVacioSub")}</p>
             </div>
           ) : (
             <>

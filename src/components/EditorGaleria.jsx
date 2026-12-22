@@ -31,12 +31,12 @@ const EditorGaleria = ({ imagenes, onChange }) => {
                 <span className="text-[10px] font-semibold uppercase text-primary-600 bg-primary-50 px-1.5 py-0.5 rounded">Portada</span>
               ) : (
                 <button type="button" onClick={() => hacerPortada(i)} title="Usar como portada"
-                  className="p-1 text-gray-400 hover:text-primary-600">
+                  className="p-1 text-gray-500 hover:text-primary-600">
                   <ArrowUpIcon className="w-4 h-4" />
                 </button>
               )}
               <button type="button" onClick={() => quitar(i)} title="Quitar imagen"
-                className="p-1 text-gray-400 hover:text-red-600">
+                className="p-1 text-gray-500 hover:text-red-600">
                 <Trash2Icon className="w-4 h-4" />
               </button>
             </li>
@@ -59,7 +59,7 @@ const EditorGaleria = ({ imagenes, onChange }) => {
           </button>
         </div>
       )}
-      <p className="text-xs text-gray-400">
+      <p className="text-xs text-gray-500">
         Hasta {MAX_IMAGENES} imágenes. La primera es la portada que se ve en las tarjetas.
       </p>
     </div>

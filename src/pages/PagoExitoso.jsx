@@ -40,7 +40,7 @@ const PagoExitoso = () => {
             {tr("app.verMisReservas")}
           </Link>
           <Link to="/"
-            className="text-gray-500 hover:text-gray-300 font-medium px-8 py-4 rounded-xl transition-colors">
+            className="text-gray-300 hover:text-white font-medium px-8 py-4 rounded-xl transition-colors">
             {tr("app.volverAlInicio")}
           </Link>
         </div>

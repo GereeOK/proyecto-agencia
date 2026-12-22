@@ -9,7 +9,7 @@ import usePerfil from "../hooks/usePerfil";
 import { useMisReservas } from "../hooks/useMisReservas";
 import { getGrupoFamiliar, getViajero, guardarViajero, saveGrupoFamiliar } from "../firebase/firestore";
 import { ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, Tooltip } from "recharts";
-import { formatRango } from "../utils/fechas";
+import { formatViaje } from "../utils/fechas";
 import { totalDe } from "../utils/paquetes";
 import { getLang, useLang } from "../utils/translate";
 import { tr, trDato, nombreEstado } from "../utils/tr";
@@ -36,7 +36,7 @@ const StatCard = ({ icon, label, value, sub }) => (
     <div className="mb-2 text-primary-600">{icon}</div>
     <p className="text-2xl font-bold text-gray-900">{value}</p>
     <p className="text-sm font-medium text-gray-700 mt-0.5">{label}</p>
-    {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
+    {sub && <p className="text-xs text-gray-500 mt-0.5">{sub}</p>}
   </div>
 );
 
@@ -68,7 +68,7 @@ const ModalMiembro = ({ miembro, onSave, onClose }) => {
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm flex flex-col">
         <div className="bg-primary-900 text-white px-5 py-4 rounded-t-2xl flex items-center justify-between">
           <h2 className="text-sm font-semibold">{miembro?.id ? tr("app.editarIntegrante") : tr("app.agregarIntegrante")}</h2>
-          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-colors">
+          <button onClick={onClose} aria-label={tr("app.cerrar")} className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/10 text-gray-300 hover:text-white transition-colors">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -165,7 +165,7 @@ const GrupoFamiliar = ({ userId }) => {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="text-lg font-bold text-gray-900">{tr("app.grupoFamiliarAcompanantes")}</h2>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-gray-500 mt-0.5">
             {tr("app.cargaLosDatosDeTusAcompanantes")}
           </p>
         </div>
@@ -188,7 +188,7 @@ const GrupoFamiliar = ({ userId }) => {
         <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-8 text-center">
           <UsersIcon className="w-8 h-8 mx-auto mb-2 text-gray-300" />
           <p className="text-sm font-medium text-gray-700">{tr("app.noHayIntegrantesCargados")}</p>
-          <p className="text-xs text-gray-400 mt-1">{tr("app.podesAgregarlosAcaODirectamenteAl")}</p>
+          <p className="text-xs text-gray-500 mt-1">{tr("app.podesAgregarlosAcaODirectamenteAl")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -201,14 +201,14 @@ const GrupoFamiliar = ({ userId }) => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-gray-900 text-sm truncate">{m.nombre}</p>
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <p className="text-xs text-gray-500 mt-0.5">
                     {[trDato(m.relacion), m.dni && `DNI ${m.dni}`, edad != null && tr("app.nAnios", { count: edad })].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <div className="flex gap-1 flex-shrink-0">
                   <button
                     onClick={() => { setEditando(m); setModalOpen(true); }}
-                    className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-primary-50 text-gray-400 hover:text-primary-600 transition-colors"
+                    className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-primary-50 text-gray-500 hover:text-primary-600 transition-colors"
                     title={tr("app.editar")}
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -217,7 +217,7 @@ const GrupoFamiliar = ({ userId }) => {
                   </button>
                   <button
                     onClick={() => handleEliminar(m.id)}
-                    className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
+                    className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-500 transition-colors"
                     title={tr("app.eliminar")}
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -406,7 +406,7 @@ const Perfil = () => {
                         <p className="font-semibold text-gray-900 truncate">
                           {(r.servicios || []).map(s => getLang(s, "title", lang)).join(", ") || tr("app.reserva")}
                         </p>
-                        <p className="text-xs text-gray-400 mt-0.5">{formatRango(r.checkin, r.checkout)}</p>
+                        <p className="text-xs text-gray-500 mt-0.5">{formatViaje(r.checkin, r.checkout)}</p>
                       </div>
                       <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
                         r.estado === "confirmada"         ? "bg-green-100 text-green-700"  :
@@ -505,7 +505,7 @@ const Perfil = () => {
         {/* ── ADMIN */}
         {isAdmin && (
           <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 text-center">
-            <SettingsIcon className="w-9 h-9 mx-auto mb-3 text-gray-400" />
+            <SettingsIcon className="w-9 h-9 mx-auto mb-3 text-gray-500" />
             <h2 className="text-lg font-bold text-gray-900 mb-1">{tr("perfil.panelAdminTitulo")}</h2>
             <p className="text-gray-500 text-sm mb-4">
               {tr("perfil.panelAdminDesc")}
@@ -531,10 +531,10 @@ const Perfil = () => {
                 { label: tr("perfil.logoUrl"),       val: editedLogo,     set: setEditedLogo,     type: "text" },
                 { label: tr("perfil.telefono"),         val: editedTelefono, set: setEditedTelefono, type: "tel"  },
                 { label: tr("perfil.redSocial"), val: editedSocial,   set: setEditedSocial,   type: "url"  },
-              ].map(({ label, val, set, type }) => (
+              ].map(({ label, val, set, type }, i) => (
                 <div key={label}>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1">{label}</label>
-                  <input type={type} value={val} onChange={e => set(e.target.value)}
+                  <label htmlFor={`empresa-dato-${i}`} className="block text-xs font-semibold text-gray-600 mb-1">{label}</label>
+                  <input id={`empresa-dato-${i}`} type={type} value={val} onChange={e => set(e.target.value)}
                     className="w-full border-2 border-gray-200 focus:border-primary-400 rounded-xl px-3 py-2 text-sm outline-none transition-colors" />
                 </div>
               ))}

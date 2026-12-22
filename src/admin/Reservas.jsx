@@ -8,6 +8,8 @@ import {
   cambiarEstadoReserva,
 } from "../firebase/firestore";
 import { precioDe, totalDe } from "../utils/paquetes";
+import { useModal } from "../hooks/useModal";
+import { toast } from "sonner";
 
 const exportCSV = (rows, filename) => {
   if (!rows.length) return;
@@ -33,14 +35,18 @@ const pasajerosDe = (reserva) =>
     ? reserva.pasajeros
     : [{ nombre: reserva.fullname || "", dni: "", fechaNacimiento: "" }];
 
-const Modal = ({ children, onClose }) => (
-  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-    <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-lg relative max-h-[90vh] overflow-y-auto">
-      <button className="absolute top-2 right-3" onClick={onClose} aria-label="Cerrar"><XIcon className="w-5 h-5" /></button>
-      {children}
+const Modal = ({ titulo, children, onClose }) => {
+  const dialogo = useModal(onClose);
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div ref={dialogo} tabIndex={-1} role="dialog" aria-modal="true" aria-label={titulo}
+        className="bg-white p-6 rounded-lg shadow-xl w-full max-w-lg relative max-h-[90vh] overflow-y-auto outline-none">
+        <button className="absolute top-2 right-3" onClick={onClose} aria-label="Cerrar"><XIcon className="w-5 h-5" /></button>
+        {children}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const EstadoBadge = ({ estado }) => {
   const colores = {
@@ -142,7 +148,7 @@ const ReservasAdmin = () => {
   const guardarEdicion = async () => {
     // Las filas que quedaron vacías no se guardan
     const pasajeros = reservaEditando.pasajeros.filter(p => (p.nombre || "").trim() || (p.dni || "").trim());
-    if (pasajeros.length === 0) { alert("La reserva necesita al menos un pasajero."); return; }
+    if (pasajeros.length === 0) { toast.error("La reserva necesita al menos un pasajero"); return; }
     // "total" y "companyIds" salen de los servicios que quedaron: si no, el
     // seller de un servicio agregado no vería la reserva (ver firestore.rules).
     const items = reservaEditando.servicios || [];
@@ -160,7 +166,7 @@ const ReservasAdmin = () => {
       setReservaEditando(null);
     } catch (error) {
       console.error("Error actualizando reserva:", error);
-      alert("No se pudo actualizar la reserva.");
+      toast.error("No se pudo actualizar la reserva");
     }
   };
 
@@ -170,7 +176,7 @@ const ReservasAdmin = () => {
       setReservas(prev => prev.map(r => r.id === reservaId ? { ...r, estado: nuevoEstado } : r));
     } catch (error) {
       console.error("Error cambiando estado:", error);
-      alert("No se pudo cambiar el estado de la reserva.");
+      toast.error("No se pudo cambiar el estado de la reserva");
     }
   };
 
@@ -181,7 +187,7 @@ const ReservasAdmin = () => {
       setReservaEliminando(null);
     } catch (error) {
       console.error("Error eliminando reserva:", error);
-      alert("No se pudo eliminar la reserva.");
+      toast.error("No se pudo eliminar la reserva");
     }
   };
 
@@ -211,12 +217,14 @@ const ReservasAdmin = () => {
           <input
             type="text"
             placeholder="Buscar por nombre o email..."
+            aria-label="Buscar por nombre o email"
             className="border rounded-lg px-3 py-2 text-sm flex-1 min-w-[180px] focus:outline-none focus:ring-2 focus:ring-primary-300"
             value={busqueda}
             onChange={e => setBusqueda(e.target.value)}
           />
           <select
             className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+            aria-label="Filtrar por estado"
             value={filtroEstado}
             onChange={e => setFiltroEstado(e.target.value)}
           >
@@ -229,8 +237,9 @@ const ReservasAdmin = () => {
             <option value="cancelada">Cancelada</option>
           </select>
           <div className="flex items-center gap-2">
-            <label className="text-sm text-gray-600 whitespace-nowrap">Check-in desde:</label>
+            <label htmlFor="reservas-desde" className="text-sm text-gray-600 whitespace-nowrap">Check-in desde:</label>
             <input
+              id="reservas-desde"
               type="date"
               className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
               value={filtroDesde}
@@ -238,8 +247,9 @@ const ReservasAdmin = () => {
             />
           </div>
           <div className="flex items-center gap-2">
-            <label className="text-sm text-gray-600 whitespace-nowrap">hasta:</label>
+            <label htmlFor="reservas-hasta" className="text-sm text-gray-600 whitespace-nowrap">hasta:</label>
             <input
+              id="reservas-hasta"
               type="date"
               className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
               value={filtroHasta}
@@ -273,7 +283,7 @@ const ReservasAdmin = () => {
             <tbody>
               {reservasFiltradas.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="text-center py-8 text-gray-400">
+                  <td colSpan={8} className="text-center py-8 text-gray-500">
                     No hay reservas que coincidan con los filtros
                   </td>
                 </tr>
@@ -295,6 +305,7 @@ const ReservasAdmin = () => {
                   <td className="px-4 py-2">
                     <div className="flex justify-center flex-wrap gap-1">
                       <select
+                        aria-label={`Estado de la reserva de ${res.fullname || res.email}`}
                         value={res.estado || "pendiente"}
                         onChange={(e) => handleCambiarEstado(res.id, e.target.value)}
                         className="border rounded px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-primary-300 bg-white"
@@ -325,11 +336,11 @@ const ReservasAdmin = () => {
 
       {/* MODAL EDITAR */}
       {reservaEditando && (
-        <Modal onClose={() => setReservaEditando(null)}>
+        <Modal titulo="Editar reserva" onClose={() => setReservaEditando(null)}>
           <h2 className="text-xl font-semibold mb-4">Editar Reserva</h2>
 
-          <label className="block mb-2">Nombre</label>
-          <input type="text" className="border w-full p-2 mb-3 rounded" value={reservaEditando.fullname}
+          <label htmlFor="reserva-nombre" className="block mb-2">Nombre</label>
+          <input id="reserva-nombre" type="text" className="border w-full p-2 mb-3 rounded" value={reservaEditando.fullname}
             onChange={e => setReservaEditando({ ...reservaEditando, fullname: e.target.value })} />
 
           {reservaEditando.comentario && (
@@ -338,8 +349,8 @@ const ReservasAdmin = () => {
             </p>
           )}
 
-          <label className="block mb-2">Nota interna (la ven los admins y el seller)</label>
-          <textarea className="border w-full p-2 mb-3 rounded text-sm" rows={2}
+          <label htmlFor="reserva-nota" className="block mb-2">Nota interna (la ven los admins y el seller)</label>
+          <textarea id="reserva-nota" className="border w-full p-2 mb-3 rounded text-sm" rows={2}
             placeholder="Ej: El cliente solicitó horario especial..."
             value={reservaEditando.notaInterna || ""}
             onChange={e => setReservaEditando({ ...reservaEditando, notaInterna: e.target.value })} />
@@ -373,7 +384,7 @@ const ReservasAdmin = () => {
             La lista de pasajeros no cambia el precio: el cobro sale de la cantidad de personas de cada servicio.
           </p>
 
-          <label className="block mb-2">Servicios actuales</label>
+          <p className="mb-2">Servicios actuales</p>
           {(!reservaEditando.servicios || reservaEditando.servicios.length === 0) && (
             <p className="text-gray-500 mb-3 text-sm">No hay servicios asociados.</p>
           )}
@@ -414,8 +425,8 @@ const ReservasAdmin = () => {
             </p>
           )}
 
-          <label className="block mt-4 mb-2">Agregar servicios</label>
-          <select className="border w-full p-2 mb-4 rounded"
+          <label htmlFor="reserva-agregar" className="block mt-4 mb-2">Agregar servicios</label>
+          <select id="reserva-agregar" className="border w-full p-2 mb-4 rounded"
             onChange={e => {
               const id = e.target.value;
               if (!id) return;
@@ -435,7 +446,7 @@ const ReservasAdmin = () => {
 
       {/* MODAL ELIMINAR */}
       {reservaEliminando && (
-        <Modal onClose={() => setReservaEliminando(null)}>
+        <Modal titulo="Eliminar reserva" onClose={() => setReservaEliminando(null)}>
           <h2 className="text-xl font-semibold mb-4 text-center">¿Eliminar esta reserva?</h2>
           <div className="bg-gray-100 p-4 rounded mb-4 text-sm">
             <p><strong>Nombre:</strong> {reservaEliminando.fullname}</p>

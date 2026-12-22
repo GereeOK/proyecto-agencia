@@ -5,7 +5,7 @@
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white&style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore-FFCA28?logo=firebase&logoColor=black&style=flat-square)
 ![Tailwind](https://img.shields.io/badge/Tailwind-CSS-38BDF8?logo=tailwindcss&logoColor=white&style=flat-square)
-![i18n](https://img.shields.io/badge/i18n-ES/EN/FR/PT/IT-6366F1?style=flat-square)
+![i18n](https://img.shields.io/badge/i18n-ES/EN-6366F1?style=flat-square)
 ![Deploy](https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel&style=flat-square)
 
 ---
@@ -39,13 +39,13 @@ Las reglas de Firestore (`firestore.rules`) están duplicadas en ambos repos y h
 - Carrito multi-experiencia con selección de personas
 - Reserva con lista de pasajeros, fechas y horarios por actividad
 - Pago online con MercadoPago (PayPal está implementado pero deshabilitado hasta tener credenciales)
-- Historial de reservas + calificación post-experiencia
+- Mis Reservas en tiempo real: agrupa por viaje, dice qué falta para confirmar y permite calificar al terminar
 - Favoritos guardados
 - Interfaz en español e inglés
 
 ### Vendedores (panel seller)
 - CRUD de experiencias con mapa interactivo
-- Auto-traducción al guardar: el contenido en español se traduce automáticamente a EN/FR/PT/IT
+- Auto-traducción al guardar: el contenido en español se traduce automáticamente al inglés
 - Reservas en tiempo real (`onSnapshot`)
 - Chat con turistas por reserva
 - Calendario mensual de actividades
@@ -94,7 +94,7 @@ src/
 ├── components/     # Navbar, Footer, MapaServicio, Testimonials, Cards…
 ├── hooks/          # useMisReservas, usePerfil, useRegister, useServicios
 ├── firebase/       # Config + todas las funciones Firestore
-├── i18n/           # Traducciones: es.json, en.json, fr.json, pt.json, it.json
+├── i18n/           # Traducciones: es.json y en.json
 ├── utils/          # translate.js — getLang(), useLang(), translateServicio()
 ├── context/        # AuthContext, CarritoContext
 └── routes/         # AppRoutes, ProtectedRoute, PublicRoute
@@ -196,6 +196,8 @@ pendiente → confirmada_usuario → confirmada → pagada → finalizada
 ## Internacionalización
 
 Las pantallas públicas y del turista están en español e inglés; los paneles de seller y admin, solo en español. El idioma elegido se guarda en `users/{uid}.idioma`. Fuera de los componentes se traduce con `tr()` (`src/utils/tr.js`).
+
+Para pedir una confirmación se usa `confirmar()` (`src/utils/confirmar.js`) y para los avisos, `toast` de sonner; no `window.confirm` ni `alert`. Las ventanas propias usan el hook `useModal`, que maneja el foco y la tecla Escape.
 
 El contenido dinámico (título, descripción e incluye de cada experiencia) **se traduce automáticamente al guardar** desde el panel seller, usando la API gratuita de MyMemory. Los nombres propios de `src/utils/glosario.js` no se traducen. La interfaz usa `getLang(servicio, campo, idioma)` con fallback al español.
 

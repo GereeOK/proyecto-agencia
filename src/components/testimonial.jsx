@@ -60,7 +60,7 @@ const Testimonials = () => {
             ))}
           </div>
         ) : resenas.length === 0 ? (
-          <p className="text-center text-gray-400 text-sm py-8">
+          <p className="text-center text-gray-500 text-sm py-8">
             {t("testimonios.sinResenias")}
           </p>
         ) : (
@@ -70,7 +70,7 @@ const Testimonials = () => {
                 <div className="h-full bg-gray-50 rounded-2xl p-6 flex flex-col gap-3">
                   <div className="flex items-center justify-between">
                     <Estrellas n={r.estrellas} />
-                    <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
+                    <span className="text-xs text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full">
                       {TIPO_LABEL[r.tipo] || r.tipo}
                     </span>
                   </div>
@@ -82,7 +82,7 @@ const Testimonials = () => {
                     <Avatar nombre={r.userName} />
                     <div>
                       <p className="text-gray-900 font-medium text-sm">{r.userName}</p>
-                      <p className="text-gray-400 text-xs">{r.referenciaNombre}</p>
+                      <p className="text-gray-500 text-xs">{r.referenciaNombre}</p>
                     </div>
                   </div>
                 </div>

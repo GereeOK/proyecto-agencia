@@ -1,7 +1,7 @@
 // Un viaje de Mis Reservas: se abre y muestra la agenda día por día y, abajo,
 // las reservas que lo forman.
 import { ChevronDownIcon } from "lucide-react";
-import { formatDia, formatRango } from "../utils/fechas";
+import { formatDia, formatViaje } from "../utils/fechas";
 import { getLang, useLang } from "../utils/translate";
 import { nombreEstado, tr } from "../utils/tr";
 import { agendaDelViaje } from "../utils/viajes";
@@ -16,7 +16,7 @@ const Viaje = ({ viaje, abierto, onAbrirReserva, children }) => {
       <summary className="flex items-center gap-4 p-4 sm:p-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-gray-50">
         {foto && <img src={foto} alt="" className="w-20 h-16 rounded-xl object-cover flex-shrink-0" />}
         <span className="min-w-0 flex-1">
-          <span className="block text-lg font-bold text-gray-900">{tr("viaje.titulo", { fechas: formatRango(viaje.checkin, viaje.checkout) })}</span>
+          <span className="block text-lg font-bold text-gray-900">{tr("viaje.titulo", { fechas: formatViaje(viaje.checkin, viaje.checkout) })}</span>
           <span className="block text-sm text-gray-600">
             {tr("paquetes.nActividades", { count: cantidad })} · {tr("viaje.nReservas", { count: viaje.reservas.length })}
           </span>

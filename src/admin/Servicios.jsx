@@ -10,6 +10,8 @@ import { Timestamp } from "firebase/firestore";
 import EditorGaleria from "../components/EditorGaleria";
 import { getGaleria, getCreditosPorUrl, normalizarGaleria } from "../utils/galeria";
 import { isoDe } from "../utils/disponibilidad";
+import { confirmar } from "../utils/confirmar";
+import { toast } from "sonner";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
 
@@ -101,6 +103,7 @@ const Servicios = () => {
       cerrarModales();
     } catch (err) {
       console.error("Error creando servicio:", err);
+      toast.error("No se pudo crear el servicio");
     }
   };
 
@@ -130,28 +133,33 @@ const Servicios = () => {
       cerrarModales();
     } catch (err) {
       console.error("Error actualizando servicio:", err);
+      toast.error("No se pudo guardar el servicio");
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("¿Confirmás eliminar este servicio?")) return;
+  const handleDelete = async (servicio) => {
+    if (!(await confirmar(`¿Eliminar "${servicio.title}"?`, { detalle: "No se puede deshacer. Si solo querés que no se vea, desactivalo.", accion: "Eliminar", peligro: true }))) return;
     try {
-      await deleteServicio(id);
+      await deleteServicio(servicio.id);
       recargar();
+      toast.success("Servicio eliminado");
     } catch (err) {
       console.error("Error eliminando servicio:", err);
+      toast.error("No se pudo eliminar el servicio");
     }
   };
 
   const handleToggleActivo = async (servicio) => {
     const nuevoEstado = servicio.activo !== false ? false : true;
-    const accion = nuevoEstado ? "activar" : "desactivar";
-    if (!window.confirm(`¿${accion} este servicio?`)) return;
+    const accion = nuevoEstado ? "Activar" : "Desactivar";
+    const detalle = nuevoEstado ? "Se va a ver en el catálogo." : "Deja de verse en el catálogo. Las reservas hechas siguen igual.";
+    if (!(await confirmar(`¿${accion} "${servicio.title}"?`, { detalle, accion }))) return;
     try {
       await updateServicio(servicio.id, { activo: nuevoEstado });
       recargar();
     } catch (err) {
       console.error("Error cambiando estado del servicio:", err);
+      toast.error("No se pudo cambiar el servicio");
     }
   };
 
@@ -189,12 +197,14 @@ const Servicios = () => {
           <input
             type="text"
             placeholder="Buscar por título..."
+            aria-label="Buscar por título"
             className="border rounded-lg px-3 py-2 text-sm flex-1 min-w-[200px] focus:outline-none focus:ring-2 focus:ring-primary-300"
             value={busqueda}
             onChange={e => setBusqueda(e.target.value)}
           />
           <select
             className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+            aria-label="Filtrar por categoría"
             value={filtroCategoria}
             onChange={e => setFiltroCategoria(e.target.value)}
           >
@@ -203,6 +213,7 @@ const Servicios = () => {
           </select>
           <select
             className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+            aria-label="Filtrar por estado"
             value={filtroActivo}
             onChange={e => setFiltroActivo(e.target.value)}
           >
@@ -241,7 +252,7 @@ const Servicios = () => {
             <tbody>
               {serviciosFiltrados.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="text-center py-8 text-gray-400">
+                  <td colSpan={9} className="text-center py-8 text-gray-500">
                     No hay servicios que coincidan con los filtros
                   </td>
                 </tr>
@@ -255,19 +266,19 @@ const Servicios = () => {
                         {empresasMap[s.companyId] || s.companyId}
                       </span>
                     ) : (
-                      <span className="text-gray-400 text-xs">Sin empresa</span>
+                      <span className="text-gray-500 text-xs">Sin empresa</span>
                     )}
                   </td>
                   <td className="px-4 py-2 text-sm">
                     {s.categoria
                       ? <span className="bg-primary-50 text-primary-700 text-xs px-2 py-0.5 rounded-full">{s.categoria}</span>
-                      : <span className="text-gray-400 text-xs">—</span>
+                      : <span className="text-gray-500 text-xs">—</span>
                     }
                   </td>
                   <td className="px-4 py-2">
                     {s.image
                       ? <img src={s.image} alt={s.title} className="w-20 h-14 object-cover rounded" />
-                      : <span className="text-gray-400 text-xs">Sin imagen</span>
+                      : <span className="text-gray-500 text-xs">Sin imagen</span>
                     }
                   </td>
                   <td className="px-4 py-2">{s.price ? `$${s.price}` : "-"}</td>
@@ -294,7 +305,7 @@ const Servicios = () => {
                       </button>
                       <button
                         className="bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-1 rounded"
-                        onClick={() => handleDelete(s.id)}
+                        onClick={() => handleDelete(s)}
                       >
                         Eliminar
                       </button>
@@ -325,6 +336,7 @@ const Servicios = () => {
               <button
                 type="button"
                 onClick={cerrarModales}
+                aria-label="Cerrar"
                 className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors text-gray-400 hover:text-white"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -341,13 +353,13 @@ const Servicios = () => {
             >
               {/* Sección: Información básica */}
               <div>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
                   Información básica
                 </p>
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Título <span className="text-red-500">*</span></label>
-                    <input
+                    <label htmlFor="serv-titulo" className="block text-sm font-medium text-gray-700 mb-1">Título <span className="text-red-500">*</span></label>
+                    <input id="serv-titulo"
                       type="text"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                       value={currentService.title}
@@ -356,8 +368,8 @@ const Servicios = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Descripción <span className="text-red-500">*</span></label>
-                    <textarea
+                    <label htmlFor="serv-descripcion" className="block text-sm font-medium text-gray-700 mb-1">Descripción <span className="text-red-500">*</span></label>
+                    <textarea id="serv-descripcion"
                       rows={3}
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 resize-none"
                       value={currentService.description}
@@ -367,10 +379,10 @@ const Servicios = () => {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Precio</label>
+                      <label htmlFor="serv-precio" className="block text-sm font-medium text-gray-700 mb-1">Precio</label>
                       <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
-                        <input
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">$</span>
+                        <input id="serv-precio"
                           type="number"
                           min="0"
                           className="w-full border border-gray-200 rounded-lg pl-7 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
@@ -382,15 +394,15 @@ const Servicios = () => {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Galería de imágenes</label>
+                    <p className="block text-sm font-medium text-gray-700 mb-1">Galería de imágenes</p>
                     <EditorGaleria
                       imagenes={currentService.imagenes}
                       onChange={imagenes => setCurrentService({ ...currentService, imagenes })}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Lugares por día</label>
-                    <input
+                    <label htmlFor="serv-lugares-por-dia" className="block text-sm font-medium text-gray-700 mb-1">Lugares por día</label>
+                    <input id="serv-lugares-por-dia"
                       type="number"
                       min="0"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
@@ -406,13 +418,13 @@ const Servicios = () => {
 
               {/* Sección: Detalles */}
               <div>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
                   Detalles
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
-                    <select
+                    <label htmlFor="serv-categoria" className="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
+                    <select id="serv-categoria"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                       value={currentService.categoria || ""}
                       onChange={e => setCurrentService({ ...currentService, categoria: e.target.value })}
@@ -422,8 +434,8 @@ const Servicios = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Duración</label>
-                    <input
+                    <label htmlFor="serv-duracion" className="block text-sm font-medium text-gray-700 mb-1">Duración</label>
+                    <input id="serv-duracion"
                       type="text"
                       placeholder="Ej: 3 horas"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
@@ -432,8 +444,8 @@ const Servicios = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Idioma/s</label>
-                    <input
+                    <label htmlFor="serv-idiomas" className="block text-sm font-medium text-gray-700 mb-1">Idioma/s</label>
+                    <input id="serv-idiomas"
                       type="text"
                       placeholder="Ej: Español, Inglés"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
@@ -442,8 +454,8 @@ const Servicios = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Ubicación (texto)</label>
-                    <input
+                    <label htmlFor="serv-ubicacion-texto" className="block text-sm font-medium text-gray-700 mb-1">Ubicación (texto)</label>
+                    <input id="serv-ubicacion-texto"
                       type="text"
                       placeholder="Ej: Barracas, CABA"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
@@ -453,8 +465,8 @@ const Servicios = () => {
                   </div>
                 </div>
                 <div className="mt-3">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">¿Qué incluye?</label>
-                  <textarea
+                  <label htmlFor="serv-que-incluye" className="block text-sm font-medium text-gray-700 mb-1">¿Qué incluye?</label>
+                  <textarea id="serv-que-incluye"
                     rows={2}
                     placeholder="Ej: Guía local, traslado, entrada..."
                     className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 resize-none"
@@ -468,13 +480,13 @@ const Servicios = () => {
 
               {/* Sección: Disponibilidad */}
               <div>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
                   Disponibilidad
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Desde</label>
-                    <input
+                    <label htmlFor="serv-desde" className="block text-sm font-medium text-gray-700 mb-1">Desde</label>
+                    <input id="serv-desde"
                       type="date"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                       value={isoDe(currentService.from) || ""}
@@ -482,8 +494,8 @@ const Servicios = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Hasta</label>
-                    <input
+                    <label htmlFor="serv-hasta" className="block text-sm font-medium text-gray-700 mb-1">Hasta</label>
+                    <input id="serv-hasta"
                       type="date"
                       className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                       value={isoDe(currentService.until) || ""}
@@ -517,13 +529,13 @@ const Servicios = () => {
 
               {/* Sección: Ubicación en el mapa */}
               <div>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
                   Ubicación en el mapa
                 </p>
                 <div className="grid grid-cols-2 gap-3 mb-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Latitud</label>
-                    <input
+                    <label htmlFor="serv-latitud" className="block text-sm font-medium text-gray-700 mb-1">Latitud</label>
+                    <input id="serv-latitud"
                       type="number"
                       step="any"
                       placeholder="-34.6037"
@@ -533,8 +545,8 @@ const Servicios = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Longitud</label>
-                    <input
+                    <label htmlFor="serv-longitud" className="block text-sm font-medium text-gray-700 mb-1">Longitud</label>
+                    <input id="serv-longitud"
                       type="number"
                       step="any"
                       placeholder="-58.3816"
@@ -545,7 +557,7 @@ const Servicios = () => {
                   </div>
                 </div>
                 <Suspense fallback={
-                  <div className="w-full h-48 bg-gray-100 rounded-xl animate-pulse flex items-center justify-center text-sm text-gray-400">
+                  <div className="w-full h-48 bg-gray-100 rounded-xl animate-pulse flex items-center justify-center text-sm text-gray-600">
                     Cargando mapa...
                   </div>
                 }>
@@ -569,7 +581,7 @@ const Servicios = () => {
                 <>
                   <hr className="border-gray-100" />
                   <div>
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Estado</p>
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Estado</p>
                     <label className="flex items-center gap-3 cursor-pointer select-none">
                       <div className="relative">
                         <input
@@ -585,7 +597,7 @@ const Servicios = () => {
                         <span className="text-sm font-medium text-gray-700">
                           {currentService.activo !== false ? "Servicio activo" : "Servicio inactivo"}
                         </span>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-gray-500">
                           {currentService.activo !== false ? "Visible para turistas en el catálogo" : "Oculto del catálogo público"}
                         </p>
                       </div>

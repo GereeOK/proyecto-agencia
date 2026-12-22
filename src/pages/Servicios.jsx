@@ -28,13 +28,13 @@ const MapaServicio = lazy(() => import("../components/MapaServicio"));
 // HELPERS
 // ─────────────────────────────────────────
 const Stars = ({ rating, count }) => {
-  if (!rating) return <span className="text-xs text-gray-400 italic">{tr("servicios.sinResenas")}</span>;
+  if (!rating) return <span className="text-xs text-gray-500 italic">{tr("servicios.sinResenas")}</span>;
   const full = Math.floor(rating);
   const half = rating % 1 >= 0.5;
   return (
     <span className="flex items-center gap-0.5">
       {Array.from({ length: 5 }, (_, i) => (
-        <svg key={i} className={`w-4 h-4 ${i < full ? "text-green-600" : i === full && half ? "text-green-400" : "text-gray-300"}`} fill="currentColor" viewBox="0 0 20 20">
+        <svg key={i} className={`w-4 h-4 ${i < full ? "text-green-700" : i === full && half ? "text-green-400" : "text-gray-300"}`} fill="currentColor" viewBox="0 0 20 20">
           <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
         </svg>
       ))}
@@ -71,7 +71,7 @@ const ModalResenas = ({ servicio, data, onClose }) => {
           <div key={r.id || i} className="border-b border-gray-100 pb-4 last:border-0">
             <div className="flex items-center justify-between mb-1">
               <span className="font-semibold text-sm text-gray-800">{r.userName || tr("app.usuario")}</span>
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-gray-500">
                 {r.timestamp?.toDate?.().toLocaleDateString(lang) || ""}
               </span>
             </div>
@@ -440,7 +440,7 @@ const Catalogo = () => {
           {/* Búsqueda + fechas del viaje (opcionales) */}
           <div className="max-w-2xl mx-auto flex flex-col md:flex-row md:items-end gap-4">
           <div className="relative flex-1">
-            <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             <input type="text" placeholder={tr("servicios.buscar")}
               value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
               aria-label={tr("app.buscarExperiencias")}
@@ -468,6 +468,7 @@ const Catalogo = () => {
 
           {/* Botón carrito flotante en la barra */}
           <button onClick={() => setCarritoOpen(true)}
+            aria-label={tr("servicios.miReserva")}
             className="flex-shrink-0 flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white px-4 py-1.5 rounded-full text-sm font-semibold transition-colors shadow-md">
             <ShoppingCartIcon className="w-4 h-4" />
             {carrito.items.length > 0 && (
@@ -510,7 +511,7 @@ const Catalogo = () => {
           </div>
         ) : (
           <>
-            <p className="text-sm text-gray-400 mb-4">
+            <p className="text-sm text-gray-500 mb-4">
               {tr("app.nExperiencias", { count: filtrados.length })}
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

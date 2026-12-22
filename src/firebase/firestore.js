@@ -275,11 +275,13 @@ export const saveReserva = async (reserva) => {
 };
 
 // Traer reservas por usuario
-export const fetchReservasByUser = async (userEmail) => {
-  const reservasRef = collection(db, "reservas");
-  const q = query(reservasRef, where("email", "==", userEmail));
-  const snapshot = await getDocs(q);
-  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+// En tiempo real: la pantalla cambia sola cuando la agencia confirma o entra el
+// pago. Devuelve la función para dejar de escuchar.
+export const subscribeToReservasByUser = (userEmail, callback, onError) => {
+  const q = query(collection(db, "reservas"), where("email", "==", userEmail));
+  return onSnapshot(q, (snap) => {
+    callback(snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })));
+  }, onError);
 };
 
 // Admin: traer **todas** las reservas

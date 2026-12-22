@@ -3,6 +3,7 @@ import { StarIcon } from "lucide-react";
 import { fetchResenasAdmin, updateResena } from "../firebase/firestore";
 import emailjs from "@emailjs/browser";
 import { toast } from "sonner";
+import { useModal } from "../hooks/useModal";
 
 const TIPO_LABEL = {
   experiencia: "Experiencia",
@@ -20,6 +21,7 @@ const StarDisplay = ({ n }) => (
 );
 
 const ModalResponder = ({ resena, onClose, onEnviado }) => {
+  const dialogo = useModal(onClose);
   const [mensaje, setMensaje] = useState("");
   const [enviando, setEnviando] = useState(false);
 
@@ -62,12 +64,13 @@ const ModalResponder = ({ resena, onClose, onEnviado }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogo} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Responder a ${resena.userName}`}
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 outline-none" onClick={(e) => e.stopPropagation()}>
         <h3 className="font-bold text-gray-900 mb-1">Responder a {resena.userName}</h3>
         <p className="text-xs text-gray-500 mb-3">
           {resena.userEmail
             ? <>Se enviará a: <span className="font-medium text-gray-700">{resena.userEmail}</span></>
-            : <span className="text-amber-600">Esta reseña no tiene email guardado — no se podrá enviar por mail.</span>}
+            : <span className="text-amber-700">Esta reseña no tiene email guardado — no se podrá enviar por mail.</span>}
         </p>
 
         <div className="bg-gray-50 border border-gray-100 rounded-xl p-3 mb-4">
@@ -75,13 +78,14 @@ const ModalResponder = ({ resena, onClose, onEnviado }) => {
           <StarDisplay n={resena.estrellas}/>
           {resena.texto && <p className="text-sm text-gray-700 mt-1 italic">"{resena.texto}"</p>}
           {resena.referenciaNombre && (
-            <p className="text-xs text-gray-400 mt-1">{TIPO_LABEL[resena.tipo] || resena.tipo}: {resena.referenciaNombre}</p>
+            <p className="text-xs text-gray-500 mt-1">{TIPO_LABEL[resena.tipo] || resena.tipo}: {resena.referenciaNombre}</p>
           )}
         </div>
 
         <textarea
           rows={4}
           placeholder="Escribí tu respuesta al usuario (podés ofrecer una bonificación, pedir más detalles, etc.)..."
+          aria-label="Respuesta"
           value={mensaje}
           onChange={(e) => setMensaje(e.target.value)}
           className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary-300"
@@ -171,14 +175,14 @@ const ResenasAdmin = () => {
             <h1 className="text-3xl font-semibold text-gray-900">Reseñas</h1>
             <p className="text-gray-500 text-sm mt-1">
               {resenas.length} total · {visiblesCount} visibles · {ocultasCount} ocultas
-              <span className="ml-2 text-xs text-amber-600">Las de menos de 3 estrellas se ocultan automáticamente</span>
+              <span className="ml-2 text-xs text-amber-700">Las de menos de 3 estrellas se ocultan automáticamente</span>
             </p>
           </div>
         </div>
 
         {/* Filtros */}
         <div className="flex flex-wrap gap-3 mb-6">
-          <select value={filtroTipo} onChange={(e) => setFiltroTipo(e.target.value)}
+          <select aria-label="Filtrar por tipo" value={filtroTipo} onChange={(e) => setFiltroTipo(e.target.value)}
             className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300">
             <option value="todas">Todos los tipos</option>
             <option value="experiencia">Experiencia</option>
@@ -186,7 +190,7 @@ const ResenasAdmin = () => {
             <option value="plataforma">Plataforma</option>
           </select>
 
-          <select value={filtroEstrellas} onChange={(e) => setFiltroEstrellas(e.target.value)}
+          <select aria-label="Filtrar por estrellas" value={filtroEstrellas} onChange={(e) => setFiltroEstrellas(e.target.value)}
             className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300">
             <option value="todas">Todas las estrellas</option>
             {[5, 4, 3, 2, 1].map((n) => (
@@ -194,7 +198,7 @@ const ResenasAdmin = () => {
             ))}
           </select>
 
-          <select value={filtroVisibilidad} onChange={(e) => setFiltroVisibilidad(e.target.value)}
+          <select aria-label="Filtrar por visibilidad" value={filtroVisibilidad} onChange={(e) => setFiltroVisibilidad(e.target.value)}
             className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300">
             <option value="todas">Visibles y ocultas</option>
             <option value="visibles">Solo visibles</option>
@@ -206,9 +210,9 @@ const ResenasAdmin = () => {
 
         {/* Lista */}
         {loading ? (
-          <p className="text-center py-10 text-gray-400">Cargando reseñas...</p>
+          <p className="text-center py-10 text-gray-500">Cargando reseñas...</p>
         ) : filtradas.length === 0 ? (
-          <p className="text-center py-10 text-gray-400">No hay reseñas con esos filtros.</p>
+          <p className="text-center py-10 text-gray-500">No hay reseñas con esos filtros.</p>
         ) : (
           <div className="space-y-3">
             {filtradas.map((r) => (
@@ -225,19 +229,19 @@ const ResenasAdmin = () => {
                       <span className="text-xs font-semibold bg-red-50 text-red-500 px-2 py-0.5 rounded-full">Oculta</span>
                     )}
                     {r.respuesta && (
-                      <span className="text-xs font-semibold bg-green-50 text-green-600 px-2 py-0.5 rounded-full">Respondida</span>
+                      <span className="text-xs font-semibold bg-green-50 text-green-700 px-2 py-0.5 rounded-full">Respondida</span>
                     )}
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-gray-500">
                       {r.timestamp?.toDate?.().toLocaleDateString("es-AR") || ""}
                     </span>
                   </div>
 
                   <p className="text-sm font-semibold text-gray-800">
                     {r.userName || "Usuario"}
-                    {r.userEmail && <span className="font-normal text-gray-400 ml-1">— {r.userEmail}</span>}
+                    {r.userEmail && <span className="font-normal text-gray-500 ml-1">— {r.userEmail}</span>}
                   </p>
                   {r.referenciaNombre && (
-                    <p className="text-xs text-gray-400 mb-1">{r.referenciaNombre}</p>
+                    <p className="text-xs text-gray-500 mb-1">{r.referenciaNombre}</p>
                   )}
 
                   <StarDisplay n={r.estrellas}/>

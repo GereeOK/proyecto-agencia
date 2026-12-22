@@ -4,6 +4,7 @@ import {
   fetchEmpresas, fetchUsuarios, fetchServicios,
   createCompany, updateCompany, deleteCompany,
 } from "../firebase/firestore";
+import { confirmar } from "../utils/confirmar";
 
 const thCls = "px-4 py-2 bg-gray-100 text-sm font-medium text-gray-900";
 const campoCls = "border w-full rounded px-3 py-2 mb-3 text-sm";
@@ -61,7 +62,7 @@ const Empresas = () => {
   };
 
   const borrar = async (empresa) => {
-    if (!window.confirm(`¿Borrar la empresa "${empresa.name || empresa.id}"? No se puede deshacer.`)) return;
+    if (!(await confirmar(`¿Borrar la empresa "${empresa.name || empresa.id}"?`, { detalle: "No se puede deshacer.", accion: "Borrar", peligro: true }))) return;
     try {
       await deleteCompany(empresa.id);
       setEmpresas((prev) => prev.filter((x) => x.id !== empresa.id));
@@ -104,7 +105,7 @@ const Empresas = () => {
             <tbody>
               {empresas.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="text-center py-8 text-gray-400">No hay empresas registradas</td>
+                  <td colSpan={5} className="text-center py-8 text-gray-500">No hay empresas registradas</td>
                 </tr>
               )}
               {empresas.map((empresa) => {
@@ -130,7 +131,7 @@ const Empresas = () => {
                     </td>
                     <td className="px-4 py-2 text-sm">
                       {sellers.length === 0
-                        ? <span className="text-xs text-yellow-600 font-medium">Sin seller</span>
+                        ? <span className="text-xs text-yellow-700 font-medium">Sin seller</span>
                         : sellers.map((u) => <span key={u.uid} className="block">{u.email}</span>)}
                     </td>
                     <td className="px-4 py-2 text-sm">{cantServicios}</td>

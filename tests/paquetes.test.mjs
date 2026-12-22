@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert";
 import { armarAgenda, conDescuento, diasNecesarios, horasDe, precioDe, totalDe } from "../src/utils/paquetes.js";
 import { agendaDelViaje, agruparPorViaje } from "../src/utils/viajes.js";
+import { datoFaltante } from "../src/utils/reservas.js";
 
 const s = (id, duracion, horaDesde, horaHasta, extra = {}) => ({ id, duracion, horaDesde, horaHasta, price: 1000, ...extra });
 const viaje = (dias) => ({ checkin: "2099-03-01", checkout: `2099-03-0${dias}` });
@@ -53,4 +54,16 @@ test("las reservas que se cruzan son un viaje", () => {
   assert.deepEqual(sueltas.map((x) => x.id), ["d", "e"]);
   assert.deepEqual(agendaDelViaje(viajes[1]).map((d) => [d.fecha, d.actividades.map((a) => a.servicio.id)]),
     [["2026-12-29", ["z", "x"]], ["", ["y"]]]);
+});
+
+test("dice qué falta para confirmar una reserva", () => {
+  const servicio = { id: "a", fecha: "2099-03-02" };
+  const reserva = { checkin: "2099-03-01", checkout: "2099-03-03", servicios: [servicio] };
+  const titular = { nombre: "Ana Torres", dni: "30111222" };
+  assert.equal(datoFaltante({ ...reserva, servicios: [{ id: "a" }], pasajeros: [titular] }), "fecha");
+  assert.equal(datoFaltante({ ...reserva, servicios: [{ ...servicio, fecha: "2099-03-09" }], pasajeros: [titular] }), "fecha");
+  assert.equal(datoFaltante({ ...reserva, pasajeros: [{ ...titular, nombre: " " }] }), "nombre");
+  assert.equal(datoFaltante({ ...reserva, pasajeros: [{ ...titular, dni: "" }] }), "dni");
+  assert.equal(datoFaltante(reserva), "dni");
+  assert.equal(datoFaltante({ ...reserva, pasajeros: [titular] }), null);
 });

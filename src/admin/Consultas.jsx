@@ -2,8 +2,10 @@ import React, { useState, useEffect } from "react";
 import { fetchConsultas } from "../firebase/firestore";
 import emailjs from "@emailjs/browser";
 import { toast } from "sonner";
+import { useModal } from "../hooks/useModal";
 
 const ModalResponder = ({ consulta, onClose }) => {
+  const dialogo = useModal(onClose);
   const [mensaje, setMensaje] = useState("");
   const [enviando, setEnviando] = useState(false);
 
@@ -39,7 +41,8 @@ const ModalResponder = ({ consulta, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogo} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Responder a ${consulta.name}`}
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 outline-none" onClick={(e) => e.stopPropagation()}>
         <h3 className="font-bold text-gray-900 mb-1">Responder a {consulta.name}</h3>
         <p className="text-xs text-gray-500 mb-4">
           Se enviará a: <span className="font-medium text-gray-700">{consulta.email}</span>
@@ -53,6 +56,7 @@ const ModalResponder = ({ consulta, onClose }) => {
         <textarea
           rows={5}
           placeholder="Escribí tu respuesta..."
+          aria-label="Respuesta"
           value={mensaje}
           onChange={(e) => setMensaje(e.target.value)}
           className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary-300"
@@ -110,6 +114,7 @@ const Consultas = () => {
           <input
             type="text"
             placeholder="Buscar por nombre, email o mensaje..."
+            aria-label="Buscar por nombre, email o mensaje"
             className="border rounded-lg px-3 py-2 text-sm flex-1 min-w-[250px] focus:outline-none focus:ring-2 focus:ring-primary-300"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
@@ -137,7 +142,7 @@ const Consultas = () => {
             <tbody>
               {consultasFiltradas.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="text-center py-8 text-gray-400">
+                  <td colSpan={4} className="text-center py-8 text-gray-500">
                     {busqueda ? "No hay consultas que coincidan" : "No hay consultas registradas"}
                   </td>
                 </tr>

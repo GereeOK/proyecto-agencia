@@ -36,6 +36,8 @@ import Paquetes from "../admin/Paquetes";
 import { getGaleria, getCreditosPorUrl, normalizarGaleria } from "../utils/galeria";
 import { isoDe } from "../utils/disponibilidad";
 import { precioDe } from "../utils/paquetes";
+import { confirmar } from "../utils/confirmar";
+import { useModal } from "../hooks/useModal";
 
 const db = getFirestore(app);
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
@@ -119,7 +121,7 @@ const TabChatSeller = ({ reserva, user }) => {
     <div className="flex flex-col h-72">
       <div className="flex-1 overflow-y-auto space-y-2 p-3 bg-gray-50 rounded-xl mb-2">
         {mensajes.length === 0 && (
-          <p className="text-xs text-gray-400 text-center py-6">No hay mensajes todavía.</p>
+          <p className="text-xs text-gray-500 text-center py-6">No hay mensajes todavía.</p>
         )}
         {mensajes.map((msg) => (
           <div key={msg.id} className={`flex ${msg.autorRol === "seller" ? "justify-end" : "justify-start"}`}>
@@ -156,6 +158,7 @@ const TabChatSeller = ({ reserva, user }) => {
 
 // ── Reservation management modal with tabs
 const ModalGestionReserva = ({ reserva, onClose, initialTab = "detalle" }) => {
+  const dialogo = useModal(onClose);
   const { user } = useAuth();
   const [tab, setTab] = useState(initialTab);
   const [showCancelForm, setShowCancelForm] = useState(false);
@@ -220,22 +223,24 @@ const ModalGestionReserva = ({ reserva, onClose, initialTab = "detalle" }) => {
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col"
+        ref={dialogo} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Reserva de ${reserva.fullname}`}
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <div>
             <h2 className="text-lg font-bold text-gray-900">{reserva.fullname}</h2>
-            <p className="text-sm text-gray-400">{reserva.email}</p>
+            <p className="text-sm text-gray-500">{reserva.email}</p>
           </div>
           <div className="flex items-center gap-3">
             <ReservaEstadoBadge estado={reserva.estado} />
             <button
               onClick={onClose}
+              aria-label="Cerrar"
               className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100"
             >
-              <svg className="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
@@ -272,8 +277,8 @@ const ModalGestionReserva = ({ reserva, onClose, initialTab = "detalle" }) => {
                   <div key={i} className="flex items-center gap-2 text-sm">
                     <span className="w-2 h-2 bg-primary-400 rounded-full flex-shrink-0" />
                     <span className="flex-1 font-medium text-gray-800">{s.title || s}</span>
-                    {s.fecha && <span className="text-xs text-gray-400 inline-flex items-center gap-1"><CalendarIcon className="w-3.5 h-3.5" />{s.fecha}</span>}
-                    {s.horario && <span className="text-xs text-gray-400 inline-flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5" />{s.horario}</span>}
+                    {s.fecha && <span className="text-xs text-gray-500 inline-flex items-center gap-1"><CalendarIcon className="w-3.5 h-3.5" />{s.fecha}</span>}
+                    {s.horario && <span className="text-xs text-gray-500 inline-flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5" />{s.horario}</span>}
                     <span className="text-xs bg-primary-50 text-primary-700 px-2 py-0.5 rounded-full">
                       {s.personas || 1} pax
                     </span>
@@ -290,7 +295,7 @@ const ModalGestionReserva = ({ reserva, onClose, initialTab = "detalle" }) => {
                   placeholder="Ej: pidió punto de encuentro en el hotel"
                   className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary-400" />
                 <div className="flex items-center justify-between gap-2 mt-1">
-                  <p className="text-xs text-gray-400">No se le muestra al turista. La ve también el administrador.</p>
+                  <p className="text-xs text-gray-500">No se le muestra al turista. La ve también el administrador.</p>
                   <button type="button" onClick={handleGuardarNota}
                     disabled={guardandoNota || nota.trim() === notaGuardada}
                     className="text-xs border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold px-3 py-1.5 rounded-xl disabled:opacity-40 flex-shrink-0">
@@ -387,7 +392,7 @@ const ModalGestionReserva = ({ reserva, onClose, initialTab = "detalle" }) => {
           {tab === "pasajeros" && (
             <div className="space-y-2">
               {(reserva.pasajeros || []).length === 0 ? (
-                <p className="text-sm text-gray-400 text-center py-8">
+                <p className="text-sm text-gray-500 text-center py-8">
                   El turista aún no cargó los pasajeros.
                 </p>
               ) : (
@@ -412,6 +417,7 @@ const ModalGestionReserva = ({ reserva, onClose, initialTab = "detalle" }) => {
 
 // ── Service create/edit modal
 const ModalServicio = ({ servicio, onClose, onSave }) => {
+  const dialogo = useModal(onClose);
   const { user } = useAuth();
   const [form, setForm] = useState({
     title: "", description: "", image: "", price: "", cupoMaximo: "",
@@ -466,16 +472,17 @@ const ModalServicio = ({ servicio, onClose, onSave }) => {
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={onClose}>
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto p-6"
+        ref={dialogo} tabIndex={-1} role="dialog" aria-modal="true" aria-label={form.id ? "Editar experiencia" : "Nueva experiencia"}
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto p-6 outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-xl font-bold text-gray-900">
             {form.id ? "Editar experiencia" : "Nueva experiencia"}
           </h2>
-          <button type="button" onClick={onClose}
+          <button type="button" onClick={onClose} aria-label="Cerrar"
             className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100">
-            <svg className="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
@@ -483,82 +490,82 @@ const ModalServicio = ({ servicio, onClose, onSave }) => {
 
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Título *</label>
-            <input type="text" value={form.title} onChange={(e) => set("title", e.target.value)}
+            <label htmlFor="exp-titulo" className="block text-xs font-semibold text-gray-600 mb-1">Título *</label>
+            <input id="exp-titulo" type="text" value={form.title} onChange={(e) => set("title", e.target.value)}
               placeholder="Ej: Tour de Grafitis en Barracas" className={inputCls} required />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Descripción *</label>
-            <textarea rows={3} value={form.description} onChange={(e) => set("description", e.target.value)}
+            <label htmlFor="exp-descripcion" className="block text-xs font-semibold text-gray-600 mb-1">Descripción *</label>
+            <textarea id="exp-descripcion" rows={3} value={form.description} onChange={(e) => set("description", e.target.value)}
               placeholder="Describí la experiencia..." className={inputCls} required />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Galería de imágenes</label>
+            <p className="block text-xs font-semibold text-gray-600 mb-1">Galería de imágenes</p>
             <EditorGaleria imagenes={form.imagenes} onChange={(imagenes) => set("imagenes", imagenes)} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Precio (ARS)</label>
-              <input type="number" min="0" value={form.price} onChange={(e) => set("price", e.target.value)}
+              <label htmlFor="exp-precio-ars" className="block text-xs font-semibold text-gray-600 mb-1">Precio (ARS)</label>
+              <input id="exp-precio-ars" type="number" min="0" value={form.price} onChange={(e) => set("price", e.target.value)}
                 placeholder="15000" className={inputCls} />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Categoría</label>
-              <select value={form.categoria} onChange={(e) => set("categoria", e.target.value)} className={inputCls}>
+              <label htmlFor="exp-categoria" className="block text-xs font-semibold text-gray-600 mb-1">Categoría</label>
+              <select id="exp-categoria" value={form.categoria} onChange={(e) => set("categoria", e.target.value)} className={inputCls}>
                 <option value="">Sin categoría</option>
                 {CATEGORIAS.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Lugares por día</label>
-            <input type="number" min="0" value={form.cupoMaximo ?? ""} onChange={(e) => set("cupoMaximo", e.target.value)}
+            <label htmlFor="exp-lugares-por-dia" className="block text-xs font-semibold text-gray-600 mb-1">Lugares por día</label>
+            <input id="exp-lugares-por-dia" type="number" min="0" value={form.cupoMaximo ?? ""} onChange={(e) => set("cupoMaximo", e.target.value)}
               placeholder="Vacío: sin límite" className={inputCls} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Duración</label>
-              <input type="text" value={form.duracion} onChange={(e) => set("duracion", e.target.value)}
+              <label htmlFor="exp-duracion" className="block text-xs font-semibold text-gray-600 mb-1">Duración</label>
+              <input id="exp-duracion" type="text" value={form.duracion} onChange={(e) => set("duracion", e.target.value)}
                 placeholder="3 horas" className={inputCls} />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Idioma</label>
-              <input type="text" value={form.idioma} onChange={(e) => set("idioma", e.target.value)}
+              <label htmlFor="exp-idioma" className="block text-xs font-semibold text-gray-600 mb-1">Idioma</label>
+              <input id="exp-idioma" type="text" value={form.idioma} onChange={(e) => set("idioma", e.target.value)}
                 placeholder="Español, Inglés" className={inputCls} />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Ubicación (texto)</label>
-            <input type="text" value={form.ubicacion} onChange={(e) => set("ubicacion", e.target.value)}
+            <label htmlFor="exp-ubicacion-texto" className="block text-xs font-semibold text-gray-600 mb-1">Ubicación (texto)</label>
+            <input id="exp-ubicacion-texto" type="text" value={form.ubicacion} onChange={(e) => set("ubicacion", e.target.value)}
               placeholder="Barracas, CABA" className={inputCls} />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">¿Qué incluye?</label>
-            <textarea rows={2} value={form.incluye} onChange={(e) => set("incluye", e.target.value)}
+            <label htmlFor="exp-que-incluye" className="block text-xs font-semibold text-gray-600 mb-1">¿Qué incluye?</label>
+            <textarea id="exp-que-incluye" rows={2} value={form.incluye} onChange={(e) => set("incluye", e.target.value)}
               placeholder="Guía local, traslado, entrada..." className={inputCls} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">WhatsApp de contacto</label>
-              <input type="text" value={form.whatsapp} onChange={(e) => set("whatsapp", e.target.value)}
+              <label htmlFor="exp-whatsapp-de-contacto" className="block text-xs font-semibold text-gray-600 mb-1">WhatsApp de contacto</label>
+              <input id="exp-whatsapp-de-contacto" type="text" value={form.whatsapp} onChange={(e) => set("whatsapp", e.target.value)}
                 placeholder="5491112345678" className={inputCls} />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Email de contacto</label>
-              <input type="email" value={form.emailContacto} onChange={(e) => set("emailContacto", e.target.value)}
+              <label htmlFor="exp-email-de-contacto" className="block text-xs font-semibold text-gray-600 mb-1">Email de contacto</label>
+              <input id="exp-email-de-contacto" type="email" value={form.emailContacto} onChange={(e) => set("emailContacto", e.target.value)}
                 placeholder="guia@email.com" className={inputCls} />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Disponible desde</label>
-              <input type="date" value={isoDe(form.from) || ""}
+              <label htmlFor="exp-disponible-desde" className="block text-xs font-semibold text-gray-600 mb-1">Disponible desde</label>
+              <input id="exp-disponible-desde" type="date" value={isoDe(form.from) || ""}
                 onChange={(e) => set("from", e.target.value ? Timestamp.fromDate(new Date(e.target.value)) : null)}
                 className={inputCls} />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-600 mb-1">Hasta</label>
-              <input type="date" value={isoDe(form.until) || ""}
+              <label htmlFor="exp-hasta" className="block text-xs font-semibold text-gray-600 mb-1">Hasta</label>
+              <input id="exp-hasta" type="date" value={isoDe(form.until) || ""}
                 onChange={(e) => set("until", e.target.value ? Timestamp.fromDate(new Date(e.target.value)) : null)}
                 className={inputCls} />
             </div>
@@ -575,11 +582,11 @@ const ModalServicio = ({ servicio, onClose, onSave }) => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Ubicación en el mapa</label>
+            <p className="block text-xs font-semibold text-gray-600 mb-1">Ubicación en el mapa</p>
             <div className="grid grid-cols-2 gap-2 mb-2">
-              <input type="number" step="any" value={form.lat} onChange={(e) => set("lat", e.target.value)}
+              <input type="number" step="any" aria-label="Latitud" value={form.lat} onChange={(e) => set("lat", e.target.value)}
                 placeholder="Latitud: -34.6037" className={inputCls} />
-              <input type="number" step="any" value={form.lng} onChange={(e) => set("lng", e.target.value)}
+              <input type="number" step="any" aria-label="Longitud" value={form.lng} onChange={(e) => set("lng", e.target.value)}
                 placeholder="Longitud: -58.3816" className={inputCls} />
             </div>
             <Suspense fallback={<div className="w-full h-40 bg-gray-100 rounded-xl animate-pulse" />}>
@@ -688,10 +695,16 @@ const HomeSeller = () => {
     setServicios((prev) => prev.map((x) => x.id === s.id ? { ...x, activo: s.activo === false } : x));
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("¿Eliminar esta experiencia?")) return;
-    await deleteServicio(id);
-    setServicios((prev) => prev.filter((x) => x.id !== id));
+  const handleDelete = async (s) => {
+    if (!(await confirmar(`¿Eliminar "${s.title}"?`, { detalle: "No se puede deshacer. Si solo querés que no se vea, desactivala.", accion: "Eliminar", peligro: true }))) return;
+    try {
+      await deleteServicio(s.id);
+      setServicios((prev) => prev.filter((x) => x.id !== s.id));
+      toast.success("Experiencia eliminada");
+    } catch (err) {
+      console.error("Error eliminando la experiencia:", err);
+      toast.error("No se pudo eliminar la experiencia");
+    }
   };
 
   const exportCSV = () => {
@@ -762,7 +775,7 @@ const HomeSeller = () => {
         <Navbar />
         <main className="flex-grow flex items-center justify-center px-4">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 max-w-sm w-full text-center space-y-4">
-            <StoreIcon className="w-7 h-7 mx-auto text-gray-400" />
+            <StoreIcon className="w-7 h-7 mx-auto text-gray-500" />
             <h2 className="text-lg font-bold text-gray-800">Sin empresa asociada</h2>
             <p className="text-sm text-gray-500">
               Tu cuenta no tiene empresa asociada.{" "}
@@ -825,7 +838,7 @@ const HomeSeller = () => {
           ].map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)}
               className={`px-5 py-2 rounded-lg text-sm font-semibold transition-colors relative ${
-                tab === t.id ? "bg-white shadow text-gray-900" : "text-gray-500 hover:text-gray-700"
+                tab === t.id ? "bg-white shadow text-gray-900" : "text-gray-600 hover:text-gray-800"
               }`}>
               {t.label}
               {t.id === "reservas" && pendientes > 0 && (
@@ -861,7 +874,7 @@ const HomeSeller = () => {
               <div className="text-center py-16 bg-white rounded-2xl border border-gray-100">
                 <DramaIcon className="w-9 h-9 mx-auto mb-3 text-gray-300" />
                 <p className="text-gray-600 font-medium mb-1">Todavía no cargaste experiencias</p>
-                <p className="text-gray-400 text-sm mb-4">Creá tu primera experiencia para comenzar a recibir reservas</p>
+                <p className="text-gray-500 text-sm mb-4">Creá tu primera experiencia para comenzar a recibir reservas</p>
                 <button onClick={() => setModalServicio({})}
                   className="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold">
                   Crear experiencia
@@ -886,7 +899,7 @@ const HomeSeller = () => {
                     </div>
                     <div className="p-4">
                       <p className="font-bold text-gray-900 truncate mb-1">{s.title}</p>
-                      {s.categoria && <p className="text-xs text-gray-400 mb-1">{s.categoria}</p>}
+                      {s.categoria && <p className="text-xs text-gray-500 mb-1">{s.categoria}</p>}
                       <p className="text-xs text-gray-500 line-clamp-2 mb-3">{s.description}</p>
                       <div className="flex gap-2">
                         <button onClick={() => setModalServicio(s)}
@@ -903,8 +916,8 @@ const HomeSeller = () => {
                           {s.activo !== false ? "Desactivar" : "Activar"}
                         </button>
                         )}
-                        <button onClick={() => handleDelete(s.id)}
-                          className="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl transition-colors text-xs" title="Eliminar experiencia">
+                        <button onClick={() => handleDelete(s)}
+                          className="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl transition-colors text-xs" title="Eliminar experiencia" aria-label="Eliminar experiencia">
                           <Trash2Icon className="w-4 h-4" />
                         </button>
                       </div>
@@ -929,7 +942,7 @@ const HomeSeller = () => {
                 {loadingReservas && " · actualizando..."}
               </p>
               <div className="flex items-center gap-3">
-                <span className="flex items-center gap-1.5 text-xs text-green-600 font-medium">
+                <span className="flex items-center gap-1.5 text-xs text-green-700 font-medium">
                   <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
                   Tiempo real
                 </span>
@@ -981,7 +994,7 @@ const HomeSeller = () => {
               <div className="text-center py-16 bg-white rounded-2xl border border-gray-100">
                 <ClipboardListIcon className="w-9 h-9 mx-auto mb-3 text-gray-300" />
                 <p className="text-gray-600 font-medium">No hay reservas todavía</p>
-                <p className="text-gray-400 text-sm mt-1">
+                <p className="text-gray-500 text-sm mt-1">
                   Cuando los turistas reserven tus experiencias, aparecerán aquí automáticamente
                 </p>
               </div>
@@ -1072,7 +1085,7 @@ const HomeSeller = () => {
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold text-gray-900">{r.fullname}</p>
-                          <p className="text-xs text-gray-400 mt-0.5">
+                          <p className="text-xs text-gray-500 mt-0.5">
                             {(r.servicios || []).map((s) => s.title || s).join(", ")}
                           </p>
                         </div>

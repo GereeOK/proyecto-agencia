@@ -158,7 +158,8 @@
     "nombre": "Name",
     "logoUrl": "Logo (URL)",
     "telefono": "Phone",
-    "redSocial": "Social / website"
+    "redSocial": "Social / website",
+    "noSePudoActualizarEmpresa": "Could not update the company. Try again later."
   },
   "pagoExitoso": {
     "titulo": "Payment confirmed!",
@@ -528,7 +529,17 @@
     "sinLugaresEseDia": "No spots left that day. Choose another.",
     "elegirDiaYHorario": "Pick a day and time",
     "noDisponible": "Not available",
-    "idiomasDeLaExperiencia": "Languages"
+    "idiomasDeLaExperiencia": "Languages",
+    "faltaDiaActividad": "Pick a day for each activity. You need it to confirm.",
+    "faltaNombreTitular": "The lead traveler's name is missing. You need it to confirm.",
+    "faltaDniTitular": "The lead traveler's ID is missing. You need it to confirm.",
+    "datosCompletosFaltaConfirmar": "Your details are complete. You still need to confirm.",
+    "completarDatos": "Fill in details",
+    "esperandoQueElGuiaConfirme": "Waiting for the guide to confirm it.",
+    "yaPodesPagarla": "The guide confirmed it. You can pay now.",
+    "fechaYaPasoElegiOtra": "The travel date has passed. You can cancel the booking.",
+    "quitarPasajero": "Remove passenger {{n}}",
+    "cargando": "Loading..."
   },
   "paquetes": {
     "titulo": "Discounted packages",

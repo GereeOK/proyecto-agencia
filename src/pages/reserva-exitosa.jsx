@@ -1,7 +1,7 @@
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
 import { Link, useLocation } from "react-router-dom";
-import { formatRango } from "../utils/fechas";
+import { formatViaje } from "../utils/fechas";
 import { useTranslation } from "react-i18next";
 import { tr } from "../utils/tr";
 import { CheckIcon, MessageCircleIcon } from "lucide-react";
@@ -10,7 +10,7 @@ const formatARS = (n) => Number(n).toLocaleString("es-AR");
 
 // CP9: WhatsApp con el mensaje armado con los datos de la reserva
 const linkWhatsapp = (s, resumen) => {
-  const fechas = formatRango(resumen.checkin, resumen.checkout);
+  const fechas = formatViaje(resumen.checkin, resumen.checkout);
   const texto = tr("app.waReserva", { titulo: s.title, personas: tr("app.nPersonas", { count: s.personas }), fechas });
   return `https://wa.me/${s.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(texto)}`;
 };
@@ -47,7 +47,7 @@ const ReservaExitosa = () => {
           <section className="flex-1">
             <ol className="space-y-1">
               <Paso listo titulo={tr("app.pasoReservaste")}
-                texto={resumen && formatRango(resumen.checkin, resumen.checkout)} />
+                texto={resumen && formatViaje(resumen.checkin, resumen.checkout)} />
               <Paso actual numero={2} titulo={tr(completa ? "viaje.pasoRevisa" : "app.pasoCompleta")} texto={tr(completa ? "viaje.pasoRevisaTexto" : "app.pasoCompletaTexto")} />
               <Paso numero={3} titulo={tr("app.pasoGuia")} texto={tr("app.pasoGuiaTexto")} />
               <Paso numero={4} titulo={tr("app.pasoPagas")} texto={tr("app.pasoPagasTexto")} />
@@ -92,7 +92,7 @@ const ReservaExitosa = () => {
               </ul>
               <dl className="grid grid-cols-2 gap-y-2 bg-gray-50 border-t border-gray-200 p-5">
                 <dt className="text-gray-600">{tr("app.viaje")}</dt>
-                <dd className="text-right text-gray-900">{formatRango(resumen.checkin, resumen.checkout)}</dd>
+                <dd className="text-right text-gray-900">{formatViaje(resumen.checkin, resumen.checkout)}</dd>
                 {resumen.total > 0 && (
                   <>
                     <dt className="text-gray-600">{tr("app.total")}</dt>

@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { getCompanyByUser, updateCompany } from "../firebase/firestore";
+import { tr } from "../utils/tr";
+import { toast } from "sonner";
 
 const usePerfil = (user) => {
   const [companyData, setCompanyData] = useState(null);
@@ -52,7 +54,7 @@ const usePerfil = (user) => {
       setShowModal(false);
     } catch (error) {
       console.error("Error al actualizar empresa:", error);
-      alert("No se pudo actualizar la empresa. Intentá más tarde.");
+      toast.error(tr("perfil.noSePudoActualizarEmpresa"));
     }
   };
 

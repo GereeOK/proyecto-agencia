@@ -58,7 +58,7 @@ const Favoritos = () => {
           <div className="text-center py-20">
             <HeartIcon className="w-12 h-12 mx-auto mb-4 text-gray-300" />
             <p className="text-gray-600 text-lg font-medium mb-2">{tr("app.todaviaNoGuardasteNada")}</p>
-            <p className="text-gray-400 text-sm mb-6">{tr("app.tocaElCorazonEnCualquierExperiencia")}</p>
+            <p className="text-gray-500 text-sm mb-6">{tr("app.tocaElCorazonEnCualquierExperiencia")}</p>
             <Link
               to="/servicios"
               className="bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-3 rounded-xl transition-colors"
@@ -89,13 +89,13 @@ const Favoritos = () => {
                 </div>
                 <div className="p-4">
                   <h3 className="font-bold text-gray-900 mb-1 line-clamp-1">{getLang(s, "title", lang)}</h3>
-                  <div className="flex gap-3 text-xs text-gray-400 mb-3">
+                  <div className="flex gap-3 text-xs text-gray-500 mb-3">
                     {s.duracion && <span className="inline-flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5" />{enIngles(s.duracion, lang)}</span>}
                     {s.ubicacion && <span className="inline-flex items-center gap-1 min-w-0"><MapPinIcon className="w-3.5 h-3.5 flex-shrink-0" /><span className="truncate">{s.ubicacion}</span></span>}
                   </div>
                   {s.price && (
                     <p className="text-sm font-bold text-primary-600 mb-3">
-                      {tr("app.desde")}{formatARS(s.price)} <span className="font-normal text-gray-400">{tr("app.persona")}</span>
+                      {tr("app.desde")}{formatARS(s.price)} <span className="font-normal text-gray-500">{tr("app.persona")}</span>
                     </p>
                   )}
                   <button
