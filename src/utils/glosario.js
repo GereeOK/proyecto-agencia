@@ -39,3 +39,15 @@ export const protegerNombres = (texto) => {
   };
   return { protegido, reponer };
 };
+
+// Duración e idiomas se cargan en español y sin traducción aparte: "2 horas",
+// "Español, Inglés". Son pocas palabras, así que se cambian acá.
+const FICHA = {
+  "todo el día": "All day", "medio día": "Half day", horas: "hours", hora: "hour", minutos: "minutes", "días": "days", "día": "day",
+  "español": "Spanish", "inglés": "English", "portugués": "Portuguese", "francés": "French",
+  italiano: "Italian", "alemán": "German", chino: "Chinese", "japonés": "Japanese",
+};
+const REGEX_FICHA = new RegExp(`(?<![\\p{L}])(${Object.keys(FICHA).join("|")})(?![\\p{L}])`, "giu");
+
+export const enIngles = (texto, lang) =>
+  lang?.startsWith("en") ? (texto || "").replace(REGEX_FICHA, (t) => FICHA[t.toLowerCase()]) : texto || "";

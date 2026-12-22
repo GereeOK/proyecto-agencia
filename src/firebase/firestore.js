@@ -445,6 +445,7 @@ export const toggleFavorito = async (userId, servicio) => {
   await setDoc(ref, {
     id: servicio.id,
     title: servicio.title,
+    title_en: servicio.title_en || "",
     image: servicio.image || "",
     price: servicio.price || "",
     categoria: servicio.categoria || "",

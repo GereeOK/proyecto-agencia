@@ -7,11 +7,13 @@ import { useAuth } from "../context/authContext";
 import { getFavoritos, toggleFavorito } from "../firebase/firestore";
 import { useTranslation } from "react-i18next";
 import { tr } from "../utils/tr";
+import { getLang } from "../utils/translate";
+import { enIngles } from "../utils/glosario";
 
 const formatARS = (n) => Number(n || 0).toLocaleString("es-AR");
 
 const Favoritos = () => {
-  useTranslation(); // vuelve a renderizar al cambiar el idioma
+  const lang = useTranslation().i18n.language;
   const { user } = useAuth();
   const navigate = useNavigate();
   const [items, setItems] = useState([]);
@@ -86,9 +88,9 @@ const Favoritos = () => {
                   </button>
                 </div>
                 <div className="p-4">
-                  <h3 className="font-bold text-gray-900 mb-1 line-clamp-1">{s.title}</h3>
+                  <h3 className="font-bold text-gray-900 mb-1 line-clamp-1">{getLang(s, "title", lang)}</h3>
                   <div className="flex gap-3 text-xs text-gray-400 mb-3">
-                    {s.duracion && <span className="inline-flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5" />{s.duracion}</span>}
+                    {s.duracion && <span className="inline-flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5" />{enIngles(s.duracion, lang)}</span>}
                     {s.ubicacion && <span className="inline-flex items-center gap-1 min-w-0"><MapPinIcon className="w-3.5 h-3.5 flex-shrink-0" /><span className="truncate">{s.ubicacion}</span></span>}
                   </div>
                   {s.price && (

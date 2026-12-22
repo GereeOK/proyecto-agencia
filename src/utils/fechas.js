@@ -3,6 +3,7 @@
 import { format } from "date-fns";
 import { es, enUS } from "date-fns/locale";
 import i18n from "../i18n";
+import { hoyIso, isoDe } from "./disponibilidad";
 
 const LOCALES = { es, en: enUS };
 
@@ -14,13 +15,29 @@ const parse = (iso) => (iso ? new Date(`${iso}T12:00:00`) : null);
 export const formatFecha = (iso) => {
   const d = parse(iso);
   if (!d || isNaN(d)) return iso || "";
-  return format(d, "d MMM", { locale: localeActual() }).replace(".", "");
+  return format(d, localeActual() === enUS ? "MMM d" : "d MMM", { locale: localeActual() }).replace(".", "");
 };
 
 export const formatRango = (desde, hasta) => {
   if (!desde && !hasta) return "";
   if (!hasta) return formatFecha(desde);
   return `${formatFecha(desde)} – ${formatFecha(hasta)}`;
+};
+
+const formatConAnio = (iso) => {
+  const patron = localeActual() === enUS ? "MMM d, yyyy" : "d MMM yyyy";
+  return format(parse(iso), patron, { locale: localeActual() }).replace(".", "");
+};
+
+// Hasta cuándo se ofrece un servicio ("hasta el 2 dic 2027"). Va con el año
+// porque puede durar más de uno. Si ya empezó, no se dice desde cuándo.
+export const formatVigencia = (servicio) => {
+  const desde = isoDe(servicio.from);
+  const hasta = isoDe(servicio.until);
+  const falta = desde && desde > hoyIso();
+  if (falta && hasta) return `${formatConAnio(desde)} – ${formatConAnio(hasta)}`;
+  if (hasta) return i18n.t("app.hastaFecha", { fecha: formatConAnio(hasta) });
+  return falta ? i18n.t("app.desdeFecha", { fecha: formatConAnio(desde) }) : "";
 };
 
 // Checkout de una reserva ("AAAA-MM-DD" o el viejo "DD/MM/AAAA") -> Date local

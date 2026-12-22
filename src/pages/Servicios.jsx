@@ -11,12 +11,13 @@ import Footer from "../components/footer";
 import { useAuth } from "../context/authContext";
 import { useCarrito } from "../context/carritoContext";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
-import { formatFecha, formatRango } from "../utils/fechas";
+import { formatFecha, formatRango, formatVigencia } from "../utils/fechas";
 import { getLang, useLang } from "../utils/translate";
+import { enIngles } from "../utils/glosario";
 import { getGaleria, getCreditosGaleria } from "../utils/galeria";
 import GaleriaImagenes from "../components/GaleriaImagenes";
 import { tr, trDato } from "../utils/tr";
-import { diasPosibles, diaValido, horariosDe, isoDe } from "../utils/disponibilidad";
+import { diasPosibles, diaValido, horariosDe } from "../utils/disponibilidad";
 import DiaYHorario, { useLugares } from "../components/DiaYHorario";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
@@ -151,6 +152,7 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
   const { carrito, agregarItem, quitarItem, estaEnCarrito } = useCarrito();
   const enElCarrito = carrito.items.find((s) => s.id === servicio.id);
   const horarios = horariosDe(servicio);
+  const vigencia = formatVigencia(servicio);
   const [fechaElegida, setFechaElegida] = useState(enElCarrito?.fecha || "");
   const [horario, setHorario] = useState(enElCarrito?.horario || (horarios.length === 1 ? horarios[0] : ""));
   const dias = fechasValidas(carrito) ? diasPosibles(servicio, carrito) : null;
@@ -232,13 +234,13 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
               {servicio.duracion && (
                 <span className="flex items-center gap-1.5">
                   <svg className="w-4 h-4 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                  {servicio.duracion}
+                  {enIngles(servicio.duracion, lang)}
                 </span>
               )}
               {servicio.idioma && (
                 <span className="flex items-center gap-1.5">
                   <svg className="w-4 h-4 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10"/></svg>
-                  {servicio.idioma}
+                  {enIngles(servicio.idioma, lang)}
                 </span>
               )}
               {servicio.ubicacion && (
@@ -250,15 +252,10 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
             </div>
 
             {/* Disponibilidad */}
-            {(servicio.from || servicio.until) && (
+            {(vigencia || horarios.length > 0) && (
               <div className="mt-3 text-sm text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
-                {tr("servicios.disponible")}{" "}
-                {isoDe(servicio.from) && isoDe(servicio.until)
-                  ? formatRango(isoDe(servicio.from), isoDe(servicio.until))
-                  : servicio.from
-                    ? tr("app.desdeFecha", { fecha: formatFecha(isoDe(servicio.from)) })
-                    : tr("app.hastaFecha", { fecha: formatFecha(isoDe(servicio.until)) })}
-                {horarios.length > 0 && <> · {horarios.length > 1 ? `${horarios[0]} – ${horarios.at(-1)}` : horarios[0]}</>}
+                {tr("servicios.disponible")} {vigencia}
+                {horarios.length > 0 && <>{vigencia && " · "}{horarios.length > 1 ? `${horarios[0]} – ${horarios.at(-1)}` : horarios[0]}</>}
               </div>
             )}
 
@@ -777,7 +774,7 @@ const Catalogo = () => {
                         )}
                       </div>
                       <div className="flex gap-3 mt-2 text-sm text-gray-600">
-                        {s.duracion && <span className="inline-flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5" />{s.duracion}</span>}
+                        {s.duracion && <span className="inline-flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5" />{enIngles(s.duracion, lang)}</span>}
                         {s.ubicacion && <span className="inline-flex items-center gap-1 min-w-0"><MapPinIcon className="w-3.5 h-3.5 flex-shrink-0" /><span className="truncate">{s.ubicacion}</span></span>}
                       </div>
                       <p className="text-gray-600 text-sm mt-2 line-clamp-2">{getLang(s, "description", lang)}</p>

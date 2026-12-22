@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert";
 import { diasPosibles, diaValido, horariosDe, isoDe } from "../src/utils/disponibilidad.js";
-import { protegerNombres } from "../src/utils/glosario.js";
+import { enIngles, protegerNombres } from "../src/utils/glosario.js";
 
 const viaje = { checkin: "2099-12-28", checkout: "2099-12-30" };
 
@@ -33,4 +33,12 @@ test("los nombres propios no se traducen", () => {
   assert.equal(reponer("Tour of QX0 and QX1, with QX2 and QX3"), "Tour of Barracas and Palermo Soho, with mate and pastries");
   assert.equal(reponer("Tour of QX0"), null);
   assert.equal(protegerNombres("Mateada en Tigrecito").protegido, "Mateada en Tigrecito");
+});
+
+test("la duración y los idiomas se leen en el idioma elegido", () => {
+  assert.equal(enIngles("2.5 horas", "en"), "2.5 hours");
+  assert.equal(enIngles("Todo el día", "en-US"), "All day");
+  assert.equal(enIngles("Español, Inglés, Portugués", "en"), "Spanish, English, Portuguese");
+  assert.equal(enIngles("2 horas", "es"), "2 horas");
+  assert.equal(enIngles(undefined, "en"), "");
 });
