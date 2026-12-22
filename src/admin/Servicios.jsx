@@ -152,7 +152,8 @@ const Servicios = () => {
 
   const mostrarFecha = (valor) => {
     if (!valor) return "-";
-    if (valor.toDate) return valor.toDate().toLocaleDateString();
+    // Se guarda a medianoche UTC: en hora local se mostraba el día anterior
+    if (valor.toDate) return valor.toDate().toLocaleDateString("es-AR", { timeZone: "UTC" });
     if (valor instanceof Date) return valor.toLocaleDateString();
     return "-";
   };
