@@ -1,5 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/authContext";
+import Cargando from "../components/Cargando";
 
 // MEJORA (RNF-03 – Seguridad / RF-05 – Roles): El ProtectedRoute original
 // solo verificaba si el usuario estaba autenticado, pero no validaba su rol.
@@ -17,13 +18,7 @@ import { useAuth } from "../context/authContext";
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { user, loading } = useAuth();
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <p className="text-gray-600 text-xl">Cargando...</p>
-      </div>
-    );
-  }
+  if (loading) return <Cargando />;
 
   // Sin sesión → login
   if (!user) {

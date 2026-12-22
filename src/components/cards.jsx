@@ -36,7 +36,7 @@ const Cards = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {cards.map((card) => (
             <div key={card.id} className="bg-gray-100 p-6 rounded-lg">
-              <img className="h-40 rounded w-full object-cover object-center mb-6" src={card.image} alt={getLang(card, "title", lang)} />
+              <img className="h-40 rounded w-full object-cover object-center mb-6" src={card.image} loading="lazy" alt={getLang(card, "title", lang)} />
               <h2 className="text-lg text-gray-900 font-medium title-font mb-2">{getLang(card, "title", lang)}</h2>
               <p className="leading-relaxed text-base mb-4">{getLang(card, "description", lang)}</p>
               <div className="flex justify-end">
