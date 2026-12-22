@@ -32,6 +32,7 @@ import Navbar from "../components/navbar";
 import Footer from "../components/footer";
 import { translateServicio } from "../utils/translate";
 import EditorGaleria from "../components/EditorGaleria";
+import Paquetes from "../admin/Paquetes";
 import { getGaleria, getCreditosPorUrl, normalizarGaleria } from "../utils/galeria";
 import { isoDe } from "../utils/disponibilidad";
 import { precioDe } from "../utils/paquetes";
@@ -817,6 +818,7 @@ const HomeSeller = () => {
         <div className="flex gap-1 bg-gray-100 p-1 rounded-xl w-fit flex-wrap">
           {[
             { id: "servicios",  label: "Mis Experiencias" },
+            ...(user.sellerAprobado ? [{ id: "paquetes", label: "Paquetes" }] : []),
             { id: "reservas",   label: "Reservas" },
             { id: "mensajes",   label: "Mensajes" },
             { id: "calendario", label: "Calendario" },
@@ -913,6 +915,9 @@ const HomeSeller = () => {
             )}
           </section>
         )}
+
+        {/* ── TAB: Paquetes */}
+        {tab === "paquetes" && <Paquetes companyId={user.companyId} />}
 
         {/* ── TAB: Reservas */}
         {tab === "reservas" && (

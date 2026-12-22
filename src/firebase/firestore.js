@@ -122,6 +122,11 @@ export const fetchPaquetes = async () => {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 };
 
+export const fetchPaquetesByCompany = async (companyId) => {
+  const snap = await getDocs(query(collection(db, "paquetes"), where("companyId", "==", companyId)));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+};
+
 export const savePaquete = async ({ id, ...datos }) => {
   const ref = id ? doc(db, "paquetes", id) : doc(collection(db, "paquetes"));
   await setDoc(ref, { ...datos, timestamp: serverTimestamp() }, { merge: true });

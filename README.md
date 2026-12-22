@@ -171,7 +171,7 @@ Los usuarios con `activo: false` son redirigidos al login automáticamente.
 |---|---|
 | `users` | Perfiles, roles, grupo familiar |
 | `users/{uid}/privado` | Documento y fecha de nacimiento del turista; solo los lee su dueño |
-| `paquetes` | Varias actividades con descuento: uno por agencia (`companyId`) y los de Baires Essence |
+| `paquetes` | Varias actividades con descuento. Cada agencia arma los suyos (`companyId`) y decide el porcentaje; los de Baires Essence, del admin, mezclan agencias |
 | `servicios` | Experiencias + traducción automática al inglés (`title_en`…). Disponibilidad: `from` y `until` (días), `horaDesde` y `horaHasta` (horarios de inicio) y `cupoMaximo` (lugares por día; vacío = sin límite). Galería: `imagenes` (URLs en orden), `image` (portada = `imagenes[0]`) e `imagenesCreditos` (crédito de cada foto, mismo orden; se muestra con el botón de información) |
 | `servicios/{id}/cupos/{fecha}` | Lugares ocupados ese día (`ocupados`). Se ocupan al reservar y los libera `functions/` del repo de la app |
 | `reservas` | Estado, pasajeros, fechas y horarios por actividad, e `idioma` del turista para los emails |

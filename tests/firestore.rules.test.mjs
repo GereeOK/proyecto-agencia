@@ -459,7 +459,7 @@ describe("servicios: lugares por día", () => {
   });
 });
 
-describe("paquetes: los lee cualquiera, los carga solo el admin", () => {
+describe("paquetes: los lee cualquiera; el admin carga los de Baires Essence", () => {
   test("un visitante sin sesión lee los paquetes", async () => {
     await sembrar("paquetes/p-1", { titulo: "Buenos Aires en 3 días" });
     await assertSucceeds(getDoc(doc(db(null), "paquetes/p-1")));
@@ -467,9 +467,69 @@ describe("paquetes: los lee cualquiera, los carga solo el admin", () => {
   test("el admin crea un paquete", async () => {
     await assertSucceeds(setDoc(doc(db(ADMIN), "paquetes/p-2"), { titulo: "Nuevo" }));
   });
-  test("un turista o un seller crea un paquete: falla", async () => {
+  test("un turista crea un paquete: falla", async () => {
     await assertFails(setDoc(doc(db(TURISTA), "paquetes/p-3"), { titulo: "Mío" }));
-    await assertFails(setDoc(doc(db(SELLER), "paquetes/p-4"), { titulo: "Mío" }));
+  });
+});
+
+describe("paquetes: cada agencia arma los suyos", () => {
+  const paquete = (extra = {}) => ({
+    nombre: "Fin de semana", nombre_en: "", descripcion: "", descripcion_en: "", companyId: "c-1", agencia: "Agencia Uno",
+    servicios: ["a-0", "a-1"], descuento: 15, activo: true, timestamp: serverTimestamp(), ...extra,
+  });
+  const ref = (uid, id = "p-1") => doc(db(uid), `paquetes/${id}`);
+  const propias = (n) => Array.from({ length: n }, (_, i) => `a-${i}`);
+
+  beforeEach(async () => {
+    await sembrar("companies/c-1", { name: "Agencia Uno" });
+    await sembrar("companies/c-2", { name: "Agencia Dos" });
+    for (const id of propias(9)) await sembrar(`servicios/${id}`, { title: id, companyId: "c-1", activo: true });
+    await sembrar("servicios/ajena", { title: "Ajena", companyId: "c-2", activo: true });
+  });
+
+  test("crea, cambia el descuento, oculta y borra el suyo", async () => {
+    await assertSucceeds(setDoc(ref(SELLER), paquete()));
+    await assertSucceeds(updateDoc(ref(SELLER), { descuento: 30 }));
+    await assertSucceeds(updateDoc(ref(SELLER), { servicios: propias(8) }));
+    await assertSucceeds(updateDoc(ref(SELLER), { activo: false }));
+    await assertSucceeds(deleteDoc(ref(SELLER)));
+  });
+  test("con experiencias de otra agencia: falla, en cualquier lugar de la lista", async () => {
+    await assertFails(setDoc(ref(SELLER), paquete({ servicios: ["a-0", "ajena"] })));
+    await assertFails(setDoc(ref(SELLER), paquete({ servicios: [...propias(7), "ajena"] })));
+    await assertFails(setDoc(ref(SELLER), paquete({ servicios: ["a-0", "no-existe"] })));
+  });
+  test("con una sola experiencia o con más de ocho: falla", async () => {
+    await assertFails(setDoc(ref(SELLER), paquete({ servicios: ["a-0"] })));
+    await assertFails(setDoc(ref(SELLER), paquete({ servicios: propias(9) })));
+  });
+  test("con un descuento fuera de 1 a 50, o con decimales: falla", async () => {
+    for (const descuento of [0, 51, -5, 10.5, "10"]) await assertFails(setDoc(ref(SELLER), paquete({ descuento })));
+  });
+  test("a nombre de otra empresa o de Baires Essence, o primero en la lista: falla", async () => {
+    await assertFails(setDoc(ref(SELLER), paquete({ companyId: "c-2", agencia: "Agencia Dos" })));
+    await assertFails(setDoc(ref(SELLER), paquete({ companyId: "" })));
+    await assertFails(setDoc(ref(SELLER), paquete({ agencia: "Baires Essence" })));
+    await assertFails(setDoc(ref(SELLER), paquete({ orden: 0 })));
+  });
+  test("el de otra agencia o el de Baires Essence no se toca", async () => {
+    await sembrar("paquetes/p-1", paquete({ timestamp: null }));
+    await sembrar("paquetes/be", paquete({ companyId: "", agencia: "", timestamp: null }));
+    await assertFails(updateDoc(ref(SELLER_AJENO), { descuento: 50 }));
+    await assertFails(updateDoc(ref(SELLER_AJENO), { activo: false }));
+    await assertFails(updateDoc(ref(SELLER_AJENO), { companyId: "c-2" }));
+    await assertFails(deleteDoc(ref(SELLER_AJENO)));
+    await assertFails(updateDoc(ref(SELLER, "be"), { companyId: "c-1", agencia: "Agencia Uno" }));
+    await assertFails(deleteDoc(ref(SELLER, "be")));
+  });
+  test("se puede ocultar aunque una experiencia ya no exista", async () => {
+    await sembrar("paquetes/p-1", paquete({ servicios: ["a-0", "borrada"], timestamp: null }));
+    await assertSucceeds(updateDoc(ref(SELLER), { activo: false, timestamp: serverTimestamp() }));
+    await assertFails(updateDoc(ref(SELLER), { descuento: 20 }));
+  });
+  test("la agencia sin aprobar no arma paquetes", async () => {
+    await sembrar("users/pendiente", { email: "p@test.com", role: "seller", sellerAprobado: false, companyId: "c-1" });
+    await assertFails(setDoc(ref("pendiente"), paquete()));
   });
 });
 
