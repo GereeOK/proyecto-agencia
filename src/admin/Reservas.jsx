@@ -7,6 +7,7 @@ import {
   fetchServicios,
   cambiarEstadoReserva,
 } from "../firebase/firestore";
+import { precioDe, totalDe } from "../utils/paquetes";
 
 const exportCSV = (rows, filename) => {
   if (!rows.length) return;
@@ -130,7 +131,7 @@ const ReservasAdmin = () => {
       Estado: r.estado || "pendiente",
       Servicios: (r.servicios || []).map(s => s.title).join(" | "),
       Pasajeros: pasajerosDe(r).map(p => [p.nombre, p.dni].filter(Boolean).join(" ")).join(" | "),
-      "Monto estimado ($)": (r.servicios || []).reduce((t, sv) => t + (parseFloat(sv.price) || 0) * (Number(sv.personas ?? r.personas) || 1), 0),
+      "Monto estimado ($)": totalDe(r),
       "Nota interna": r.notaInterna || "",
     }));
     exportCSV(rows, `reservas_${new Date().toISOString().split("T")[0]}.csv`);
@@ -148,7 +149,7 @@ const ReservasAdmin = () => {
     const reserva = {
       ...reservaEditando,
       pasajeros,
-      total: items.reduce((t, s) => t + (parseFloat(s.price) || 0) * (s.personas || reservaEditando.personas || 1), 0),
+      total: totalDe(reservaEditando),
       companyIds: [...new Set(
         items.map(s => servicios.find(x => x.id === s.id)?.companyId).filter(Boolean)
       )],
@@ -395,7 +396,7 @@ const ReservasAdmin = () => {
                     onClick={() => setPersonas(personas + 1)}>+</button>
                 </div>
                 <span className="text-sm text-gray-600 w-24 text-right">
-                  ${((parseFloat(serv.price) || 0) * personas).toLocaleString("es-AR")}
+                  ${(precioDe(serv, reservaEditando) * personas).toLocaleString("es-AR")}
                 </span>
                 <button className="text-red-600 hover:text-red-800 text-sm"
                   onClick={() => setReservaEditando({ ...reservaEditando, servicios: reservaEditando.servicios.filter(s => s.id !== serv.id) })}>

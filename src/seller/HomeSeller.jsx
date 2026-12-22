@@ -34,6 +34,7 @@ import { translateServicio } from "../utils/translate";
 import EditorGaleria from "../components/EditorGaleria";
 import { getGaleria, getCreditosPorUrl, normalizarGaleria } from "../utils/galeria";
 import { isoDe } from "../utils/disponibilidad";
+import { precioDe } from "../utils/paquetes";
 
 const db = getFirestore(app);
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
@@ -700,7 +701,7 @@ const HomeSeller = () => {
       Estado: r.estado || "",
       Actividades: serviciosPropios(r).map((s) => s.title || s).join(" | "),
       Personas: serviciosPropios(r).reduce((a, s) => a + (s.personas || 1), 0),
-      "Ingreso estimado": serviciosPropios(r).reduce((a, s) => a + parseFloat(s.price || 0) * (s.personas || 1), 0),
+      "Ingreso estimado": serviciosPropios(r).reduce((a, s) => a + precioDe(s, r) * (s.personas || 1), 0),
       "Fecha checkin": r.checkin || "",
       "Nota interna": r.notaInterna || "",
     }));

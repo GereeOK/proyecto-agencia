@@ -3,13 +3,15 @@ import { Building2Icon, CircleCheckIcon, HourglassIcon, LinkIcon, LuggageIcon, P
 import { toast } from "sonner";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
-import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/authContext";
+import SelectorIdioma from "../components/SelectorIdioma";
 import usePerfil from "../hooks/usePerfil";
 import { useMisReservas } from "../hooks/useMisReservas";
-import { getGrupoFamiliar, saveGrupoFamiliar } from "../firebase/firestore";
+import { getGrupoFamiliar, getViajero, guardarViajero, saveGrupoFamiliar } from "../firebase/firestore";
 import { ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, Tooltip } from "recharts";
 import { formatRango } from "../utils/fechas";
+import { totalDe } from "../utils/paquetes";
+import { getLang, useLang } from "../utils/translate";
 import { tr, trDato, nombreEstado } from "../utils/tr";
 
 const COLORS = ["#6366f1","#10b981","#f59e0b","#ef4444","#8b5cf6","#06b6d4"];
@@ -241,26 +243,31 @@ const GrupoFamiliar = ({ userId }) => {
 };
 
 // ── Componente principal
-const IDIOMAS = [
-  { code: "es", label: "Español" },
-  { code: "en", label: "English" },
-];
-
-// RF-02: edición básica del perfil (nombre e idioma preferido)
-const MisDatos = () => {
+// RF-02: datos del perfil. El DNI y la fecha de nacimiento completan las reservas.
+const MisDatos = ({ conViajero }) => {
   const { user, actualizarPerfil } = useAuth();
-  const { i18n } = useTranslation();
   const [fullname, setFullname] = useState(user?.displayName || "");
-  const [idioma, setIdioma] = useState((user?.idioma || i18n.language)?.startsWith("en") ? "en" : "es");
+  const [viajero, setViajero] = useState({ dni: "", fechaNacimiento: "" });
+  const [cargando, setCargando] = useState(conViajero);
   const [guardando, setGuardando] = useState(false);
+
+  useEffect(() => {
+    if (!conViajero) return;
+    getViajero(user.uid)
+      .then(setViajero)
+      .catch((err) => console.error("Error al traer los datos del viajero:", err))
+      .finally(() => setCargando(false));
+  }, [conViajero, user.uid]);
 
   const guardar = async (e) => {
     e.preventDefault();
     if (!fullname.trim()) { toast.error(tr("app.poneTuNombre")); return; }
     setGuardando(true);
     try {
-      await actualizarPerfil({ fullname: fullname.trim(), idioma });
-      toast.success(tr("app.datosGuardados"));
+      await actualizarPerfil({ fullname: fullname.trim() });
+      const completadas = conViajero ? await guardarViajero(user.uid, { ...viajero, dni: viajero.dni.trim() }) : [];
+      toast.success(tr("app.datosGuardados"), completadas.length > 0
+        ? { description: tr("viaje.completamos", { count: completadas.length }) } : undefined);
     } catch (err) {
       console.error("Error guardando el perfil:", err);
       toast.error(tr("app.noSePudieronGuardarLosDatos"));
@@ -269,25 +276,40 @@ const MisDatos = () => {
     }
   };
 
-  const campoCls = "w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300";
+  const campoCls = "w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300";
+  const labelCls = "block text-xs font-medium text-gray-600 mb-1";
 
   return (
     <section className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-gray-900 mb-4">{tr("app.misDatos")}</h2>
-      <form onSubmit={guardar} className="grid gap-4 md:grid-cols-[1fr_200px_auto] md:items-end">
-        <div>
-          <label htmlFor="perfil-nombre" className="block text-xs font-medium text-gray-600 mb-1">{tr("app.nombre")}</label>
-          <input id="perfil-nombre" type="text" required value={fullname}
-            onChange={(e) => setFullname(e.target.value)} className={campoCls} />
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 className="text-lg font-bold text-gray-900">{tr("app.misDatos")}</h2>
+        <SelectorIdioma />
+      </div>
+      <form onSubmit={guardar}>
+        <div className={`grid gap-4 ${conViajero ? "md:grid-cols-3" : ""}`}>
+          <div>
+            <label htmlFor="perfil-nombre" className={labelCls}>{tr("app.nombreCompleto")}</label>
+            <input id="perfil-nombre" type="text" required autoComplete="name" value={fullname}
+              onChange={(e) => setFullname(e.target.value)} className={campoCls} />
+          </div>
+          {conViajero && (
+            <>
+              <div>
+                <label htmlFor="perfil-dni" className={labelCls}>{tr("viaje.documento")}</label>
+                <input id="perfil-dni" type="text" autoComplete="off" disabled={cargando} value={viajero.dni}
+                  onChange={(e) => setViajero((v) => ({ ...v, dni: e.target.value }))} className={campoCls} />
+              </div>
+              <div>
+                <label htmlFor="perfil-nacimiento" className={labelCls}>{tr("app.fechaDeNacimiento")}</label>
+                <input id="perfil-nacimiento" type="date" autoComplete="bday" disabled={cargando} value={viajero.fechaNacimiento}
+                  onChange={(e) => setViajero((v) => ({ ...v, fechaNacimiento: e.target.value }))} className={campoCls} />
+              </div>
+            </>
+          )}
         </div>
-        <div>
-          <label htmlFor="perfil-idioma" className="block text-xs font-medium text-gray-600 mb-1">{tr("app.idiomaPreferido")}</label>
-          <select id="perfil-idioma" value={idioma} onChange={(e) => setIdioma(e.target.value)} className={campoCls}>
-            {IDIOMAS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-          </select>
-        </div>
-        <button type="submit" disabled={guardando}
-          className="bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white font-semibold px-5 py-2 rounded-xl text-sm transition-colors">
+        {conViajero && <p className="mt-3 text-sm text-gray-600">{tr("viaje.ayudaPerfil")}</p>}
+        <button type="submit" disabled={guardando || cargando}
+          className="mt-4 bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors">
           {guardando ? tr("app.guardando") : tr("app.guardar")}
         </button>
       </form>
@@ -296,7 +318,7 @@ const MisDatos = () => {
 };
 
 const Perfil = () => {
-  useTranslation(); // vuelve a renderizar al cambiar el idioma
+  const lang = useLang();
   const { user } = useAuth();
   const {
     companyData, loadingCompany,
@@ -311,9 +333,7 @@ const Perfil = () => {
 
   const { reservas, loading: loadingReservas } = useMisReservas();
 
-  const totalGastado = reservas.filter(r => ["pagada", "finalizada"].includes(r.estado)).reduce((acc, r) =>
-    acc + (r.servicios || []).reduce((a, s) =>
-      a + (Number(s.price || 0) * Number(s.personas || r.personas || 1)), 0), 0);
+  const totalGastado = reservas.filter(r => ["pagada", "finalizada"].includes(r.estado)).reduce((acc, r) => acc + totalDe(r), 0);
 
   const totalExperiencias = reservas.reduce((acc, r) => acc + (r.servicios || []).length, 0);
   const reservasConfirmadas = reservas.filter(r => r.estado === "confirmada").length;
@@ -349,7 +369,7 @@ const Perfil = () => {
 
       <main className="flex-grow container mx-auto max-w-4xl px-4 py-8 space-y-8">
 
-        {user && <MisDatos />}
+        {user && <MisDatos conViajero={isTurista} />}
 
         {/* ── TURISTA */}
         {isTurista && (
@@ -384,7 +404,7 @@ const Perfil = () => {
                       )}
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-gray-900 truncate">
-                          {(r.servicios || []).map(s => s.title).join(", ") || tr("app.reserva")}
+                          {(r.servicios || []).map(s => getLang(s, "title", lang)).join(", ") || tr("app.reserva")}
                         </p>
                         <p className="text-xs text-gray-400 mt-0.5">{formatRango(r.checkin, r.checkout)}</p>
                       </div>

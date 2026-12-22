@@ -7,13 +7,16 @@ import {
   signOut,
   onAuthStateChanged,
 } from "firebase/auth";
-import { getFirestore, doc, getDoc, setDoc } from "firebase/firestore";
+import { getFirestore, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { app } from "../firebase/config";
 import i18n from "../i18n";
 
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 const db = getFirestore(app);
+
+// Idioma elegido antes de iniciar sesión: al entrar pasa al perfil
+const IDIOMA_ELEGIDO = "baires_idioma_elegido";
 
 const AuthContext = createContext();
 
@@ -62,7 +65,15 @@ export const AuthProvider = ({ children }) => {
             };
           }
 
-          // RF-02: el idioma preferido del perfil manda sobre el del navegador
+          // RF-02: si eligió idioma en la pantalla de ingreso, ese queda en el
+          // perfil; si no, el del perfil manda sobre el del navegador
+          const elegido = sessionStorage.getItem(IDIOMA_ELEGIDO);
+          if (elegido && userDocSnap.exists()) {
+            sessionStorage.removeItem(IDIOMA_ELEGIDO);
+            userData.idioma = elegido;
+            updateDoc(userDocRef, { idioma: elegido })
+              .catch((err) => console.error("No se pudo guardar el idioma:", err));
+          }
           if (userData.idioma) i18n.changeLanguage(userData.idioma);
 
           setUser(userData);
@@ -117,8 +128,14 @@ export const AuthProvider = ({ children }) => {
     }));
   };
 
+  const cambiarIdioma = (idioma) => {
+    i18n.changeLanguage(idioma);
+    if (user) actualizarPerfil({ idioma }).catch((err) => console.error("No se pudo guardar el idioma:", err));
+    else sessionStorage.setItem(IDIOMA_ELEGIDO, idioma);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, loginWithGoogle, logout, actualizarPerfil, loading, cuentaDesactivada }}>
+    <AuthContext.Provider value={{ user, login, loginWithGoogle, logout, actualizarPerfil, cambiarIdioma, loading, cuentaDesactivada }}>
       {children}
     </AuthContext.Provider>
   );

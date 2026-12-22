@@ -10,6 +10,7 @@ import {
   doc,
 } from "firebase/firestore";
 import { app } from "../firebase/config";
+import i18n from "../i18n";
 import { tr } from "../utils/tr";
 
 const auth = getAuth(app);
@@ -68,6 +69,7 @@ export const useRegister = () => {
         // MEJORA: Se registra el campo "activo" desde el inicio para consistencia
         // con la función desactivarUsuario() que lo usa en Usuarios.jsx.
         activo: true,
+        idioma: i18n.language?.startsWith("en") ? "en" : "es",
       });
 
       if (isSeller) {

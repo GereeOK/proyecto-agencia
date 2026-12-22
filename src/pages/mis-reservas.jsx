@@ -15,14 +15,20 @@ import {
   saveGrupoFamiliar,
   saveResena,
   getResenasByReserva,
+  getViajero,
+  guardarViajero,
+  completarTitular,
 } from "../firebase/firestore";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { formatRango, yaTermino } from "../utils/fechas";
+import { formatFecha, formatRango, yaTermino } from "../utils/fechas";
 import ModalQueja from "../components/ModalQueja";
-import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { tr, trDato } from "../utils/tr";
 import { diaValido } from "../utils/disponibilidad";
+import { precioDe, totalDe } from "../utils/paquetes";
+import { getLang, useLang } from "../utils/translate";
+import { agruparPorViaje } from "../utils/viajes";
+import Viaje from "../components/Viaje";
 import DiaYHorario, { useLugares } from "../components/DiaYHorario";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
@@ -110,7 +116,7 @@ const CalendarioEventos = ({ servicios, checkin, checkout }) => {
               <p className="text-xs text-primary-600">{dow}</p>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-gray-900 text-sm truncate">{s.title}</p>
+              <p className="font-semibold text-gray-900 text-sm truncate">{getLang(s, "title", i18n.language)}</p>
               <div className="flex gap-3 mt-0.5">
                 {s.horario && <span className="text-xs text-gray-500 inline-flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5" />{s.horario}</span>}
                 {s.ubicacion && <span className="text-xs text-gray-500 inline-flex items-center gap-1 min-w-0"><MapPinIcon className="w-3.5 h-3.5 flex-shrink-0" /><span className="truncate">{s.ubicacion}</span></span>}
@@ -377,7 +383,7 @@ const TabPasajeros = ({ pasajeros, onChange, bloqueado, userId }) => {
 };
 
 // ─── MODAL PRINCIPAL ──────────────────────────────────────────────────────────
-const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
+const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate, onDatosEnPerfil }) => {
   const { user } = useAuth();
   const [tab, setTab] = useState("detalle");
   const [servicios, setServicios] = useState(inicial.servicios || []);
@@ -386,6 +392,8 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
       ? inicial.pasajeros
       : [{ nombre: inicial.fullname || "", dni: "", fechaNacimiento: "" }]
   );
+  const lang = useLang();
+  const [viajero, setViajero] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
 
@@ -393,6 +401,31 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
   const [pideCancelar, setPideCancelar] = useState(false);
 
   const bloqueado = inicial.estado !== "pendiente";
+
+  // El titular se completa con los datos del perfil
+  useEffect(() => {
+    if (bloqueado || !user?.uid) return;
+    getViajero(user.uid).then((datos) => {
+      setViajero(datos);
+      setPasajeros((prev) => [completarTitular(prev[0], datos), ...prev.slice(1)]);
+    }).catch((err) => console.error("Error al traer los datos del viajero:", err));
+  }, [bloqueado, user?.uid]);
+
+  // Y al revés: si el perfil no los tiene, quedan los que cargó acá
+  const guardarEnPerfil = async () => {
+    const { dni = "", fechaNacimiento = "" } = pasajeros[0] || {};
+    if (!viajero || viajero.dni || !dni.trim()) return;
+    const datos = { dni: dni.trim(), fechaNacimiento };
+    try {
+      const otras = (await guardarViajero(user.uid, datos)).filter((id) => id !== inicial.id);
+      setViajero(datos);
+      onDatosEnPerfil(otras, datos);
+      toast.success(tr("viaje.guardadosEnPerfil"), otras.length > 0
+        ? { description: tr("viaje.completamos", { count: otras.length }) } : undefined);
+    } catch (err) {
+      console.error("Error al guardar los datos en el perfil:", err);
+    }
+  };
 
   // Para mostrar, cada servicio viene completado con su ficha del catálogo; en
   // la reserva se guardan solo estos campos.
@@ -403,9 +436,7 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
         .map((k) => [k, s[k]])
     )),
     pasajeros,
-    total: servicios.reduce(
-      (acc, s) => acc + Number(s.price || 0) * Number(s.personas || inicial.personas || 1), 0
-    ),
+    total: totalDe({ ...inicial, servicios }),
   });
 
   const handleCancelar = async () => {
@@ -429,6 +460,7 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
     try {
       const datos = datosAGuardar();
       await guardarDatosReserva(inicial.id, datos);
+      await guardarEnPerfil();
       const actualizada = { ...inicial, servicios, pasajeros, total: datos.total };
       onUpdate?.(actualizada);
       toast.success(tr("app.cambiosGuardados"));
@@ -455,6 +487,7 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
     try {
       const datos = datosAGuardar();
       await guardarDatosReserva(inicial.id, datos);
+      await guardarEnPerfil();
       await confirmarReservaPorUsuario(inicial.id);
       const actualizada = { ...inicial, servicios, pasajeros, total: datos.total, estado: "confirmada_usuario", confirmadoPorUsuario: true };
       onUpdate?.(actualizada);
@@ -529,6 +562,12 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
                 <span>{inicial.email}</span>
               </div>
 
+              {inicial.paquete && (
+                <p className="bg-primary-50 rounded-xl px-4 py-3 text-sm text-primary-900">
+                  <strong>{getLang(inicial.paquete, "nombre", lang)}</strong> · {tr("paquetes.descuento", { n: inicial.paquete.descuento })}. {tr("paquetes.siQuitas")}
+                </p>
+              )}
+
               {servicios.map((s, idx) => (
                 <div key={s.id || idx} className="border border-gray-200 rounded-2xl overflow-hidden">
                   {/* Card servicio */}
@@ -539,11 +578,11 @@ const ModalDetalleReserva = ({ reserva: inicial, onClose, onUpdate }) => {
                         onError={e => { e.target.style.display = "none"; }} />
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-gray-900 truncate">{s.title}</p>
+                      <p className="font-semibold text-gray-900 truncate">{getLang(s, "title", lang)}</p>
                       {s.ubicacion && <p className="text-xs text-gray-500 mt-0.5 flex items-center gap-1"><MapPinIcon className="w-3.5 h-3.5 flex-shrink-0" />{s.ubicacion}</p>}
                       {s.price && (
                         <p className="text-sm font-bold text-primary-600 mt-1">
-                          ${formatARS(s.price)} × {s.personas || 1} = ${formatARS(Number(s.price) * (s.personas || 1))}
+                          ${formatARS(precioDe(s, { ...inicial, servicios }))} × {s.personas || 1} = ${formatARS(precioDe(s, { ...inicial, servicios }) * (s.personas || 1))}
                         </p>
                       )}
                     </div>
@@ -891,7 +930,6 @@ const ModalResena = ({ reserva, user, onClose }) => {
 
 // ─── PÁGINA PRINCIPAL ─────────────────────────────────────────────────────────
 const MisReservas = () => {
-  useTranslation(); // vuelve a renderizar al cambiar el idioma
   const { user } = useAuth();
   const { reservas, loading, error, handleUpdate, handleDelete } = useMisReservas();
   const [reservaAbierta, setReservaAbierta] = useState(null);
@@ -899,6 +937,10 @@ const MisReservas = () => {
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [quejaAbierta, setQuejaAbierta] = useState(false);
   const navigate = useNavigate();
+  const lang = useLang();
+  const { viajes, sueltas } = agruparPorViaje(reservas);
+  // Primero lo que viene; los viajes terminados, al final
+  const ordenados = [...viajes.filter((v) => !yaTermino(v)), ...viajes.filter(yaTermino).reverse()];
   const [searchParams, setSearchParams] = useSearchParams();
   const idPedido = searchParams.get("reserva");
 
@@ -910,6 +952,82 @@ const MisReservas = () => {
     if (r) setReservaAbierta(r);
     setSearchParams({}, { replace: true });
   }, [idPedido, loading, reservas, setSearchParams]);
+
+  const tarjeta = (reserva) => {
+    const total = totalDe(reserva);
+    const barColor = ESTADO_CFG[reserva.estado]?.bar || "bg-yellow-400";
+
+    return (
+      <div key={reserva.id} className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+        <div className={`h-1.5 w-full ${barColor}`} />
+        <div className="p-5">
+          <div className="flex items-start justify-between mb-3">
+            <div>
+              <p className="font-bold text-gray-900">{formatRango(reserva.checkin, reserva.checkout)}</p>
+              <p className="text-xs text-gray-400 mt-0.5">{reserva.email}</p>
+            </div>
+            <EstadoBadge estado={reserva.estado} />
+          </div>
+
+          <div className="flex gap-2 mb-4 flex-wrap">
+            {(reserva.servicios || []).map((s, i) => (
+              <div key={i} className="flex items-center gap-1.5 bg-gray-50 rounded-lg px-2 py-1">
+                {s.image && (
+                  <img src={s.image} alt="" className="w-6 h-6 rounded object-cover"
+                    onError={e => { e.target.style.display = "none"; }} />
+                )}
+                <span className="text-xs text-gray-700 font-medium">{getLang(s, "title", lang) || tr("app.experiencia")}</span>
+                <span className="text-xs text-gray-400">× {s.personas || reserva.personas || 1}</span>
+                {s.fecha && <span className="text-xs text-primary-600 font-medium">{formatFecha(s.fecha)}</span>}
+              </div>
+            ))}
+          </div>
+
+          {total > 0 && (
+            <p className="text-sm font-bold text-primary-600 mb-4">{tr("app.totalMonto", { monto: formatARS(total) })}</p>
+          )}
+
+          {["pendiente", "confirmada_usuario"].includes(reserva.estado) && yaTermino(reserva) && (
+            <p className="mb-4 text-sm text-amber-900 bg-amber-50 rounded-lg px-3 py-2">{tr("app.fechaYaPaso")}</p>
+          )}
+
+          <div className="flex gap-2">
+            <button
+              onClick={() => setReservaAbierta(reserva)}
+              className="flex-1 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold py-2 rounded-xl transition-colors"
+            >
+              {tr("app.verDetalle")}
+            </button>
+            {reserva.estado === "confirmada" && (
+              <button
+                onClick={() => navigate("/pagar", { state: { reserva } })}
+                className="flex-1 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold py-2 rounded-xl transition-colors"
+              >
+                {tr("app.pagar")}
+              </button>
+            )}
+            {reserva.estado === "finalizada" && reserva.puedeResenar && (
+              <button
+                onClick={() => setReservaParaResena(reserva)}
+                className="px-4 py-2 bg-yellow-50 hover:bg-yellow-100 text-yellow-700 rounded-xl text-sm font-semibold transition-colors"
+                title={tr("app.dejarResena")}
+              >
+                <StarIcon className="w-4 h-4" />
+              </button>
+            )}
+            {reserva.estado === "cancelada" && (
+              <button
+                onClick={() => setConfirmDelete(reserva.id)}
+                className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl text-sm font-semibold"
+              >
+                <Trash2Icon className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
@@ -941,84 +1059,18 @@ const MisReservas = () => {
             </Link>
           </div>
         ) : (
-          <div className="grid gap-5 md:grid-cols-2">
-            {reservas.map(reserva => {
-              const total = (reserva.servicios || []).reduce(
-                (acc, s) => acc + Number(s.price || 0) * Number(s.personas || reserva.personas || 1), 0
-              );
-              const barColor = ESTADO_CFG[reserva.estado]?.bar || "bg-yellow-400";
-
-              return (
-                <div key={reserva.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-shadow">
-                  <div className={`h-1.5 w-full ${barColor}`} />
-                  <div className="p-5">
-                    <div className="flex items-start justify-between mb-3">
-                      <div>
-                        <p className="font-bold text-gray-900">{formatRango(reserva.checkin, reserva.checkout)}</p>
-                        <p className="text-xs text-gray-400 mt-0.5">{reserva.email}</p>
-                      </div>
-                      <EstadoBadge estado={reserva.estado} />
-                    </div>
-
-                    <div className="flex gap-2 mb-4 flex-wrap">
-                      {(reserva.servicios || []).map((s, i) => (
-                        <div key={i} className="flex items-center gap-1.5 bg-gray-50 rounded-lg px-2 py-1">
-                          {s.image && (
-                            <img src={s.image} alt="" className="w-6 h-6 rounded object-cover"
-                              onError={e => { e.target.style.display = "none"; }} />
-                          )}
-                          <span className="text-xs text-gray-700 font-medium">{s.title || tr("app.experiencia")}</span>
-                          <span className="text-xs text-gray-400">× {s.personas || reserva.personas || 1}</span>
-                          {s.fecha && <span className="text-xs text-primary-600 font-medium">{s.fecha}</span>}
-                        </div>
-                      ))}
-                    </div>
-
-                    {total > 0 && (
-                      <p className="text-sm font-bold text-primary-600 mb-4">{tr("app.totalMonto", { monto: formatARS(total) })}</p>
-                    )}
-
-                    {["pendiente", "confirmada_usuario"].includes(reserva.estado) && yaTermino(reserva) && (
-                      <p className="mb-4 text-sm text-amber-900 bg-amber-50 rounded-lg px-3 py-2">{tr("app.fechaYaPaso")}</p>
-                    )}
-
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => setReservaAbierta(reserva)}
-                        className="flex-1 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold py-2 rounded-xl transition-colors"
-                      >
-                        {tr("app.verDetalle")}
-                      </button>
-                      {reserva.estado === "confirmada" && (
-                        <button
-                          onClick={() => navigate("/pagar", { state: { reserva } })}
-                          className="flex-1 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold py-2 rounded-xl transition-colors"
-                        >
-                          {tr("app.pagar")}
-                        </button>
-                      )}
-                      {reserva.estado === "finalizada" && reserva.puedeResenar && (
-                        <button
-                          onClick={() => setReservaParaResena(reserva)}
-                          className="px-4 py-2 bg-yellow-50 hover:bg-yellow-100 text-yellow-700 rounded-xl text-sm font-semibold transition-colors"
-                          title={tr("app.dejarResena")}
-                        >
-                          <StarIcon className="w-4 h-4" />
-                        </button>
-                      )}
-                      {reserva.estado === "cancelada" && (
-                        <button
-                          onClick={() => setConfirmDelete(reserva.id)}
-                          className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl text-sm font-semibold"
-                        >
-                          <Trash2Icon className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="space-y-5">
+            {ordenados.map((viaje, i) => (
+              <Viaje key={viaje.id} viaje={viaje} abierto={i === 0} onAbrirReserva={setReservaAbierta}>
+                {viaje.reservas.map(tarjeta)}
+              </Viaje>
+            ))}
+            {sueltas.length > 0 && (
+              <section>
+                <h2 className="mb-3 text-lg font-bold text-gray-900">{tr("viaje.canceladas")}</h2>
+                <div className="grid gap-5 md:grid-cols-2">{sueltas.map(tarjeta)}</div>
+              </section>
+            )}
           </div>
         )}
       </main>
@@ -1030,6 +1082,10 @@ const MisReservas = () => {
           reserva={reservaAbierta}
           onClose={() => setReservaAbierta(null)}
           onUpdate={r => { setReservaAbierta(null); handleUpdate(r); }}
+          onDatosEnPerfil={(ids, datos) => reservas.filter((r) => ids.includes(r.id)).forEach((r) => {
+            const [titular = { nombre: r.fullname }, ...resto] = r.pasajeros || [];
+            handleUpdate({ id: r.id, pasajeros: [completarTitular(titular, datos), ...resto] });
+          })}
         />
       )}
 

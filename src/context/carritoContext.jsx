@@ -4,6 +4,7 @@
 // Se resetea al confirmar la reserva o al cerrar el navegador.
 
 import { createContext, useContext, useState, useEffect } from "react";
+import { paqueteCompleto } from "../utils/paquetes";
 
 const CarritoContext = createContext();
 export const useCarrito = () => useContext(CarritoContext);
@@ -41,11 +42,20 @@ export const CarritoProvider = ({ children }) => {
     });
   };
 
+  // Hay un paquete por reserva: si ya había otro, se cambia. Las actividades
+  // sueltas quedan.
+  const agregarPaquete = (paquete, items) =>
+    setCarrito((prev) => {
+      const salen = new Set([...(prev.paquete?.servicios || []), ...paquete.servicios]);
+      return { ...prev, paquete, items: [...items, ...prev.items.filter((i) => !salen.has(i.id))] };
+    });
+
+  // Sin una de sus actividades, el paquete pierde el descuento
   const quitarItem = (servicioId) =>
-    setCarrito((prev) => ({
-      ...prev,
-      items: prev.items.filter((i) => i.id !== servicioId),
-    }));
+    setCarrito((prev) => {
+      const items = prev.items.filter((i) => i.id !== servicioId);
+      return { ...prev, items, paquete: paqueteCompleto(prev.paquete, items) ? prev.paquete : null };
+    });
 
   // Vive en el carrito para no perderse si hay que volver a iniciar sesión
   const setComentario = (comentario) =>
@@ -64,6 +74,7 @@ export const CarritoProvider = ({ children }) => {
         setFechas,
         setPersonas,
         agregarItem,
+        agregarPaquete,
         quitarItem,
         setComentario,
         limpiarCarrito,

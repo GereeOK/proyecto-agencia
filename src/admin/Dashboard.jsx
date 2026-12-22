@@ -5,6 +5,7 @@ import {
   XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, CartesianGrid,
 } from "recharts";
 import { collection, onSnapshot } from "firebase/firestore";
+import { totalDe } from "../utils/paquetes";
 import { db } from "../firebase/config";
 
 const COLORS = ["#6366f1", "#22c55e", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"];
@@ -28,10 +29,8 @@ const exportCSV = (rows, filename) => {
   URL.revokeObjectURL(url);
 };
 
-// Precio por persona × personas de cada servicio (lo mismo que se cobra)
-const montoReserva = (r) => (r.servicios || []).reduce(
-  (acc, sv) => acc + (parseFloat(sv.price) || 0) * (Number(sv.personas ?? r.personas) || 1), 0
-);
+// Lo mismo que se cobra, con el descuento del paquete si tiene
+const montoReserva = totalDe;
 
 // Reservas que cuentan como ingreso
 const generaIngreso = (r) => ["confirmada", "pagada", "finalizada"].includes(r.estado);

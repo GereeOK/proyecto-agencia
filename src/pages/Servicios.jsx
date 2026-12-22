@@ -4,21 +4,23 @@
 // carrito → confirmar. /servicios?id=<id> abre directo esa experiencia.
 
 import React, { useEffect, useState, lazy, Suspense } from "react";
-import { ClockIcon, LuggageIcon, MapPinIcon, PencilIcon, SearchIcon, ShoppingCartIcon, StarIcon } from "lucide-react";
-import { fetchServiciosActivos, saveReservaTransaccional, toggleFavorito, getFavoritos, fetchResenasExperiencias, checkServiciosYaReservados } from "../firebase/firestore";
+import { ClockIcon, LanguagesIcon, MapPinIcon, PencilIcon, SearchIcon, ShoppingCartIcon, StarIcon, TagIcon } from "lucide-react";
+import { fetchServiciosActivos, toggleFavorito, getFavoritos, fetchResenasExperiencias } from "../firebase/firestore";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
 import { useAuth } from "../context/authContext";
 import { useCarrito } from "../context/carritoContext";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
-import { formatFecha, formatRango, formatVigencia } from "../utils/fechas";
+import { formatVigencia } from "../utils/fechas";
 import { getLang, useLang } from "../utils/translate";
 import { enIngles } from "../utils/glosario";
 import { getGaleria, getCreditosGaleria } from "../utils/galeria";
 import GaleriaImagenes from "../components/GaleriaImagenes";
 import { tr, trDato } from "../utils/tr";
-import { diasPosibles, diaValido, horariosDe } from "../utils/disponibilidad";
+import { diasPosibles, diaValido, fechasValidas, horariosDe } from "../utils/disponibilidad";
 import DiaYHorario, { useLugares } from "../components/DiaYHorario";
+import FechasViaje from "../components/FechasViaje";
+import PanelCarrito from "../components/PanelCarrito";
 
 const MapaServicio = lazy(() => import("../components/MapaServicio"));
 
@@ -100,47 +102,8 @@ const CatBadge = ({ cat }) => (
 
 const formatARS = (n) => Number(n).toLocaleString("es-AR");
 
-// ─────────────────────────────────────────
-// PASO 1 — SELECTOR DE FECHAS
-// ─────────────────────────────────────────
-// Fechas del viaje como filtro en línea (antes era una pantalla completa
-// obligatoria). Se puede ver el catálogo sin elegir fechas; se piden recién
-// al agregar algo al carrito.
-const FechasViaje = ({ variante = "claro" }) => {
-  const { carrito, setFechas } = useCarrito();
-  const hoy = new Date().toISOString().split("T")[0];
-  const oscuro = variante === "oscuro";
-
-  const cambiarCheckin = (v) => {
-    // Si la salida queda antes de la llegada, se limpia
-    const checkout = carrito.checkout && carrito.checkout <= v ? "" : carrito.checkout;
-    setFechas(v, checkout);
-  };
-
-  const labelCls = `block text-xs font-semibold uppercase tracking-wide mb-1 ${oscuro ? "text-gray-300" : "text-gray-600"}`;
-  const inputCls = `w-full rounded-xl px-3 py-2 text-sm outline-none border-2 transition-colors ${
-    oscuro ? "bg-white text-gray-900 border-transparent focus:border-primary-400" : "bg-white text-gray-900 border-gray-200 focus:border-primary-500"}`;
-
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      <div>
-        <label htmlFor={`checkin-${variante}`} className={labelCls}>{tr("servicios.llegada")}</label>
-        <input id={`checkin-${variante}`} type="date" min={hoy} value={carrito.checkin}
-          onChange={(e) => cambiarCheckin(e.target.value)} className={inputCls} />
-      </div>
-      <div>
-        <label htmlFor={`checkout-${variante}`} className={labelCls}>{tr("servicios.salida")}</label>
-        <input id={`checkout-${variante}`} type="date" min={carrito.checkin || hoy} value={carrito.checkout}
-          onChange={(e) => setFechas(carrito.checkin, e.target.value)} className={inputCls} />
-      </div>
-    </div>
-  );
-};
-
 // El servicio se ofrece al menos un día del viaje; sin fechas cargadas, siempre
 const disponibleEn = (servicio, viaje) => diasPosibles(servicio, viaje) !== null;
-
-const fechasValidas = (c) => Boolean(c.checkin && c.checkout && c.checkout > c.checkin);
 
 // ─────────────────────────────────────────
 // MODAL DE DETALLE DEL SERVICIO
@@ -383,190 +346,6 @@ const ModalDetalle = ({ servicio, onClose, resenas, onVerResenas }) => {
 };
 
 // ─────────────────────────────────────────
-// CARRITO — panel lateral deslizable
-// ─────────────────────────────────────────
-const PanelCarrito = ({ open, onClose }) => {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  const lang = useLang();
-  const { carrito, quitarItem, limpiarCarrito, setComentario } = useCarrito();
-  const comentario = carrito.comentario || "";
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  const total = carrito.items.reduce((acc, s) => {
-    const p = Number(s.price || 0);
-    const per = Number(s.personasSeleccionadas || carrito.personas || 1);
-    return acc + p * per;
-  }, 0);
-
-  const confirmar = async () => {
-    if (!user) { navigate("/login"); return; }
-    if (carrito.items.length === 0) return;
-    if (!fechasValidas(carrito)) { setError(tr("app.elegiLasFechasDeLlegadaY")); return; }
-    const fueraDeFecha = carrito.items.filter((s) => !diaValido(s, carrito, s.fecha));
-    if (fueraDeFecha.length > 0) {
-      setError(tr("app.fechaNoDisponible", { titulos: fueraDeFecha.map((s) => getLang(s, "title", lang)).join(", ") }));
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    try {
-      const yaReservados = await checkServiciosYaReservados(user.uid, carrito.items.map((s) => s.id));
-      if (yaReservados.length > 0) {
-        const nombres = carrito.items.filter((s) => yaReservados.includes(s.id)).map((s) => getLang(s, "title", lang)).join(", ");
-        setError(tr("app.yaReservado", { nombres }));
-        setLoading(false);
-        return;
-      }
-      const ref = await saveReservaTransaccional({
-        userId: user.uid,
-        fullname: user.displayName || user.email,
-        email: user.email,
-        checkin: carrito.checkin,
-        checkout: carrito.checkout,
-        personas: carrito.personas,
-        servicios: carrito.items.map((s) => ({
-          id: s.id,
-          title: s.title,
-          image: s.image,
-          price: s.price,
-          lat: s.lat || null,
-          lng: s.lng || null,
-          personas: s.personasSeleccionadas || carrito.personas,
-          fecha: s.fecha,
-          ...(s.horario && { horario: s.horario }),
-        })),
-        total,
-        idioma: lang?.startsWith("en") ? "en" : "es", // el de los emails
-        ...(comentario.trim() && { comentario: comentario.trim() }),
-      });
-      // Lo que muestra la pantalla de éxito (resumen, próximo paso y WhatsApp)
-      const resumen = {
-        id: ref.id,
-        total,
-        checkin: carrito.checkin,
-        checkout: carrito.checkout,
-        servicios: carrito.items.map((s) => ({
-          id: s.id,
-          title: getLang(s, "title", lang),
-          image: s.image || "",
-          whatsapp: s.whatsapp || "",
-          personas: s.personasSeleccionadas || carrito.personas,
-        })),
-      };
-      limpiarCarrito();
-      navigate("/reserva-exitosa", { state: { resumen } });
-    } catch (err) {
-      console.error(err);
-      setError(err.sinCupo ? tr("app.sinCupo", { titulo: getLang(carrito.items.find((s) => s.id === err.sinCupo.id) || err.sinCupo, "title", lang) }) : tr("app.noSePudoConfirmarLaReserva"));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <>
-      {/* Overlay */}
-      {open && <div className="fixed inset-0 bg-black/40 z-40" onClick={onClose}/>}
-
-      {/* Panel */}
-      <div className={`fixed top-0 right-0 h-full w-full max-w-sm bg-white shadow-2xl z-50 flex flex-col transition-transform duration-300 ${open ? "translate-x-0" : "translate-x-full"}`}>
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <h2 className="text-lg font-bold text-gray-900">
-            {tr("servicios.miReserva")}
-            {carrito.items.length > 0 && (
-              <span className="ml-2 bg-primary-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-                {carrito.items.length}
-              </span>
-            )}
-          </h2>
-          <button onClick={onClose} aria-label={tr("app.cerrar")} className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-gray-100">
-            <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
-        </div>
-
-        {/* Fechas */}
-        <div className="px-5 py-3 bg-primary-50 border-b border-primary-100 text-sm text-primary-800">
-          {fechasValidas(carrito) ? formatRango(carrito.checkin, carrito.checkout) : tr("app.sinFechas")}
-        </div>
-
-        {/* Items */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">
-          {carrito.items.length === 0 ? (
-            <div className="text-center py-16">
-              <LuggageIcon className="w-9 h-9 mx-auto mb-3 text-gray-300" />
-              <p className="text-gray-500">{tr("servicios.carritoVacio")}</p>
-              <p className="text-gray-400 text-sm mt-1">{tr("servicios.carritoVacioSub")}</p>
-            </div>
-          ) : (
-            <ul className="space-y-3">
-              {carrito.items.map((s) => {
-                const personas = s.personasSeleccionadas || carrito.personas || 1;
-                const subtotal = s.price ? Number(s.price) * personas : null;
-                return (
-                  <li key={s.id} className="flex gap-3 bg-gray-50 rounded-xl p-3">
-                    <img src={s.image} alt={getLang(s, "title", lang)}
-                      className="w-20 h-16 object-cover rounded-lg flex-shrink-0"
-                      onError={(e) => { e.target.src = "https://placehold.co/80x64?text=img"; }}/>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-gray-800 text-sm truncate">{getLang(s, "title", lang)}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">
-                        {[tr("app.nPersonas", { count: personas }), s.fecha && formatFecha(s.fecha), s.horario].filter(Boolean).join(" · ")}
-                      </p>
-                      {subtotal && (
-                        <p className="text-sm font-bold text-primary-600 mt-0.5">${formatARS(subtotal)}</p>
-                      )}
-                    </div>
-                    <button onClick={() => quitarItem(s.id)} aria-label={`${tr("servicios.quitarDelCarrito")}: ${getLang(s, "title", lang)}`}
-                      className="p-2 -m-2 text-gray-500 hover:text-red-600 transition-colors flex-shrink-0 self-start mt-1">
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                      </svg>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-
-        {/* Footer con total y confirmar */}
-        {carrito.items.length > 0 && (
-          <div className="px-5 py-4 border-t border-gray-100 space-y-3">
-            {total > 0 && (
-              <div className="flex justify-between text-gray-900 font-bold text-base">
-                <span>{tr("servicios.totalEstimado")}</span>
-                <span>${formatARS(total)}</span>
-              </div>
-            )}
-            <div>
-              <label htmlFor="carrito-comentario" className="block text-xs font-semibold text-gray-600 mb-1">{tr("app.comentarioOpcional")}</label>
-              <textarea id="carrito-comentario" rows={2} maxLength={500} value={comentario}
-                onChange={(e) => setComentario(e.target.value)}
-                placeholder={tr("app.ejViajamosConUnBebeSomos")}
-                className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary-400 resize-none" />
-            </div>
-            {error && <p role="alert" className="text-red-700 text-sm">{error}</p>}
-            <button onClick={confirmar} disabled={loading}
-              className="w-full bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white font-bold py-4 rounded-xl text-sm transition-colors shadow-md">
-              {loading ? tr("servicios.procesando") : tr("servicios.confirmarReserva")}
-            </button>
-            <button onClick={limpiarCarrito}
-              className="w-full text-gray-600 hover:text-red-600 text-sm text-center transition-colors py-1">
-              {tr("servicios.vaciarCarrito")}
-            </button>
-          </div>
-        )}
-      </div>
-    </>
-  );
-};
-
-// ─────────────────────────────────────────
 // CATÁLOGO DE SERVICIOS (Paso 2)
 // ─────────────────────────────────────────
 const CATEGORIAS = ["Todas", "Tours", "Gastronomia", "Traslados", "Experiencias"];
@@ -703,6 +482,13 @@ const Catalogo = () => {
 
       {/* Grid */}
       <main className="flex-grow container mx-auto px-4 py-6">
+        <Link to="/paquetes"
+          className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl bg-primary-50 px-5 py-4 text-primary-900 hover:bg-primary-100 transition-colors">
+          <TagIcon className="w-5 h-5 text-primary-600" aria-hidden="true" />
+          <span className="font-bold">{tr("paquetes.bannerTitulo")}</span>
+          <span className="text-sm text-primary-800">{tr("paquetes.bannerTexto")}</span>
+          <span className="ml-auto text-sm font-semibold underline">{tr("paquetes.verPaquetes")}</span>
+        </Link>
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {[1,2,3,4,5,6].map((i) => (
@@ -777,6 +563,12 @@ const Catalogo = () => {
                         {s.duracion && <span className="inline-flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5" />{enIngles(s.duracion, lang)}</span>}
                         {s.ubicacion && <span className="inline-flex items-center gap-1 min-w-0"><MapPinIcon className="w-3.5 h-3.5 flex-shrink-0" /><span className="truncate">{s.ubicacion}</span></span>}
                       </div>
+                      {s.idioma && (
+                        <p className="mt-1 text-sm text-gray-600 inline-flex items-start gap-1">
+                          <LanguagesIcon className="mt-0.5 w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                          <span><span className="sr-only">{tr("app.idiomasDeLaExperiencia")}: </span>{enIngles(s.idioma, lang)}</span>
+                        </p>
+                      )}
                       <p className="text-gray-600 text-sm mt-2 line-clamp-2">{getLang(s, "description", lang)}</p>
                       <div className="mt-auto pt-4 flex items-center justify-between gap-3">
                         {s.price

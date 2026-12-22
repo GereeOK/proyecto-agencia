@@ -14,10 +14,11 @@ import { useLocation, useNavigate, Link } from "react-router-dom";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
 import { formatRango } from "../utils/fechas";
+import { precioDe as precioFinal } from "../utils/paquetes";
+import { getLang, useLang } from "../utils/translate";
 import { getCurrentUser } from "../firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase/config";
-import { useTranslation } from "react-i18next";
 import { tr } from "../utils/tr";
 
 // Error con un mensaje apto para mostrar tal cual al usuario.
@@ -27,12 +28,12 @@ const formatARS = (n) => Number(n || 0).toLocaleString("es-AR");
 
 // Precio a mostrar: el actual de "servicios" (el que cobra el backend); el
 // guardado en la reserva solo mientras carga o si el servicio no existe.
-const precioDe = (s, precios) => Number(precios[s.id] ?? s.price ?? 0);
+const precioDe = (s, reserva, precios) => precioFinal(s, reserva, precios[s.id] ?? s.price);
 
 // ── Calcular total de la reserva
 const calcularTotal = (reserva, precios) =>
   (reserva?.servicios || []).reduce(
-    (acc, s) => acc + precioDe(s, precios) * Number(s.personas || reserva.personas || 1),
+    (acc, s) => acc + precioDe(s, reserva, precios) * Number(s.personas || reserva.personas || 1),
     0
   );
 
@@ -86,7 +87,7 @@ const LogoPayPal = () => (
 // COMPONENTE PRINCIPAL
 // ────────────────────────────────────────────────────────────
 const PantallaPago = () => {
-  useTranslation(); // vuelve a renderizar al cambiar el idioma
+  const lang = useLang();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -278,11 +279,11 @@ const PantallaPago = () => {
               <div className="space-y-2 border-t border-gray-100 pt-3 mb-4">
                 {(reserva.servicios || []).map((s, i) => {
                   const personas = Number(s.personas || reserva.personas || 1);
-                  const subtotal = precioDe(s, precios) * personas;
+                  const subtotal = precioDe(s, reserva, precios) * personas;
                   return (
                     <div key={i} className="flex justify-between text-sm">
                       <span className="text-gray-600 flex-1 pr-2 truncate">
-                        {s.title} × {personas}
+                        {getLang(s, "title", lang)} × {personas}
                       </span>
                       <span className="font-medium text-gray-800 flex-shrink-0">
                         {subtotal > 0 ? `$${formatARS(subtotal)}` : "—"}

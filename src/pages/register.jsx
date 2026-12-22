@@ -3,6 +3,7 @@ import { Simbolo } from "../components/Logo";
 import { Link } from "react-router-dom";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
+import SelectorIdioma from "../components/SelectorIdioma";
 import { useRegister } from "../hooks/useRegister";
 import { useTranslation } from "react-i18next";
 import { tr } from "../utils/tr";
@@ -37,6 +38,7 @@ const Register = () => {
             <Simbolo className="w-12 h-12 mx-auto mb-2 text-white" />
             <h1 className="text-2xl font-bold">{tr("app.crearUnaCuenta")}</h1>
             <p className="text-primary-50 text-sm mt-1">{tr("app.descubriExperienciasUnicasEnBuenosAires")}</p>
+            <div className="mt-4"><SelectorIdioma oscuro /></div>
           </div>
 
           <div className="px-8 py-7 space-y-4">

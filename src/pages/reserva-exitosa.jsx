@@ -33,6 +33,7 @@ const ReservaExitosa = () => {
   useTranslation(); // vuelve a renderizar al cambiar el idioma
   const resumen = useLocation().state?.resumen;
   const servicios = resumen?.servicios || [];
+  const completa = resumen?.faltanDatos === false; // ya tenía sus datos en el perfil
 
   return (
     <div className="flex flex-col min-h-screen bg-primary-900">
@@ -47,7 +48,7 @@ const ReservaExitosa = () => {
             <ol className="space-y-1">
               <Paso listo titulo={tr("app.pasoReservaste")}
                 texto={resumen && formatRango(resumen.checkin, resumen.checkout)} />
-              <Paso actual numero={2} titulo={tr("app.pasoCompleta")} texto={tr("app.pasoCompletaTexto")} />
+              <Paso actual numero={2} titulo={tr(completa ? "viaje.pasoRevisa" : "app.pasoCompleta")} texto={tr(completa ? "viaje.pasoRevisaTexto" : "app.pasoCompletaTexto")} />
               <Paso numero={3} titulo={tr("app.pasoGuia")} texto={tr("app.pasoGuiaTexto")} />
               <Paso numero={4} titulo={tr("app.pasoPagas")} texto={tr("app.pasoPagasTexto")} />
             </ol>
@@ -55,7 +56,7 @@ const ReservaExitosa = () => {
             <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:pl-5">
               <Link to={resumen?.id ? `/mis-reservas?reserva=${resumen.id}` : "/mis-reservas"}
                 className="bg-sol-400 hover:bg-sol-500 text-primary-900 font-bold text-lg px-8 py-3.5 rounded-xl text-center transition-colors">
-                {tr("app.completarMisDatos")}
+                {tr(completa ? "viaje.revisar" : "app.completarMisDatos")}
               </Link>
               <Link to="/servicios"
                 className="text-gray-200 hover:text-white underline font-medium px-4 py-3 text-center">

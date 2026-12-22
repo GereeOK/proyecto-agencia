@@ -24,6 +24,14 @@ export const formatRango = (desde, hasta) => {
   return `${formatFecha(desde)} – ${formatFecha(hasta)}`;
 };
 
+// "martes 29 de diciembre" / "Tuesday, December 29"
+export const formatDia = (iso) => {
+  const d = parse(iso);
+  if (!d || isNaN(d)) return iso || "";
+  const texto = format(d, localeActual() === enUS ? "EEEE, MMMM d" : "EEEE d 'de' MMMM", { locale: localeActual() });
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+};
+
 const formatConAnio = (iso) => {
   const patron = localeActual() === enUS ? "MMM d, yyyy" : "d MMM yyyy";
   return format(parse(iso), patron, { locale: localeActual() }).replace(".", "");

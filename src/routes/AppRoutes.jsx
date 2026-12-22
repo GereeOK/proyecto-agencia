@@ -9,6 +9,8 @@ import PublicRoute from "./PublicRoute";
 import Perfil from "../pages/perfil";
 import ReservaExitosa from "../pages/reserva-exitosa";
 import Servicios from "../pages/Servicios";
+import Paquetes from "../pages/Paquetes";
+import PaqueteDetalle from "../pages/PaqueteDetalle";
 import PantallaPago from "../pages/PantallaPago";
 import PagoExitoso from "../pages/PagoExitoso";
 import PagoFallido from "../pages/PagoFallido";
@@ -19,6 +21,7 @@ import Dashboard from "../admin/Dashboard";
 import ServiciosAdmin from "../admin/Servicios";
 import Usuarios from "../admin/Usuarios";
 import Empresas from "../admin/Empresas";
+import PaquetesAdmin from "../admin/Paquetes";
 import ReservasAdmin from "../admin/Reservas";
 import Consultas from "../admin/Consultas";
 import Quejas from "../admin/Quejas";
@@ -38,6 +41,8 @@ const AppRoutes = () => {
       {/* /reservas redirige a /servicios */}
       <Route path="/reservas" element={<Navigate to="/servicios" replace />} />
       <Route path="/servicios" element={<Servicios />} />
+      <Route path="/paquetes" element={<Paquetes />} />
+      <Route path="/paquetes/:id" element={<PaqueteDetalle />} />
 
       {/* Protegidas */}
       <Route path="/mis-reservas" element={<ProtectedRoute><MisReservas /></ProtectedRoute>} />
@@ -61,6 +66,7 @@ const AppRoutes = () => {
         <Route path="servicios" element={<ServiciosAdmin />} />
         <Route path="usuarios" element={<Usuarios />} />
         <Route path="empresas" element={<Empresas />} />
+        <Route path="paquetes" element={<PaquetesAdmin />} />
         <Route path="reservas" element={<ReservasAdmin />} />
         <Route path="consultas" element={<Consultas />} />
         <Route path="quejas" element={<Quejas />} />

@@ -16,6 +16,9 @@ export const hoyIso = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
+// Llegada y salida cargadas y en orden
+export const fechasValidas = (c) => Boolean(c.checkin && c.checkout && c.checkout > c.checkin);
+
 // Primer y último día en que se puede hacer durante el viaje, o null si ninguno
 export const diasPosibles = (servicio, { checkin, checkout }) => {
   const min = [checkin, isoDe(servicio.from), hoyIso()].filter(Boolean).sort().at(-1);

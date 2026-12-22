@@ -104,6 +104,7 @@ const AdminLayout = () => {
             <Link to="/admin/usuarios" className="hover:text-primary-600">Usuarios</Link>
             <Link to="/admin/empresas" className="hover:text-primary-600">Empresas</Link>
             <Link to="/admin/servicios" className="hover:text-primary-600">Servicios</Link>
+            <Link to="/admin/paquetes" className="hover:text-primary-600">Paquetes</Link>
             <Link to="/admin/reservas" className="hover:text-primary-600">Reservas</Link>
             <Link to="/admin/consultas" className="hover:text-primary-600">Consultas</Link>
             <Link to="/admin/quejas" className="hover:text-primary-600">Quejas</Link>

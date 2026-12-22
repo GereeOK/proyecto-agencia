@@ -111,6 +111,25 @@ export const fetchServiciosByCompany = async (companyId) => {
   return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
 };
 
+// ── Paquetes: "servicios" son ids; "companyId" vacío es un paquete de Baires Essence
+export const fetchPaquetesActivos = async () => {
+  const snap = await getDocs(query(collection(db, "paquetes"), where("activo", "==", true)));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+};
+
+export const fetchPaquetes = async () => {
+  const snap = await getDocs(collection(db, "paquetes"));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+};
+
+export const savePaquete = async ({ id, ...datos }) => {
+  const ref = id ? doc(db, "paquetes", id) : doc(collection(db, "paquetes"));
+  await setDoc(ref, { ...datos, timestamp: serverTimestamp() }, { merge: true });
+  return ref.id;
+};
+
+export const deletePaquete = (id) => deleteDoc(doc(db, "paquetes", id));
+
 // Actualizar un servicio
 export const updateServicio = async (id, cambios) => {
   const ref = doc(db, "servicios", id);
@@ -507,6 +526,37 @@ export const getGrupoFamiliar = async (userId) => {
 export const saveGrupoFamiliar = async (userId, miembros) => {
   return updateDoc(doc(db, "users", userId), { grupofamiliar: miembros });
 };
+
+// ==========================================
+// DATOS DEL VIAJERO (DNI y fecha de nacimiento del titular)
+// users/{uid}/privado/viajero: solo lo lee su dueño
+// ==========================================
+
+export const getViajero = async (userId) => {
+  const snap = await getDoc(doc(db, "users", userId, "privado", "viajero"));
+  return { dni: "", fechaNacimiento: "", ...snap.data() };
+};
+
+// Los guarda y completa con ellos las reservas pendientes que no tienen el DNI
+// del titular. Devuelve los ids de las que completó.
+export const guardarViajero = async (userId, { dni, fechaNacimiento = "" }) => {
+  await setDoc(doc(db, "users", userId, "privado", "viajero"), { dni, fechaNacimiento });
+  if (!dni) return [];
+  const snap = await getDocs(query(collection(db, "reservas"), where("userId", "==", userId)));
+  const incompletas = snap.docs.filter((d) => d.data().estado === "pendiente" && !d.data().pasajeros?.[0]?.dni);
+  await Promise.all(incompletas.map((d) => {
+    const { fullname = "", pasajeros = [] } = d.data();
+    return updateDoc(d.ref, { pasajeros: [completarTitular(pasajeros[0], { nombre: fullname, dni, fechaNacimiento }), ...pasajeros.slice(1)] });
+  }));
+  return incompletas.map((d) => d.id);
+};
+
+// Lo que ya cargó en la reserva no se pisa
+export const completarTitular = (titular, { nombre, dni, fechaNacimiento }) => ({
+  nombre: titular?.nombre || nombre || "",
+  dni: titular?.dni || dni || "",
+  fechaNacimiento: titular?.fechaNacimiento || fechaNacimiento || "",
+});
 
 // ==========================================
 // 9. PASAJEROS + FECHAS POR ACTIVIDAD + CONFIRMACIÓN

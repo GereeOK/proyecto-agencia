@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, logout, actualizarPerfil } = useAuth();
+  const { user, logout, cambiarIdioma } = useAuth();
   const { t, i18n } = useTranslation();
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -18,12 +18,6 @@ const Header = () => {
     { code: "es", label: "ES" },
     { code: "en", label: "EN" },
   ];
-
-  // Con sesión iniciada, el idioma elegido queda guardado en el perfil
-  const cambiarIdioma = (code) => {
-    i18n.changeLanguage(code);
-    if (user) actualizarPerfil({ idioma: code }).catch((err) => console.error("No se pudo guardar el idioma:", err));
-  };
 
   const [showLangMenu, setShowLangMenu] = useState(false);
   const langRef = useRef(null);
@@ -120,6 +114,7 @@ const Header = () => {
               {label}
             </button>
           ))}
+          <Link to="/paquetes" className="hover:text-white transition-colors">{t("nav.paquetes")}</Link>
         </nav>
 
         {/* Acciones de usuario + toggle idioma */}
@@ -234,6 +229,9 @@ const Header = () => {
               {label}
             </button>
           ))}
+          <Link to="/paquetes" className="text-gray-300 hover:text-white hover:bg-white/10 px-3 py-2 rounded transition-colors">
+            {t("nav.paquetes")}
+          </Link>
 
           {user && (
             <>
